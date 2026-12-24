@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lincoln Park flood dashboard</title>
+<meta name="claude:search" content="An unofficial flood dashboard for Lincoln Park, New Jersey. It shows official warnings, current and forecast levels on the Pompton and Passaic rivers, and when nearby roads are expected to flood. Also called a river level tracker or flood forecast page.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#12181b);--ink:light-dark(#14191c,#eef2f3);--soft:light-dark(#566167,#a3b0b6);--line:light-dark(#d9dfe2,#313b40);--zone:light-dark(#eaf3f8,#1a252b);--river:light-dark(#0b5c8f,#0c4a72);--series:light-dark(#257de0,#338ced);--sign:#ffd200;--link:light-dark(#0b5c8f,#7cc0f2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Overpass,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+.w{max-width:1120px;margin:0 auto;padding:0 16px}
+h1,h2,h3,p{margin:0}h2{font-size:26px;line-height:1.15;font-weight:800}h3{font-size:19px;line-height:1.25;font-weight:800}
+a{color:var(--link)}section{padding:30px 0}.soft{color:var(--soft)}.small{font-size:14.5px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--link)}
+:focus-visible{outline:3px solid var(--series);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#fresh{background:var(--sign);color:#14191c;font-weight:600}#fresh .w{padding-block:12px}#fresh a{color:#14191c}
+#fresh b{font-weight:800}#fresh.ok{background:var(--zone);color:var(--ink);font-weight:400}#fresh.ok a{color:var(--link)}
+header{background:var(--river);color:#fff;padding:22px 0 26px}header a{color:#fff}
+header .name{font-weight:600;font-size:15px;opacity:.92}
+h1{font-size:clamp(32px,7.2vw,50px);line-height:1.05;font-weight:800;margin:10px 0 12px;max-width:20ch;text-wrap:balance}
+header p.sub{font-size:19px;line-height:1.4;max-width:56ch}
+.do{background:#fff;color:#14191c;border-radius:6px;padding:16px 18px;margin-top:20px;max-width:760px}
+.do ul{margin:8px 0 0;padding-left:20px}.do li{margin:5px 0}.do a{color:#0b5c8f;font-weight:600;white-space:nowrap}
+</style>
+<div id="fresh" role="status"><div class="w">Loading the latest readings…</div></div>
+<header><div class="w">
+  <div class="name">Lincoln Park flood dashboard. Unofficial, made by a resident.</div>
+  <h1 id="head">Checking both rivers</h1>
+  <p class="sub" id="sub">If this message stays, the page couldn't load. Missing data doesn't mean there is no risk.</p>
+  <div class="do"><h3>What to do now</h3><ul>
+    <li id="act">Check the official warnings below.</li>
+    <li>Never drive through water or around barricades.</li>
+    <li>Borough, police and National Weather Service instructions come before this page.</li>
+    <li>Life in danger: call <a href="tel:911">911</a>. Lincoln Park emergency line: <a href="tel:+19736945533">973-694-5533</a>. Non-emergency: <a href="tel:+19736940401">973-694-0401</a>.</li>
+  </ul></div>
+</div></header>
+
+<style>
+.al{border:1px solid var(--line);border-radius:6px;padding:14px 16px 4px;margin-top:12px}
+.al p{margin-top:6px}.al pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:15.5px;margin:0 0 12px}
+.als{display:grid;gap:0 16px;align-items:start}
+.pill{display:inline-flex;align-items:center;gap:7px;font-weight:600;font-size:15px}.pill svg{flex:none}
+@media(min-width:820px){.als{grid-template-columns:1fr 1fr}}
+</style>
+<section><div class="w">
+  <h2>Official warnings</h2>
+  <p class="soft small" id="alnote" style="margin-top:6px"></p>
+  <div class="als" id="alerts"></div>
+</div></section>
+
+<style>
+#rivers{background:var(--zone)}
+.g{background:var(--bg);border-radius:6px;padding:18px 16px 6px;margin-top:16px}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0 6px}
+.nums b{display:block;font-size:34px;line-height:1.1;font-weight:800}.nums small{font-size:18px;font-weight:600}
+.nums span{display:block;font-size:14.5px;color:var(--soft)}.nums span.pill{display:flex;color:var(--ink);margin:5px 0 2px}
+.flag{background:var(--sign);color:#14191c;border-radius:4px;padding:9px 12px;margin:10px 0;font-size:15.5px;font-weight:600}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14.5px;color:var(--soft);margin-top:10px}.key span{display:flex;align-items:center;gap:7px}
+.ch{position:relative}.ch svg{display:block;width:100%;height:230px;touch-action:pan-y}
+.ch text{font:14px Overpass,Arial,sans-serif;fill:var(--soft)}.ch text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}.ch text.v{fill:var(--ink);font-weight:600}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--bg);font-size:14px;padding:4px 9px;border-radius:4px;white-space:nowrap;display:none}
+table{border-collapse:collapse;width:100%;font-size:15.5px;margin-bottom:12px}th,td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.riv{margin-top:26px}
+@media(min-width:900px){.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}}
+</style>
+<section id="rivers"><div class="w">
+  <h2>Two rivers, two peaks</h2>
+  <p style="margin-top:6px;max-width:62ch">One river falling doesn't mean it's over. Check both.</p>
+  <div id="riverlist"></div>
+</div></section>
+
+<style>
+.rd{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:14px 0;border-bottom:1px solid var(--line)}
+.rd .t{font-weight:800;font-size:18px}.rd .why{font-size:14.5px;color:var(--soft)}
+@media(min-width:760px){.rd{grid-template-columns:240px minmax(0,1fr);gap:20px}}
+</style>
+<section><div class="w">
+  <h2>Roads and areas, in the order they're expected to flood</h2>
+  <p class="soft small" style="margin-top:6px;max-width:72ch">The trigger levels are the National Weather Service's own. The times are this page's estimates, read between the forecast's six-hour steps. Roads can close earlier.</p>
+  <div id="roads"></div>
+</div></section>
+
+<style>#src{background:var(--zone)}#src ul{padding-left:20px;margin:10px 0 0}#src li{margin:6px 0}</style>
+<section id="src"><div class="w">
+  <h2>What this page can't tell you</h2>
+  <ul>
+    <li>Beaver Dam Brook, storm drains and street flooding have no official forecast. They can flood before either river does.</li>
+    <li>It doesn't track dam releases or rainfall.</li>
+    <li>It adds to official warnings and doesn't replace them.</li>
+  </ul>
+  <h2 style="margin-top:30px">Sources</h2>
+  <div class="scroll" id="sources" style="overflow-x:auto;margin-top:8px"></div>
+</div></section>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const H=36e5,TZ='America/New_York',STALE=1.5*H;
+const G={
+ PPPN4:{river:'Pompton River',at:'Pompton Plains',usgs:'01388500',st:{action:13,minor:16,moderate:18,major:19}},
+ SIGN4:{river:'Passaic River',at:'Singac',usgs:'01389010',st:{action:7,minor:8.5,moderate:10,major:12}},
+ PINN4:{river:'Passaic River',at:'Pine Brook',usgs:'01381900',st:{action:18,minor:19,moderate:20,major:21}}
+};
+const ROADS=[
+ ['PPPN4',17,'Route 23 exit ramp at Alexander Avenue, and Pequannock Avenue at Roosevelt Street','Impassable'],
+ ['PPPN4',18,'Pequannock Avenue at Shady Street, and West View Road and Lower Riverview in Wayne','First evacuations begin'],
+ ['PPPN4',18.5,'Route 23, north and south','Closed'],
+ ['PPPN4',19,'Low-lying parts of Wayne, Pequannock and Pompton Lakes','Widespread flooding'],
+ ['PINN4',19,'Two Bridges Road toward Lincoln Park and Wayne','Closed'],
+ ['PINN4',21,'Route 46 East in Wayne','Shut down'],
+ ['SIGN4',8.5,'Lincoln Boulevard, Lincoln Park','Can flood as water backs up the Pompton'],
+ ['SIGN4',10,'Portions of Lincoln Park, and the Meadows Golf Club','Impassable; golf club floods'],
+ ['SIGN4',13,'Lincoln Park between the Meadows Golf Club and the Pompton River','Flooding increases and spreads']
+];
+const RANK=['none','action','minor','moderate','major'];
+const WORD={none:'No flooding',action:'Near flood stage',minor:'Minor flooding',moderate:'Moderate flooding',major:'Major flooding'};
+const COL={off:'var(--soft)',none:'#0aac23',action:'#fbb315',minor:'#fbb315',moderate:'#f18a59',major:'#dc3c3d'};
+const SHAPE={off:'<path d="M1 6h14v4H1Z"/>',none:'<circle cx="8" cy="8" r="7"/>',action:'<path d="M8 1 15 15H1Z"/>',minor:'<path d="M8 1 15 15H1Z"/>',moderate:'<path d="M8 0 16 8 8 16 0 8Z"/>',major:'<path d="M5 0h6l5 5v6l-5 5H5l-5-5V5Z"/>'};
+const icon=c=>`<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="${COL[c]}">${SHAPE[c]}</svg>`;
+const pill=(c,t)=>`<span class="pill">${icon(c)}${esc(t)}</span>`;
+const F=(t,o)=>new Intl.DateTimeFormat('en-US',{timeZone:TZ,...o}).format(t);
+const hm=t=>F(t,{hour:'numeric',minute:'2-digit'}).replace(':00','');
+const when=t=>`${hm(t)} ${F(t,{weekday:'short'})}`;
+const full=t=>`${hm(t)} ${F(t,{weekday:'short',month:'short',day:'numeric'})}`;
+const round=t=>Math.round(t/9e5)*9e5;
+const part=t=>{const h=+F(t,{hour:'numeric',hourCycle:'h23'});return `${h<5?'early ':''}${F(t,{weekday:'long'})}${h<5?' morning':h<12?' morning':h<18?' afternoon':' evening'}`};
+const ft=v=>(Math.round(v*100)/100).toString();
+const old=ms=>ms<H?`${Math.max(1,Math.round(ms/6e4))} minutes`:ms<48*H?`${(ms/H).toFixed(ms<10*H?1:0).replace('.0','')} hours`:`${Math.round(ms/864e5)} days`;
+const cat=(g,v)=>v>=g.st.major?'major':v>=g.st.moderate?'moderate':v>=g.st.minor?'minor':v>=g.st.action?'action':'none';
+const max=(a,b)=>RANK.indexOf(a)>=RANK.indexOf(b)?a:b;
+const good=p=>Array.isArray(p)&&Number.isFinite(p[1])&&p[1]>-900&&!isNaN(Date.parse(p[0]));
+const pts=a=>(a||[]).filter(good).map(p=>[Date.parse(p[0]),p[1]]).sort((a,b)=>a[0]-b[0]);
+
+function build(d){
+ const out={};
+ for(const id in G){
+  const g={id,...G[id]},r=d.gauges?.[id]||{};
+  g.o=pts(r.observed);g.f=pts(r.forecast?.points);g.issued=Date.parse(r.forecast?.issued)||null;
+  g.now=g.o.at(-1)||null;
+  if(g.now){const b=g.o.filter(p=>p[0]<=g.now[0]-H).at(-1);g.rate=b?(g.now[1]-b[1])/((g.now[0]-b[0])/H):0;g.nc=cat(g,g.now[1]);g.age=Date.now()-g.now[0]}
+  const ahead=g.f.filter(p=>!g.now||p[0]>g.now[0]);
+  if(ahead.length){g.pk=ahead.reduce((m,p)=>p[1]>m[1]?p:m);g.pc=cat(g,g.pk[1]);g.end=ahead.at(-1);g.held=g.end[1]>=g.pk[1]-.05;
+   const n=ahead[0];g.fast=!!g.now&&g.rate>.05&&g.now[1]>n[1]+.1&&n;}
+  g.ahead=ahead;out[id]=g;
+ }
+ return out;
+}
+function cross(g,lv){
+ const o=g.o;
+ if(g.now&&g.now[1]>=lv){for(let i=o.length-1;i>0;i--)if(o[i-1][1]<lv&&o[i][1]>=lv)return{hit:o[i-1][0]+(lv-o[i-1][1])/(o[i][1]-o[i-1][1])*(o[i][0]-o[i-1][0])};return{hit:o[0][0],before:1}}
+ const s=(g.now?[g.now]:[]).concat(g.ahead);
+ for(let i=1;i<s.length;i++)if(s[i-1][1]<lv&&s[i][1]>=lv)return{at:s[i-1][0]+(lv-s[i-1][1])/(s[i][1]-s[i-1][1])*(s[i][0]-s[i-1][0])};
+ return{};
+}
+const soon=(g,lv)=>{if(!g.fast||g.now[1]>=lv)return null;const h=(lv-g.now[1])/g.rate;return h<=2?g.now[0]+h*H:null};
+
+function fresh(d,g){
+ const el=$('fresh'),t=Object.values(g).map(x=>x.now?.[0]).filter(Boolean),worst=t.length?Math.min(...t):null,age=worst?Date.now()-worst:Infinity;
+ const links=Object.values(g).map(x=>`<a href="https://water.noaa.gov/gauges/${x.id.toLowerCase()}">${x.at}</a>`).join(', ');
+ const snap=d.mode!=='live',bad=snap||age>STALE||t.length<3;
+ el.className=bad?'':'ok';
+ el.firstElementChild.innerHTML=!t.length?`<b>No river readings available.</b> That doesn't mean there is no risk. Live levels: ${links}`
+  :snap?`<b>Not live.</b> This is a snapshot. The oldest reading here is from ${full(worst)}, ${old(age)} ago, and it won't update. Live levels: ${links}`
+  :t.length<3?`<b>${3-t.length} of 3 gauges ${t.length===2?'isn\'t':'aren\'t'} reporting.</b> Missing data doesn't mean there is no risk. Live levels: ${links}`
+  :bad?`<b>Readings are ${old(age)} old.</b> Conditions may have changed. Live levels: ${links}`
+  :`Updated. Latest readings ${old(age)} ago. Live levels: ${links}`;
+ return bad;
+}
+function headline(d,g){
+ const P=g.PPPN4,S=[g.SIGN4,g.PINN4],w=x=>max(x.nc||'none',x.pc||'none'),wp=w(P),wa=max(w(S[0]),w(S[1])),known=P.now&&S.some(x=>x.now);
+ if(!known)return;
+ const nm=c=>c==='none'?'no flooding':c==='action'?'near flood stage':c;
+ let h;
+ const r=RANK.indexOf(wa)>=RANK.indexOf(wp)?[['Passaic',wa],['Pompton',wp]]:[['Pompton',wp],['Passaic',wa]];
+ const isNow=(r[0][0]==='Pompton'?[P]:S).some(x=>x.nc===r[0][1]);
+ if(RANK.indexOf(r[0][1])>=2)h=`${r[0][1][0].toUpperCase()+r[0][1].slice(1)} flooding ${isNow?'now':'forecast'} on the ${r[0][0]}${RANK.indexOf(r[1][1])>=2?`, ${r[1][1]} on the ${r[1][0]}`:''}`;
+ else h=r[0][1]==='action'?'A river is close to flood stage':'Neither river is forecast to flood';
+ $('head').textContent=h;
+ const l=x=>x.pk&&(x.pk[1]>x.now[1]||x.rate>.02),big=S.filter(x=>x.pk).sort((a,b)=>b.pk[0]-a.pk[0])[0];
+ let s='';
+ if(P.pk)s+=l(P)?`The Pompton is forecast to peak ${part(P.pk[0])}. `:`The Pompton is falling. `;
+ if(big)s+=l(big)?`The Passaic keeps rising until ${part(big.pk[0])}.`:`The Passaic is falling.`;
+ $('sub').textContent=`As of ${when(Math.min(P.now[0],S[0].now?.[0]??Infinity))}: ${s}`;
+ $('act').textContent=RANK.indexOf(max(wp,wa))>=2?'If you live in a low-lying area or have flooded before, be ready to leave before the roads listed below close.':'Keep an eye on both rivers. Conditions can change quickly in heavy rain.';
+}
+function alerts(d){
+ const a=d.alerts||{},it=a.items||[];
+ $('alnote').innerHTML=a.checkedAt?`Wording is the National Weather Service's. Checked ${esc(full(Date.parse(a.checkedAt)))}.${a.total>it.length?` It listed ${esc(a.total)} notices for this area; the ${it.length} that matter most here are shown.`:''} <a href="https://forecast.weather.gov/showsigwx.php?warnzone=NJZ008&warncounty=NJC027&firewxzone=NJZ008&local_place1=Lincoln+Park+NJ&product1=Flood+Warning&lat=40.9243&lon=-74.3021">See all current notices</a>`+(Date.now()-Date.parse(a.checkedAt)>STALE?`<span class="flag" style="display:block">This list is ${old(Date.now()-Date.parse(a.checkedAt))} old. Check for newer warnings.</span>`:''):'Warnings couldn\'t be loaded. <a href="https://www.weather.gov/phi">Check the National Weather Service</a>.';
+ $('alerts').innerHTML=it.map((x,i)=>{
+  const what=/\* WHAT\.\.\.([\s\S]*?)(?=\n\* |$)/.exec(x.text)?.[1]||'',where=x.gauge&&G[x.gauge]?`${G[x.gauge].river} at ${G[x.gauge].at}`:'Morris County and wider area';
+  const c=/major/i.test(what)?'major':/moderate/i.test(what)?'moderate':/watch/i.test(x.event)?'action':'minor';
+  const n=Date.now(),end=Date.parse(x.ends),nx=Date.parse(x.nextBy);
+  const note=end&&end<n?'This notice has expired. Check for a newer one.':nx&&nx<n?'A newer statement was due by now. Check for it.':'';
+  return `<article class="al"><h3>${pill(c,x.event+': '+where)}</h3><p>${esc(what)}</p><p class="soft small">Issued ${esc(full(Date.parse(x.issued)))}. ${end?'Ends '+esc(full(end))+'.':'Until further notice.'}</p>${note?`<div class="flag">${note}</div>`:''}<details id="al${i}"><summary>Read the full text</summary><pre>${esc(x.headline)}\n\n${esc(x.text)}</pre></details></article>`}).join('')||(a.checkedAt?'<p style="margin-top:12px">No active flood notices were listed at that time.</p>':'');
+}
+function gauge(g){
+ const n=g.now,p=g.pk;
+ const tr=n?(Math.abs(g.rate)<.02?'steady':`${g.rate>0?'rising':'falling'} ${Math.abs(g.rate).toFixed(2)} ft an hour`):'';
+ const conf=g.fast?['Low',`the river is already above the ${ft(g.fast[1])} ft forecast for ${when(g.fast[0])}`]:g.issued&&Date.now()-g.issued>12*H?['Low',`the forecast is ${old(Date.now()-g.issued)} old`]:['Medium','the river is tracking the forecast, but more rain would change it'];
+ return `<div class="g"><h3>${esc(g.river)} at ${esc(g.at)}</h3>
+ <div class="nums"><div><span>Measured</span><b>${n?n[1].toFixed(2):'No data'}${n?' <small>ft</small>':''}</b>${n?pill(g.nc,WORD[g.nc]):''}<span>${n?`${full(n[0])}, ${tr}`:"No reading doesn't mean no risk"}</span></div>
+ <div><span>Forecast peak</span><b>${p?p[1].toFixed(1):'None'}${p?' <small>ft</small>':''}</b>${p?pill(g.pc,WORD[g.pc]):''}<span>${p?`${full(p[0])}${g.held?', and still that high when the forecast ends':''}`:'No current forecast'}</span></div></div>
+ ${g.fast?`<div class="flag">Running ahead of the forecast: ${ft(n[1])} ft at ${when(n[0])}, against ${ft(g.fast[1])} ft forecast for ${when(g.fast[0])}.</div>`:''}
+ <div class="key"><span><svg width="24" height="6"><path d="M0 3h24" stroke="var(--series)" stroke-width="2.5"/></svg>Measured</span><span><svg width="24" height="6"><path d="M0 3h24" stroke="var(--series)" stroke-width="2.5" stroke-dasharray="3 4"/></svg>Forecast</span></div>
+ <div class="ch"><svg data-g="${g.id}" role="img" aria-label="${esc(g.at)} river level, measured and forecast. Values are in the table below."></svg><div class="tip"></div></div>
+ ${p?`<p class="small"><b>Forecast confidence: ${conf[0]}.</b> <span class="soft">This page's judgment, because ${esc(conf[1])}. Forecast issued ${esc(full(g.issued))}.</span></p>`:''}
+ <details id="t${g.id}"><summary>Forecast table and flood stages</summary><table><tr><th>Time</th><th>Level</th><th>Category</th></tr>${g.ahead.map(x=>`<tr><td>${full(x[0])}</td><td>${x[1].toFixed(1)} ft</td><td>${WORD[cat(g,x[1])]}</td></tr>`).join('')}</table><p class="small soft" style="margin-bottom:12px">Action ${g.st.action} ft, minor ${g.st.minor}, moderate ${g.st.moderate}, major ${g.st.major}. NOAA gauge ${g.id}, USGS ${g.usgs}.</p></details></div>`;
+}
+function draw(svg,g){
+ const W=svg.clientWidth,Hh=230,L=34,R=14,T=26,B=26;if(!W||!g.o.length&&!g.f.length){svg.innerHTML='';return}
+ const o=g.o.filter(p=>p[0]>=g.now[0]-18*H),all=o.concat(g.f),x0=all[0][0],x1=Math.max(...all.map(p=>p[0]));
+ const vs=all.map(p=>p[1]),hi=Math.max(...vs),lo=Math.min(...vs),lv=[['Minor',g.st.minor],['Moderate',g.st.moderate],['Major',g.st.major]];
+ const top=Math.max(hi,g.st.minor)+.12*(hi-lo)+.35,bot=lo-.05*(hi-lo)-.1,X=t=>L+(t-x0)/(x1-x0)*(W-L-R),Y=v=>T+(top-v)/(top-bot)*(Hh-T-B);
+ const step=[.5,1,2,5].find(s=>(top-bot)/s<=6)||10,path=a=>a.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('');
+ let s='';
+ for(let v=Math.ceil(bot/step)*step;v<=top;v+=step)s+=`<path d="M${L} ${Y(v)}H${W-R}" stroke="var(--line)"/><text x="${L-7}" y="${Y(v)+5}" text-anchor="end">${+v.toFixed(1)}</text>`;
+ for(let t=Math.ceil(x0/H)*H;t<=x1;t+=H)if(F(t,{hour:'numeric',hourCycle:'h23'}).replace('24','0')==0){s+=`<path d="M${X(t)} ${T}V${Hh-B}" stroke="var(--line)"/>`;if(X(t)<W-34)s+=`<text x="${X(t)+4}" y="${Hh-7}">${F(t,{weekday:'short'})}</text>`}
+ const right=!!g.pk&&X(g.pk[0])<L+(W-L-R)/2;let ly=1e9;for(const [n,v] of lv)if(v<top&&v>bot){const y=Y(v);s+=`<path d="M${L} ${y}H${W-R}" stroke="var(--soft)" stroke-width="1.5" stroke-dasharray="6 4"/>`;if(ly-y>=13){s+=`<text x="${right?W-R:L+5}" y="${y-4}" text-anchor="${right?'end':'start'}">${n} ${v} ft</text>`;ly=y}}
+ if(o.length)s+=`<path d="${path(o)}L${X(o.at(-1)[0])} ${Hh-B}L${X(o[0][0])} ${Hh-B}Z" fill="var(--series)" opacity=".12"/><path d="${path(o)}" fill="none" stroke="var(--series)" stroke-width="2.5" stroke-linejoin="round"/>`;
+ if(g.f.length)s+=`<path d="${path(g.f)}" fill="none" stroke="var(--series)" stroke-width="2.5" stroke-dasharray="3 4"/>`;
+ const dot=p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="5" fill="var(--series)" stroke="var(--bg)" stroke-width="2"/>`;
+ if(g.now)s+=dot(g.now);
+ if(g.pk){const x=X(g.pk[0]);s+=dot(g.pk)+`<text class="v" x="${Math.min(x,W-R)}" y="${Y(g.pk[1])-10}" text-anchor="${x>W-60?'end':'middle'}">${g.pk[1].toFixed(1)} ft</text>`}
+ svg.innerHTML=s+'<path class="hair" stroke="var(--ink)" style="display:none"/>';
+ const tip=svg.nextElementSibling,hair=svg.querySelector('.hair'),pool=o.map(p=>[...p,'measured']).concat(g.f.map(p=>[...p,'forecast']));
+ svg.onpointermove=svg.onpointerdown=e=>{const mx=e.clientX-svg.getBoundingClientRect().left,p=pool.reduce((m,q)=>Math.abs(X(q[0])-mx)<Math.abs(X(m[0])-mx)?q:m),x=X(p[0]);
+  hair.setAttribute('d',`M${x} ${T}V${Hh-B}`);hair.style.display='';tip.textContent=`${when(p[0])}: ${ft(p[1])} ft ${p[2]}`;tip.style.display='block';tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,x-tip.offsetWidth/2))+'px'};
+ svg.onpointerleave=()=>{hair.style.display='none';tip.style.display='none'};
+}
+function roads(g){
+ const n=Date.now();
+ const rows=ROADS.map(([id,lv,name,what])=>{const x=g[id],c=cross(x,lv),e=soon(x,lv);let k,t,o,extra='';
+  if(!x.now&&!x.ahead.length){k=2;o=0;t='No data'}
+  else if(c.hit){k=0;o=c.hit;t=c.before?'Level already reached':`Level reached about ${when(round(c.hit))}`}
+  else if(c.at){k=1;o=e?Math.min(c.at,e):c.at;t=c.at<n?`Was forecast for about ${when(round(c.at))}`:`About ${when(round(c.at))}`;
+   if(e&&e<c.at){t=`${when(round(e))} to ${when(round(c.at))}`;extra=`The earlier time assumes the river keeps rising at its last measured rate. The later one is the forecast.`}
+   if(c.at<n)extra+=' No newer reading here, so treat it as reached.'}
+  else{k=3;o=lv;t='Not in the current forecast';extra=x.pk?`The forecast peaks at ${x.pk[1].toFixed(1)} ft.${x.fast?' The river is running ahead of that forecast.':''}`:''}
+  return{k,o,h:`<div class="rd"><div class="t">${pill(k===0?'major':k===1?'moderate':k===2?'action':'off',t)}</div><div><b>${esc(name)}</b><br>${esc(what)}<div class="why">${esc(x.at)} gauge at ${lv} ft. ${esc(extra)}</div></div></div>`}});
+ $('roads').innerHTML=rows.sort((a,b)=>a.k-b.k||a.o-b.o).map(r=>r.h).join('');
+}
+function sources(d,g){
+ $('sources').innerHTML=`<table><tr><th>Source</th><th>Latest</th></tr>`+Object.values(g).map(x=>`<tr><td><a href="https://waterdata.usgs.gov/monitoring-location/USGS-${x.usgs}/">USGS level, ${esc(x.at)}</a></td><td>${x.now?full(x.now[0]):'No data'}</td></tr><tr><td><a href="https://water.noaa.gov/gauges/${x.id.toLowerCase()}">NWS forecast, ${esc(x.at)}</a></td><td>${x.issued?'Issued '+full(x.issued):'No data'}</td></tr>`).join('')+`<tr><td><a href="https://www.weather.gov/phi">NWS Mount Holly warnings</a></td><td>${d.alerts?.checkedAt?'Checked '+full(Date.parse(d.alerts.checkedAt)):'No data'}</td></tr><tr><td><a href="https://lincolnpark.org/244/Flood-Gauge-Sites">Lincoln Park flood information</a></td><td>Phone numbers</td></tr></table><p class="small soft">USGS readings are provisional and can be corrected later.</p>`;
+}
+let D=null,M=null;
+const ro=new ResizeObserver(es=>{for(const e of es)M&&draw(e.target,M[e.target.dataset.g])});
+function render(){
+ M=build(D);fresh(D,M);headline(D,M);
+ const open=[...document.querySelectorAll('details[open]')].map(e=>e.id);
+ alerts(D);
+ $('riverlist').innerHTML=`<div class="riv">${gauge(M.PPPN4)}</div><div class="two">${gauge(M.SIGN4)}${gauge(M.PINN4)}</div>`;
+ roads(M);sources(D,M);open.forEach(i=>i&&$(i)&&($(i).open=true));
+ ro.disconnect();document.querySelectorAll('svg[data-g]').forEach(s=>ro.observe(s));
+}
+async function load(){
+ try{const r=await fetch('data.json',{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();
+  D=d;render();
+ }catch(e){if(D)render();else fresh({mode:'live'},build({}))}
+}
+load();setInterval(load,3e5);setInterval(()=>D&&fresh(D,M=build(D)),6e4);
+}
+</script>
+</body>
+</html>
