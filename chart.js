@@ -1,0 +1,79 @@
+// The rain and river chart: 72 hours back, 72 hours ahead. "All" compares the rivers against flood stage; one river shows feet on its gauge.
+import {WORD} from './gauges.js';
+import {cat} from './status.js';
+import {BIN,PAST,rainfall} from './outlook.js';
+import {$,F,H,esc,hourOf,quarter,when} from './util.js';
+
+const NEXT=72*H;
+let args=null,view='all',width=0;
+
+export function start(){
+ for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>{view=b.dataset.view;document.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-pressed',x===b));args&&draw()};
+ new ResizeObserver(()=>{const w=$('big').clientWidth;if(w!==width){width=w;args&&draw()}}).observe($('big'));
+}
+export function update(a){args=a;draw()}
+
+function draw(){
+ const {M,W}=args,now=Date.now(),R=rainfall(W,now,NEXT),svg=$('big'),w=svg.clientWidth;if(!w)return;
+ const one=M[view]||null,L=38,r=12,x0=now-PAST,x1=now+NEXT,X=t=>L+(t-x0)/(x1-x0)*(w-L-r),RT=30,RB=100,T=146,BT=w>700?424:356,HH=BT+28;
+ svg.style.height=HH+'px';
+ // Rain: solid bars are measured, hatched bars are forecast.
+ const past=[...R.pastBins].filter(b=>b[0]+BIN>x0),next=[...R.nextBins],most=Math.max(.5,...past.map(([k,v])=>v+(R.nextBins.get(k)||0)),...next.map(b=>b[1])),rs=[.25,.5,1,2,5].find(s=>most/s<=3)||5,rtop=Math.ceil(most*1.12/rs)*rs,ry=v=>RB-v/rtop*(RB-RT);
+ let s='<defs><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V5" stroke="var(--rain)" stroke-width="2.4"/></pattern></defs>';
+ s+=`<text x="0" y="14" class="v">Rain, inches in each 6 hours</text><text x="0" y="${T-17}" class="v">${one?`${esc(one.river)} ${esc(one.place)}, feet on the gauge`:'Rivers, feet above or below flood stage'}</text>`;
+ for(let t=Math.ceil(x0/H)*H;t<x1;t+=H)if(hourOf(t)===0)s+=`<path d="M${X(t)} ${RT}V${RB}M${X(t)} ${T}V${BT}" stroke="var(--line)"/>${X(t)<w-34?`<text x="${X(t)+4}" y="${HH-8}">${F(t,{weekday:'short'})}</text>`:''}`;
+ for(let v=0;v<=rtop+.001;v+=rs)if(ry(v)>=RT-1)s+=`<path d="M${L} ${ry(v)}H${w-r}" stroke="var(--line)"/><text x="${L-6}" y="${ry(v)+5}" text-anchor="end">${+v.toFixed(2)}</text>`;
+ const bar=(k,y,v,fill)=>{const a=Math.max(L,X(k)+1.5),b=Math.min(w-r,X(k+BIN)-1.5);return b>a&&v>.004?`<rect x="${a}" y="${ry(y+v)}" width="${b-a}" height="${Math.max(1.5,ry(y)-ry(y+v))}" rx="2" ${fill}/>`:''};
+ for(const [k,v] of past)s+=bar(k,0,v,'fill="var(--rain)"');
+ for(const [k,v] of next)s+=bar(k,R.pastBins.get(k)||0,v,'fill="url(#hatch)" stroke="var(--rain)" stroke-width="1.5"');
+ const peak=a=>{const b=a.reduce((m,q)=>!m||q[1]>m[1]?q:m,null);if(b&&b[1]>=.05)s+=`<text class="v" x="${Math.min(w-r-10,Math.max(L+12,X(b[0]+BIN/2)))}" y="${ry(b[1])-5}" text-anchor="middle">${b[1].toFixed(1)}</text>`};
+ peak(past.filter(([k])=>!(R.nextBins.get(k)>.004)));peak(next.filter(([k])=>k>now));
+ if(R.past==null)s+=`<text x="${X(now-PAST/2)}" y="${RB-28}" text-anchor="middle">No rain readings</text>`;
+ if(R.next==null)s+=`<text x="${X(now+NEXT/2)}" y="${RB-28}" text-anchor="middle">No rain forecast</text>`;
+
+ // Rivers: solid lines are measured, dashed lines are forecast.
+ const D=Object.values(M).filter(g=>!one||g===one).map(g=>{
+  const z=one?0:g.st.minor,o=g.o.filter(p=>p[0]>=x0).map(p=>[p[0],p[1]-z,p[1]]),h=g.f.filter(p=>p[0]>(g.now?.[0]??0)).map(p=>[p[0],p[1]-z,p[1]]),fw=h.filter(p=>p[0]<=x1),nx=h.find(p=>p[0]>x1),l=fw.at(-1);
+  if(nx&&l)fw.push([x1,l[1]+(nx[1]-l[1])*(x1-l[0])/(nx[0]-l[0]),l[2]+(nx[2]-l[2])*(x1-l[0])/(nx[0]-l[0])]);
+  return{g,name:g.short,col:g.color,o,fw}});
+ const vals=D.flatMap(d=>[...d.o,...d.fw].map(p=>p[1])),base=one?one.st.minor:0,hi=Math.max(base+1,...vals)+.9,lo=Math.min(base-1,...vals)-.3,st=[1,2,5].find(q=>(hi-lo)/q<=7)||5,Y=v=>T+(hi-v)/(hi-lo)*(BT-T);
+ for(let v=Math.ceil(lo/st)*st;v<=hi;v+=st)s+=`<path d="M${L} ${Y(v)}H${w-r}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+5}" text-anchor="end">${one?v:`${v>0?'+':v<0?'−':''}${Math.abs(v)}`}</text>`;
+ if(one){let ly=1e9;for(const [n,k,c] of [['Flood stage','minor','--orange'],['Moderate','moderate','--redtext'],['Major','major','--redtext']]){const v=one.st[k];if(v>=hi||v<=lo)continue;const y=Y(v);s+=`<path d="M${L} ${y}H${w-r}" stroke="var(${c})" stroke-width="1.5"${k==='minor'?'':' stroke-dasharray="7 5"'}/>`;if(ly-y>=15){s+=`<text class="v" x="${L+5}" y="${y-5}">${n}, ${v} ft</text>`;ly=y}}}
+ else s+=`<path d="M${L} ${Y(0)}H${w-r}" stroke="var(--orange)" stroke-width="2"/><text class="v" x="${L+5}" y="${Y(0)-6}">Flood stage</text>`;
+ s+=`<rect x="${X(now)}" y="${RT-6}" width="${w-r-X(now)}" height="${BT-RT+6}" fill="var(--accent)" opacity=".05"/><path d="M${X(now)} ${RT-6}V${BT}" stroke="var(--ink)" stroke-width="1.5"/><text class="v" x="${X(now)+5}" y="${RT+4}">Now</text>`;
+ const path=a=>a.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('');
+ for(const d of D){
+  const c=`fill="none" stroke="var(${d.col})" stroke-width="2.5" stroke-linejoin="round"`;
+  if(one&&d.o.length>1)s+=`<path d="${path(d.o)}L${X(d.o.at(-1)[0])} ${BT}L${X(d.o[0][0])} ${BT}Z" fill="var(${d.col})" opacity=".14"/>`;
+  if(d.o.length>1)s+=`<path d="${path(d.o)}" ${c}/>`;
+  if(d.fw.length)s+=`<path d="${path((d.o.length?[d.o.at(-1)]:[]).concat(d.fw))}" ${c} stroke-dasharray="3 4"/>`;
+ }
+ // Label each forecast peak, moving labels that would touch.
+ const boxes=[];
+ for(const d of D){
+  const p=d.fw.reduce((m,q)=>!m||q[1]>m[1]?q:m,null);if(!p||d.g.now&&p[2]<=d.g.now[1])continue;
+  const e=X(p[0])>w-60,wd=54,x=e?X(p[0]):Math.abs(X(p[0])-X(now))<34?X(now)+5+wd/2:X(p[0]);let y=Y(p[1])-11;
+  const box=()=>[e?w-r-wd:x-wd/2,y-13,e?w-r:x+wd/2,y+3],hit=b=>boxes.some(q=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1]);
+  if(hit(box()))y=Y(p[1])+22;while(hit(box())&&y<BT-6)y+=8;boxes.push(box());
+  s+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="5" fill="var(${d.col})" stroke="var(--card)" stroke-width="2"/><text class="v" x="${e?w-r:x}" y="${y}" text-anchor="${e?'end':'middle'}">${p[2].toFixed(1)} ft</text>`;
+ }
+ if(!vals.length)s+=`<text x="${(L+w-r)/2}" y="${(T+BT)/2}" text-anchor="middle">No river data</text>`;
+ svg.innerHTML=s+`<path class="hair" stroke="var(--ink)" style="display:none"/>`;
+
+ const dash=c=>`<svg width="26" height="8" aria-hidden="true"><path d="M0 4h26" stroke="var(${c})" stroke-width="3"`;
+ $('bigkey').innerHTML=D.map(d=>`<span>${dash(d.col)}/></svg>${esc(d.name)}: ${d.g.now?`${d.g.now[1].toFixed(1)} ft at ${when(d.g.now[0])}`:'no reading'}</span>`).join('')+`<span>${dash('--soft')} stroke-dasharray="3 4"/></svg>River forecast</span><span><i class="sq"></i>Rain measured</span><span><i class="sq f"></i>Rain forecast</span>`;
+
+ const at=(d,t)=>{const a=[...d.o,...d.fw];if(!a.length||t<a[0][0]-H||t>a.at(-1)[0]+3*H)return null;const i=a.findIndex(p=>p[0]>=t);if(i<0)return a.at(-1)[2];if(!i)return a[0][2];const p=a[i-1],q=a[i];return p[2]+(q[2]-p[2])*(t-p[0])/(q[0]-p[0])};
+ const tip=svg.nextElementSibling,hair=svg.querySelector('.hair');
+ svg.onpointermove=svg.onpointerdown=e=>{
+  const t=Math.max(x0,Math.min(x1,x0+(e.clientX-svg.getBoundingClientRect().left-L)/(w-L-r)*(x1-x0))),k=Math.floor(t/BIN)*BIN,p=R.pastBins.get(k),q=R.nextBins.get(k),x=X(t);
+  hair.setAttribute('d',`M${x} ${RT}V${BT}`);hair.style.display='';
+  tip.innerHTML=`<b>${when(quarter(t))}</b>${t>now?' forecast':''}<br>Rain in these 6 hours: ${p==null&&q==null&&(t>now?R.next==null:R.past==null)?'no data':((p||0)+(q||0)).toFixed(2)+' in'}${D.map(d=>{const v=at(d,t);return v==null?'':`<br>${esc(d.name)}: ${v.toFixed(1)} ft`}).join('')}`;
+  tip.style.display='block';tip.style.left=Math.max(0,Math.min(w-tip.offsetWidth,x>w/2?x-tip.offsetWidth-10:x+10))+'px';tip.style.top='34px';
+ };
+ svg.onpointerleave=()=>{hair.style.display='none';tip.style.display='none'};
+
+ const cells=[];
+ for(let k=Math.ceil(x0/BIN)*BIN;k<x1;k+=BIN){const p=R.pastBins.get(k),q=R.nextBins.get(k);cells.push(`<tr><td>${when(k)}${k+BIN>now?', forecast':''}</td><td>${p==null&&q==null?'No data':((p||0)+(q||0)).toFixed(2)}</td>${D.map(d=>{const v=at(d,k+BIN);return `<td>${v==null?'No data':`${v.toFixed(1)}${one?`, ${WORD[cat(d.g,v)].toLowerCase()}`:''}`}</td>`}).join('')}</tr>`)}
+ $('bigtable').innerHTML=`<table><tr><th>6 hours from</th><th>Rain (in)</th>${D.map(d=>`<th>${esc(d.name)} (ft)</th>`).join('')}</tr>${cells.join('')}</table><p class="small soft">River levels are at the end of each 6 hours.</p>`;
+}

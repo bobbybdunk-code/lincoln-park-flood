@@ -27,7 +27,7 @@ jobs:
           echo "Pages source: $type"
           echo "type=$type" >> "$GITHUB_OUTPUT"
       - if: steps.source.outputs.type == 'workflow'
-        run: mkdir _site && cp index.html *.js data.json _site/
+        run: mkdir _site && cp index.html styles.css icon.svg share.png *.js data.json _site/
       - if: steps.source.outputs.type == 'workflow'
         uses: actions/upload-pages-artifact@v4
         with:
@@ -36,3 +36,12 @@ jobs:
         if: steps.source.outputs.type == 'workflow'
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Check that the live page is this version
+        run: |
+          want=$(grep -o 'dashboard.js?v=[0-9a-z]*' index.html | head -1)
+          url="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/"
+          for i in $(seq 1 20); do
+            if curl -fsS "$url?check=$GITHUB_RUN_ID-$i" | grep -qF "$want"; then echo "Live: $url has $want"; exit 0; fi
+            sleep 15
+          done
+          echo "::error::$url isn't serving $want yet"; exit 1

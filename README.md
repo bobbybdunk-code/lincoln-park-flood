@@ -6,12 +6,14 @@ Unofficial flood dashboard for Lincoln Park, NJ (07035). Shows official NWS warn
 
 ## What it shows
 
+- One overall status: red, orange, yellow, green, or gray when it can't be confirmed
 - Active flood warnings, in the National Weather Service's own words
 - Measured level, trend and forecast peak at three gauges
+- A flood map: NWS flood maps for the current or peak level, gauges, road flood levels, closures and neighbors' reports, each on its own switch
+- Weather now, rain in the past 72 hours, rain forecast and radar
+- Rain and all three river levels on one timeline, and a card for each of the next three days
 - Roads and areas in the order they're expected to flood
-- Rain in the past 72 hours, rain forecast for the next 48, radar, and all three river levels on one timeline
 - A Future assumptions table: if this happens, then what, and why
-- A flood map: NWS flood maps for the current or peak level, closed roads in red, and neighbors' reports in yellow
 - A clear notice when readings are old, a gauge stops reporting, or a river runs ahead of its forecast
 
 ## Gauges
@@ -31,7 +33,8 @@ Unofficial flood dashboard for Lincoln Park, NJ (07035). Shows official NWS warn
 | Warnings | National Weather Service API |
 | Road triggers | NWS flood impact statements for each gauge |
 | Rain that fell | USGS rain gauges in Lincoln Park and upstream |
-| Rain forecast and temperature | National Weather Service, for the grid square over Lincoln Park |
+| Weather now | National Weather Service station at Caldwell airport (KCDW), about 3.5 miles away |
+| Rain, temperature and wind forecast | National Weather Service, for the grid square over Lincoln Park |
 | Radar | NOAA/NWS |
 | Flow below Charlotteburg Reservoir | USGS 01382385, Pequannock River at Green Pond Junction |
 | Flood shading | NWS flood inundation maps for the three gauges |
@@ -54,13 +57,33 @@ GitHub Actions also saves a copy to `data.json` about once an hour. That's a bac
 1. **Settings > Pages:** choose either **GitHub Actions**, or **Deploy from a branch** with `main` and the root folder. Both work.
 2. Optional: **Settings > Secrets and variables > Actions:** add a secret named `CONTACT_EMAIL`. It is sent to the data providers with the hourly copy.
 
+## Overall status
+
+The first rule that applies wins.
+
+| Status | When |
+|---|---|
+| Red | An active NWS warning, or a river at or forecast to reach moderate flooding. It says "Flood warning in effect" only when NWS has issued one. |
+| Orange | A river at or forecast to reach flood stage |
+| Yellow | An active watch or advisory, or a river near flood stage |
+| Gray | A river level, river forecast or warning list is missing or old |
+| Green | Everything loaded, everything current, and no flooding forecast |
+
+## Labels
+
+Every value says what kind it is: **Observed** (measured), **Forecast** (NWS), **Official** (announced by an agency), **Modeled** (NWS flood maps), **Calculated** (this page's road times), **Experimental** (this page's rough what-ifs) or **Community** (a neighbor's report).
+
 ## Map colors
 
 - **Solid red:** closed, announced by police, the borough, the county or NJDOT, with a source.
-- **Dashed red:** the river has reached the level where NWS lists the road as closed or flooding. Nobody has confirmed it.
-- **Yellow:** reported by a neighbor. Not confirmed. Clears after 6 hours.
+- **Dashed orange:** the river has reached the level where NWS lists the road as closed or flooding. Nobody has confirmed it.
+- **Purple:** reported by a neighbor. Not confirmed. Clears after 6 hours.
 
-When you change a `.js` file, change the `?v=` tag in `index.html`, `map.js` and `outlook.js` so browsers fetch the new copy.
+## Changing the page
+
+Browsers keep old copies of files. When you change any `.js` or `.css` file, change every `?v=` tag in `index.html` to a new value.
+
+Run the tests with `node --test`. They need Node 20 or later and no packages. GitHub also runs them on every push.
 
 ## How the If/Then table works
 
@@ -76,18 +99,23 @@ A row disappears when its data is missing or old.
 - There's no public feed of dam release notices. The page only shows the flow just below Charlotteburg Reservoir.
 - Official closures are entered by hand. The state's 511NJ feed blocks automated access.
 - Beaver Dam Brook, storm drains and street flooding have no official forecast and aren't covered.
-- Dam releases and rainfall aren't tracked.
 - Road triggers haven't been checked by residents or the borough yet.
 
 ## Files
 
-- `index.html`: the page
+- `index.html`, `styles.css`: the page and its look
+- `dashboard.js`: loads the data and fills in the page
+- `status.js`: the rules for trends, categories, old data, road times and the overall status
+- `gauges.js`: gauge IDs, locations and official stages
 - `feeds.js`: reads the three agencies
 - `map.js`: the flood map and report box
-- `outlook.js`: the rain and river timeline, radar and the If/Then table
+- `outlook.js`: rain, the three-day cards, radar and the If/Then table
+- `chart.js`: the rain and river timeline
+- `util.js`: dates, icons and labels
 - `roads.js`: road triggers and road lines
 - `config.js`: the address of the report storage
 - `backend/`: the report storage script and its setup steps
 - `data.json`: the saved copy
 - `scripts/update-data.mjs`: writes the saved copy. Node 20 or later, no packages
-- `.github/workflows/update.yml`: the schedule
+- `tests/`: the tests and a saved copy of the Dec 25, 2026 flood
+- `.github/workflows/`: the hourly copy, the tests, and the check that the live page updated

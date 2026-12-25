@@ -1,0 +1,53 @@
+// Checks the rules in status.js, outlook.js and feeds.js against a saved copy of the Dec 25, 2026 flood.
+// Run with: node --test
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {GAUGES} from '../gauges.js';
+import {ROADS} from '../roads.js';
+import {readFeeds,said} from '../feeds.js';
+import {active,blind,build,cat,gaps,overall,roadRows,upcoming} from '../status.js';
+
+const flood=JSON.parse(readFileSync(new URL('./flood-dec-25.json',import.meta.url)));
+const NOW=Date.parse(flood.checkedAt),copy=()=>structuredClone(flood),H=36e5;
+const LOW={PPPN4:9.3,SIGN4:3.6,PINN4:14.2};
+const quiet=()=>{const d=copy();for(const id in LOW){d.gauges[id].observed.forEach(p=>p[1]=LOW[id]);d.gauges[id].forecast.points.forEach(p=>p[1]=LOW[id])}d.alerts.items=[];return d};
+const see=(d,now=NOW)=>{const M=build(d,now);return{M,o:overall(d,M,now),miss:gaps(d,M,now),rows:roadRows(M,now)}};
+
+test('gauge IDs and official stages are unchanged',()=>{
+ assert.deepEqual(Object.fromEntries(Object.entries(GAUGES).map(([k,g])=>[k,[g.usgs,...Object.values(g.st)]])),{PPPN4:['01388500',13,16,18,19],SIGN4:['01389010',7,8.5,10,12],PINN4:['01381900',18,19,20,21]});
+ assert.equal(ROADS.length,10);
+});
+test('a level is in a category from its exact stage',()=>{const g=GAUGES.PPPN4;assert.equal(cat(g,12.99),'none');assert.equal(cat(g,13),'action');assert.equal(cat(g,16),'minor');assert.equal(cat(g,18),'moderate');assert.equal(cat(g,19),'major')});
+test('the Dec 25 flood is red and names both rivers',()=>{const {o,miss}=see(copy());assert.equal(o.tone,'red');assert.equal(o.label,'Flood warning in effect');assert.match(o.head,/Major flooding forecast on the Passaic, moderate now on the Pompton/);assert.deepEqual(miss,[])});
+test('green needs every feed present and current',()=>{assert.equal(see(quiet()).o.tone,'green')});
+test('any missing feed turns green into gray',()=>{
+ for(const id in LOW){const d=quiet();d.gauges[id].observed=[];assert.equal(see(d).o.tone,'gray',id+' level')}
+ for(const id in LOW){const d=quiet();d.gauges[id].forecast=null;assert.equal(see(d).o.tone,'gray',id+' forecast')}
+ const d=quiet();d.alerts=null;assert.equal(see(d).o.tone,'gray','warnings');
+ assert.equal(see({gauges:{}}).o.tone,'gray','everything');
+});
+test('old data turns green into gray',()=>{assert.equal(see(quiet(),NOW+2*H).o.tone,'gray');const d=quiet();d.gauges.PPPN4.forecast.issued=new Date(NOW-31*H).toISOString();assert.equal(see(d).o.tone,'gray')});
+test('only an official warning says "Flood warning in effect"',()=>{const d=copy();d.alerts.items=[];const {o}=see(d);assert.equal(o.tone,'red');assert.equal(o.label,'Serious flooding')});
+test('a watch is yellow, a warning is red, and an ended one is ignored',()=>{
+ const make=(event,ends)=>{const d=quiet();d.alerts.items=[{event,gauge:null,issued:new Date(NOW-H).toISOString(),ends:new Date(ends).toISOString(),text:''}];return d};
+ assert.equal(see(make('Flood Watch',NOW+H)).o.tone,'yellow');assert.equal(see(make('Flash Flood Warning',NOW+H)).o.tone,'red');
+ assert.equal(active(make('Flood Warning',NOW-H),NOW).length,0);
+});
+test('a river above its forecast peak and rising is never called past its peak',()=>{const d=copy(),o=d.gauges.PPPN4.observed;for(let i=0;i<10;i++)o.at(-1-i)[1]=+(18.7-.03*i).toFixed(2);assert.match(see(d).o.sub,/above its 18\.6 ft forecast peak and still rising/)});
+test('road rows: reached, expected, missing and not forecast stay apart',()=>{
+ const {rows}=see(copy());assert.ok(rows.some(r=>r.k===0&&/Two Bridges/.test(r.name)));assert.ok(rows.some(r=>r.k===1&&/Portions of Lincoln Park/.test(r.name)));
+ const d=quiet();for(const id in LOW)d.gauges[id].forecast=null;const s=see(d);
+ assert.ok(s.rows.every(r=>r.k===2&&r.t==='No forecast'));assert.equal(blind(s.M).length,3);
+});
+test('what\'s next is in time order and never in the past',()=>{const {M,rows}=see(copy()),l=upcoming(M,rows,null,NOW);assert.ok(l.length>=3);l.forEach((x,i)=>{assert.ok(x.t>NOW);if(i)assert.ok(x.t>=l[i-1].t)})});
+test('bad values are dropped',()=>{const d=quiet();d.gauges.PPPN4.observed.push(['2026-12-25T16:30:00Z',-999999],['bad',5]);assert.equal(build(d,NOW).PPPN4.now[1],9.3)});
+
+test('each warning goes to the river in its own WHERE line',async()=>{
+ const pre='...The Flood Warning continues for the following rivers in New Jersey...\n\nPassaic River at Pine Brook, Passaic River above Singac, Pompton River at Pompton Plains.\n\n';
+ const say=(where,what)=>`${pre}* WHAT...${what}\n\n* WHERE...${where}.\n\n* WHEN...Until further notice.`,f=(id,event,description,VTEC=[])=>({properties:{id,event,description,sent:flood.checkedAt,parameters:{VTEC}}});
+ const features=[f('1','Flood Warning',say('Passaic River at Pine Brook','Moderate flooding is occurring and major flooding is forecast.')),f('2','Flood Warning',say('Passaic River above Singac','Minor flooding is occurring.')),f('3','Flood Warning',say('Passaic River near Chatham','Minor flooding is occurring.')),
+  f('4','Flood Advisory',say('Morris','Urban and small stream flooding.'),['/O.NEW.KPHI.FA.Y.0012.261225T2000Z-261226T0200Z/']),f('5','Winter Storm Warning','Snow')];
+ const real=globalThis.fetch;globalThis.fetch=async u=>({ok:true,json:async()=>/alerts/.test(u)?{features}:{features:[],data:[]}});
+ try{const {alerts}=await readFeeds({tries:1});assert.deepEqual(alerts.items.map(x=>[x.event,x.gauge]),[['Flood Warning','PINN4'],['Flood Warning','SIGN4'],['Flood Advisory',null]]);assert.equal(alerts.total,4);assert.equal(said(alerts.items[0].text,'WHERE'),'Passaic River at Pine Brook.')}finally{globalThis.fetch=real}
+});

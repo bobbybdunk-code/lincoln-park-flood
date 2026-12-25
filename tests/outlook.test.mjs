@@ -1,0 +1,19 @@
+// Rain totals, the three-day cards and the If/Then rows. outlook.js loads map.js, which reads the page address, so a stand-in is set first.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+globalThis.location={search:''};
+const {days,fallen,flow,level,rainfall,whatIfs}=await import('../outlook.js');
+const {build,roadRows}=await import('../status.js');
+const {step}=await import('../map.js');
+const H=36e5,NOW=Date.parse('2026-12-25T16:30:00Z'),z=t=>new Date(t).toISOString();
+const flood=JSON.parse(readFileSync(new URL('./flood-dec-25.json',import.meta.url))),M=build(flood,NOW),rows=roadRows(M,NOW);
+const W={rain:{last:z(NOW-H/2),count:288,hours:Array.from({length:73},(_,i)=>[z(Math.floor(NOW/H)*H-i*H),.1])},upstream:{at:z(NOW),n:9,avg:3.6,min:2.8,max:4.5},dam:{last:z(NOW),now:1600,before:1400},
+ forecast:{updated:z(NOW-H),rain:[[z(NOW-3*H),6,.6],[z(NOW+3*H),24,.24],[z(NOW+27*H),57,0]],temp:[[z(NOW),24,40],[z(NOW+24*H),6,28],[z(NOW+30*H),60,41]],chance:[[z(NOW),84,60]],gust:[[z(NOW),84,22]]}};
+test('rain fallen counts only the hours inside the window',()=>{assert.ok(Math.abs(fallen(W,NOW,6)-.6)<.06);assert.ok(Math.abs(fallen(W,NOW,24)-2.4)<.06);assert.equal(fallen({},NOW,6),null)});
+test('old rain readings are missing, not zero',()=>{assert.equal(fallen(W,NOW+13*H,6),null);assert.equal(rainfall({forecast:null},NOW).next,null)});
+test('forecast rain is split by time',()=>{assert.ok(Math.abs(rainfall(W,NOW).next-.54)<.01);const d=days({M,W,rows,now:NOW});assert.ok(Math.abs(d[0].rain-.51)<.01);assert.ok(Math.abs(d[1].rain-.03)<.01);assert.equal(d[1].lo,28);assert.equal(d[0].gust,22)});
+test('days show no data when the forecast stops early',()=>{const c=structuredClone(W);c.forecast.rain=c.forecast.rain.slice(0,2);const d=days({M,W:c,rows,now:NOW});assert.equal(d[2].rain,null);const B=build({gauges:{}},NOW);assert.ok(days({M:B,W:null,rows:roadRows(B,NOW),now:NOW}).every(x=>x.rivers.every(r=>r.v===null)&&x.rain===null))});
+test('flow and level are each other\'s inverse',()=>{for(const v of [12,16.5,18.86,21])assert.ok(Math.abs(level(flow(v))-v)<.01)});
+test('rough math is tagged Experimental, and rows without data are left out',()=>{const r=whatIfs({M,W,rows,now:NOW});assert.ok(r.filter(x=>/inch more|Newark/.test(x.c)).every(x=>x.x==='Experimental'));assert.equal(r.filter(x=>x.x==='Experimental').length,2);assert.equal(whatIfs({M,W:null,rows,now:NOW}).filter(x=>x.x==='Experimental').length,0)});
+test('the flood map uses the step at or above the level, and none below action stage',()=>{assert.equal(step('PPPN4',12.9,13),null);const s=step('PPPN4',18.86,13);assert.ok(s.ft>=18.8);assert.equal(step('PPPN4',40,13).over,true);assert.equal(step('PPPN4',undefined,13),null)});

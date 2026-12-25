@@ -1,0 +1,123 @@
+// The rules: how a reading becomes a category, a trend, a road estimate and an overall flood status.
+// Nothing here touches the page, so tests can run it.
+import {GAUGES,RANK,TONE,WORD} from './gauges.js';
+import {ROADS} from './roads.js';
+import {H,when,part,listed,quarter} from './util.js';
+
+// A value older than this is treated as missing. River forecasts come out at least daily.
+export const LIMIT={reading:1.5*H,warnings:1.5*H,forecast:30*H};
+export const MOVING=.02;   // Feet an hour. Slower than this counts as steady.
+export const cat=(g,v)=>RANK.slice(1).reverse().find(c=>v>=g.st[c])||'none';
+const max=(...a)=>a.reduce((x,y)=>RANK.indexOf(y)>RANK.indexOf(x)?y:x,'none');
+const good=p=>Array.isArray(p)&&Number.isFinite(p[1])&&p[1]>-900&&!isNaN(Date.parse(p[0]));
+const pts=a=>(a||[]).filter(good).map(p=>[Date.parse(p[0]),p[1]]).sort((a,b)=>a[0]-b[0]);
+const highest=a=>a.length?a.reduce((m,p)=>p[1]>m[1]?p:m):null;
+
+// One object for each gauge: readings, forecast, trend, peaks and categories.
+export function build(d,now=Date.now()){
+ const out={};
+ for(const id in GAUGES){
+  const r=d.gauges?.[id]||{},g={id,...GAUGES[id],o:pts(r.observed),f:pts(r.forecast?.points),issued:Date.parse(r.forecast?.issued)||null};
+  g.now=g.o.at(-1)||null;g.rate=0;
+  if(g.now){
+   const b=g.o.filter(p=>p[0]<=g.now[0]-H).at(-1);
+   if(b)g.rate=(g.now[1]-b[1])/((g.now[0]-b[0])/H);
+   g.nc=cat(g,g.now[1]);g.age=now-g.now[0];
+  }
+  g.trend=g.rate>MOVING?'rising':g.rate<-MOVING?'falling':'steady';
+  g.top=highest(g.f);                                   // Peak of the whole forecast, even if its time has passed.
+  g.ahead=g.f.filter(p=>!g.now||p[0]>g.now[0]);
+  g.pk=highest(g.ahead);                                // Highest point still ahead.
+  if(g.pk){
+   g.pc=cat(g,g.pk[1]);g.held=g.ahead.at(-1)[1]>=g.pk[1]-.05;
+   const n=g.ahead[0];                                  // Ahead of the forecast: above the next forecast point, or already at it well before its time.
+   g.fast=!!g.now&&g.rate>.05&&(g.now[1]>n[1]+.1||g.now[1]>n[1]-.1&&n[0]-g.now[0]>H)&&n;
+  }
+  g.over=!!(g.now&&g.top&&g.now[1]>g.top[1]+.02);       // Above its forecast peak.
+  out[id]=g;
+ }
+ return out;
+}
+
+// When the river reached a level, or when the forecast says it will.
+export function cross(g,lv){
+ const o=g.o;
+ if(g.now&&g.now[1]>=lv){
+  for(let i=o.length-1;i>0;i--)if(o[i-1][1]<lv&&o[i][1]>=lv)return{hit:o[i-1][0]+(lv-o[i-1][1])/(o[i][1]-o[i-1][1])*(o[i][0]-o[i-1][0])};
+  return{hit:o[0][0],before:true};
+ }
+ const s=(g.now?[g.now]:[]).concat(g.ahead);
+ for(let i=1;i<s.length;i++)if(s[i-1][1]<lv&&s[i][1]>=lv)return{at:s[i-1][0]+(lv-s[i-1][1])/(s[i][1]-s[i-1][1])*(s[i][0]-s[i-1][0])};
+ return{};
+}
+// If a river is outrunning its forecast: when it reaches a level at its last measured rate, within three hours.
+export const soon=(g,lv)=>{if(!g.fast||g.now[1]>=lv)return null;const h=(lv-g.now[1])/g.rate;return h<=3?g.now[0]+h*H:null};
+
+// What the page needs before it can say no flooding is forecast, and doesn't have.
+export function gaps(d,M,now=Date.now()){
+ const out=[],all=Object.values(M),name=a=>a.map(g=>g.at).join(' and '),a=d.alerts?.checkedAt;
+ const noNow=all.filter(g=>!g.now||now-g.now[0]>LIMIT.reading),noFc=all.filter(g=>!g.pk||!g.issued||now-g.issued>LIMIT.forecast);
+ if(noNow.length)out.push(noNow.length===all.length?'current river levels':`a current reading at ${name(noNow)}`);
+ if(noFc.length)out.push(noFc.length===all.length?'the river forecasts':`the river forecast at ${name(noFc)}`);
+ if(!a||now-Date.parse(a)>LIMIT.warnings)out.push('the official warnings');
+ return out;
+}
+export const active=(d,now=Date.now())=>(d.alerts?.items||[]).filter(x=>!x.ends||Date.parse(x.ends)>now);
+
+function heading(g,name,peak){
+ if(!g?.now)return'';
+ const up=g.trend==='rising';
+ if(!g.pk)return`${name} is ${g.trend}, and its forecast isn't available. `;
+ if(up&&g.over)return`${name} is above its ${g.top[1].toFixed(1)} ft forecast peak and still rising. `;
+ if(g.pk[1]>g.now[1]+.02||up&&g.pk[1]>g.now[1]-.02)return peak(g.pk[0]);
+ return up?`${name} is still rising, past the time its forecast peaked. `:`${name} is ${g.trend}. `;
+}
+// The one overall status. The first rule that applies wins: red, orange, yellow, gray, green.
+export function overall(d,M,now=Date.now()){
+ const P=M.PPPN4,S=[M.SIGN4,M.PINN4],worst=g=>max(g.nc||'none',g.pc||'none'),wp=worst(P),wa=max(worst(S[0]),worst(S[1])),w=max(wp,wa);
+ const miss=gaps(d,M,now),live=active(d,now),warned=live.some(x=>/warning/i.test(x.event)),alert=live.length>0,rank=RANK.indexOf(w);
+ const tone=warned||rank>=3?'red':rank===2?'orange':alert||rank===1?'yellow':miss.length?'gray':'green';
+ const label={red:warned?'Flood warning in effect':'Serious flooding',orange:'Flooding likely',yellow:'Be alert',gray:'Can\'t confirm',green:'No flooding forecast'}[tone];
+ let head;
+ if(rank>=2){
+  const r=RANK.indexOf(wa)>=RANK.indexOf(wp)?[['Passaic',wa,S],['Pompton',wp,[P]]]:[['Pompton',wp,[P]],['Passaic',wa,S]];
+  const st=([,c,a])=>{const g=a.find(g=>g.nc===c);return!g?'forecast':g.age>LIMIT.reading?'at last reading':'now'},a=st(r[0]),b=st(r[1]);
+  head=`${WORD[r[0][1]]} ${a} on the ${r[0][0]}${RANK.indexOf(r[1][1])>=2?`, ${r[1][1]}${b===a?'':' '+b} on the ${r[1][0]}`:''}`;
+ }else head=warned?'A flood warning is active':miss.length?'Can\'t confirm the flood status':alert?'A flood watch or advisory is active':rank===1?'A river is close to flood stage':'Neither river is forecast to flood';
+ const times=Object.values(M).map(g=>g.now?.[0]).filter(Boolean),over=S.find(g=>g.over&&g.trend==='rising'),big=over||S.filter(g=>g.pk&&g.now).sort((a,b)=>b.pk[0]-a.pk[0])[0]||S.find(g=>g.now);
+ const sub=(times.length?`As of ${when(Math.min(...times))}: ${heading(P,'The Pompton',t=>`The Pompton is forecast to peak ${part(t)}. `)}${heading(big,over?`The Passaic at ${over.at}`:'The Passaic',t=>`The Passaic keeps rising until ${part(t)}. `)}`:'')+(miss.length?`This page is missing ${listed(miss)}. That doesn't mean there is no risk.`:'');
+ const act=rank>=2||warned?'If you live in a low-lying area or have flooded before, be ready to leave before the roads below close.':miss.length?'Check the official gauges and warnings linked on this page.':'Keep an eye on both rivers. Conditions can change quickly in heavy rain.';
+ return{tone,label,head,sub:sub.trim(),act,miss};
+}
+
+// Road and area estimates from the forecast. These are calculated, never confirmed closures.
+// k: 0 level reached, 1 expected, 2 no data, 3 not in the forecast.
+export function roadRows(M,now=Date.now()){
+ return ROADS.map(([id,lv,name,what,lines])=>{
+  const g=M[id],c=cross(g,lv),e=soon(g,lv);let k,o,t,note='';
+  if(!g.now&&!g.ahead.length){k=2;o=0;t='No data'}
+  else if(c.hit){k=0;o=c.hit;t=c.before?'Level already reached':`Level reached ${when(quarter(c.hit))}`}
+  else if(c.at){
+   k=1;o=e?Math.min(c.at,e):c.at;
+   if(c.at<now){t=`Was forecast for ${when(quarter(c.at))}`;note='No newer reading here, so treat it as reached.'}
+   else if(e&&e<c.at){t=`${when(quarter(e))} to ${when(quarter(c.at))}`;note='The earlier time assumes the river keeps rising at its last measured rate.'}
+   else t=`About ${when(quarter(c.at))}`;
+  }
+  else if(e){k=1;o=e;t=`About ${when(quarter(e))} if it keeps rising`;note=`The official forecast stops short of this, at ${g.top[1].toFixed(1)} ft.`}
+  else if(!g.ahead.length){k=2;o=lv;t='No forecast';note=`The river was at ${g.now[1].toFixed(2)} ft at ${when(g.now[0])}.`}   // Missing isn't the same as not expected.
+  else{k=3;o=lv;t='Not in the forecast';note=g.top?`The forecast peaks at ${g.top[1].toFixed(1)} ft.${g.fast?' The river is running ahead of it.':''}`:''}
+  return{k,o,t,note,name,what,lines,lv,id,at:g.at,early:e&&!c.at?e:null};
+ }).sort((a,b)=>a.k-b.k||a.o-b.o);
+}
+// Gauges with no forecast ahead. Lists built from forecasts must say so instead of looking empty.
+export const blind=M=>Object.values(M).filter(g=>!g.ahead.length);
+
+// What's coming, in time order: river peaks, road levels, the end of the rain and freezing weather.
+export function upcoming(M,rows,rain,now=Date.now()){
+ const out=[];
+ for(const g of Object.values(M))if(g.pk&&g.now&&g.pk[0]>now&&g.pk[1]>g.now[1]+.02)out.push({t:g.pk[0],what:`${g.river} ${g.place} peaks near ${g.pk[1].toFixed(1)} ft`,note:WORD[g.pc],tone:TONE[g.pc],tag:'Forecast'});
+ for(const r of rows)if(r.k===1&&r.o>now)out.push({t:r.o,what:r.name,note:`${r.what}. ${r.at} reaches ${r.lv} ft`,tone:'orange',tag:'Calculated'});
+ if(rain?.ends>now)out.push({t:rain.ends,what:'Most of the forecast rain is over',note:'The Passaic keeps rising after the rain stops',tone:null,tag:'Forecast'});
+ if(rain?.cold?.[0]>now)out.push({t:rain.cold[0],what:'Below freezing',note:'Water left on roads can turn to ice',tone:null,tag:'Forecast'});
+ return out.sort((a,b)=>a.t-b.t);
+}
