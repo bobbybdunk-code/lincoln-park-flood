@@ -183,7 +183,7 @@ function headline(d,g){
  const nm=c=>c==='none'?'no flooding':c==='action'?'near flood stage':c;
  let h;
  const r=RANK.indexOf(wa)>=RANK.indexOf(wp)?[['Passaic',wa],['Pompton',wp]]:[['Pompton',wp],['Passaic',wa]];
- const st=q=>(q[0]==='Pompton'?[P]:S).some(x=>x.nc===q[1])?'now':'forecast',s0=st(r[0]),s1=st(r[1]);
+ const st=q=>{const x=(q[0]==='Pompton'?[P]:S).find(x=>x.nc===q[1]);return !x?'forecast':x.age>STALE?'at last reading':'now'},s0=st(r[0]),s1=st(r[1]);
  if(RANK.indexOf(r[0][1])>=2)h=`${r[0][1][0].toUpperCase()+r[0][1].slice(1)} flooding ${s0} on the ${r[0][0]}${RANK.indexOf(r[1][1])>=2?`, ${r[1][1]}${s1===s0?'':' '+s1} on the ${r[1][0]}`:''}`;
  else h=r[0][1]==='action'?'A river is close to flood stage':'Neither river is forecast to flood';
  $('head').textContent=h;
