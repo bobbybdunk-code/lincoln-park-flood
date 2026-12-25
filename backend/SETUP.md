@@ -1,10 +1,10 @@
 # Turn on local reports
 
-You need a computer and a Google account. A Google Sheet stores the reports. It stays private to you.
+Use a web browser on a computer, signed in to Google. The Google Sheets phone app can't do this part. The script makes a private Google Sheet to store the reports.
 
-1. Open **sheets.new** and name the sheet "Flood reports".
-2. Choose **Extensions > Apps Script**. Delete what's there and paste in everything from [`Code.gs`](Code.gs). Save.
-3. In the toolbar, pick **setup** and press **Run**. Google asks for permission. Because it's your own script, Google says it isn't verified: choose **Advanced**, then **Go to project**.
+1. Open the [plain copy of the code](https://raw.githubusercontent.com/bobbybdunk-code/lincoln-park-flood/main/backend/Code.gs). Select all of it and copy.
+2. Open **script.new**. Delete what's there, paste, and save.
+3. In the toolbar, pick **setup** and press **Run**. This makes a sheet called "Flood reports" in your Google Drive. Google asks for permission. Because it's your own script, Google says it isn't verified: choose **Advanced**, then **Go to project**.
 4. Choose **Deploy > New deployment**. Pick type **Web app**. Set **Execute as: Me** and **Who has access: Anyone**. Press **Deploy**.
 5. Copy the web app address. It ends in `/exec`. Put it in `config.js`, or send it to Claude.
 

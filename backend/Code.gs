@@ -1,6 +1,6 @@
 /**
  * Local flood reports for the Lincoln Park flood dashboard.
- * Runs inside your own Google Sheet. The sheet stays private: the page only gets the fields sent by doGet.
+ * Runs in your own Google account and keeps reports in your own Google Sheet. The sheet stays private: the page only gets the fields sent by doGet.
  * Setup steps: see SETUP.md.
  */
 const SHOW_HOURS = 6;            // How long a neighbor's report stays on the map.
@@ -11,10 +11,15 @@ const KINDS = {water: 'Water on the road', deep: 'Too deep to drive', blocked: '
 const TIGER = 'https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Transportation/MapServer/';
 const REPORTS = 'Local reports', OFFICIAL = 'Official closures';
 
-/** Run this once. It creates the two tabs. */
+/** Run this once. It makes the "Flood reports" sheet and its two tabs. Running it again is harmless. */
 function setup() {
-  const ss = SpreadsheetApp.getActive();
-  PropertiesService.getScriptProperties().setProperty('SHEET_ID', ss.getId());
+  const props = PropertiesService.getScriptProperties(), id = props.getProperty('SHEET_ID');
+  let ss = id ? SpreadsheetApp.openById(id) : SpreadsheetApp.getActive();   // getActive finds the sheet if the script was opened from one.
+  if (!ss) {
+    ss = SpreadsheetApp.create('Flood reports');
+    ss.setSpreadsheetTimeZone('America/New_York');
+  }
+  props.setProperty('SHEET_ID', ss.getId());
   if (!ss.getSheetByName(REPORTS)) {
     const s = ss.insertSheet(REPORTS);
     s.appendRow(['Hide', 'Time', 'Road', 'What they saw', 'Latitude', 'Longitude', 'Line (automatic)', 'Sender code (automatic)']);
@@ -27,6 +32,7 @@ function setup() {
     s.getRange('A2:A').insertCheckboxes();
     s.setFrozenRows(1);
   }
+  Logger.log('Done. Your sheet: ' + ss.getUrl());
 }
 
 function book_() { return SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET_ID')); }
