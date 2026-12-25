@@ -1,33 +1,41 @@
 // Reads river levels, forecasts and warnings straight from USGS, NOAA and the National Weather Service.
-// Used by the page in the browser and by scripts/update-data.mjs. If one source fails, its last good
+// readFeeds covers the rivers and warnings; readWeather covers rain. Used by the page in the browser and by scripts/update-data.mjs. If one source fails, its last good
 // values from `old` stay, with their old timestamps, so the page can flag them as old.
 export const GAUGES={PPPN4:'01388500',SIGN4:'01389010',PINN4:'01381900'};
 const PLACE={PPPN4:/Pompton River at Pompton Plains/i,SIGN4:/Passaic River above Singac/i,PINN4:/Passaic River at Pine Brook/i};
 const LIVE={noaa:'https://api.water.noaa.gov/nwps/v1',usgs:'https://api.waterdata.usgs.gov/ogcapi/v1',nws:'https://api.weather.gov'};
+const HOURS=72;   // how much history to read
 const iso=t=>new Date(t).toISOString().replace(/\.\d+Z/,'Z');
 const real=v=>Number.isFinite(v)&&v>-900;   // NOAA marks missing values as -999
 
-export async function readFeeds({headers,old={},base=LIVE,tries=2,pause=1500,limit=15000}={}){
-  const now=Date.now(),errors=[],gauges={};
-  async function get(url){
-    let err;
-    for(let i=0;i<tries;i++){
-      const c=new AbortController(),t=setTimeout(()=>c.abort(),limit);
-      try{const r=await fetch(url,{headers,signal:c.signal});if(!r.ok)throw new Error(`HTTP ${r.status}`);return await r.json()}
-      catch(e){err=e;if(i<tries-1)await new Promise(r=>setTimeout(r,pause))}
-      finally{clearTimeout(t)}
-    }
-    throw err;
+// Fetches JSON with a time limit and a retry.
+const getter=({headers,tries=2,pause=1500,limit=15000})=>async url=>{
+  let err;
+  for(let i=0;i<tries;i++){
+    const c=new AbortController(),t=setTimeout(()=>c.abort(),limit);
+    try{const r=await fetch(url,{headers,signal:c.signal});if(!r.ok)throw new Error(`HTTP ${r.status}`);return await r.json()}
+    catch(e){err=e;if(i<tries-1)await new Promise(r=>setTimeout(r,pause))}
+    finally{clearTimeout(t)}
   }
+  throw err;
+};
+// One request covers several gauges, because USGS limits how many requests each household can make in an hour.
+async function usgs(get,base,sites,codes,from,to){
+  const j=await get(`${base.usgs}/collections/continuous/items?f=json&monitoring_location_id=${sites.map(s=>'USGS-'+s).join(',')}&parameter_code=${codes}&time=${iso(from)}/${iso(to)}&properties=monitoring_location_id,time,value&skipGeometry=true&limit=5000`);
+  const out=Object.fromEntries(sites.map(s=>[s,[]]));
+  for(const f of j.features){const p=f.properties,v=parseFloat(p.value);if(real(v))out[p.monitoring_location_id.slice(5)]?.push([iso(p.time),v])}
+  for(const s in out)out[s].sort((x,y)=>x[0]<y[0]?-1:1);
+  return out;
+}
+
+export async function readFeeds({old={},base=LIVE,...net}={}){
+  const now=Date.now(),errors=[],gauges={},get=getter(net);
   const attempt=async(name,fn,last)=>{try{return await fn()}catch(e){errors.push(`${name}: ${e.message}`);return last}};
+  const levels=usgs(get,base,Object.values(GAUGES),'00065',now-HOURS*36e5,now+36e5);levels.catch(()=>{});
   const rivers=Object.entries(GAUGES).map(async([id,site])=>{
     const last=old.gauges?.[id]||{};
     const [observed,forecast]=await Promise.all([
-      attempt(`USGS ${id}`,async()=>{
-        const j=await get(`${base.usgs}/collections/continuous/items?f=json&monitoring_location_id=USGS-${site}&parameter_code=00065&time=${iso(now-36*36e5)}/${iso(now+36e5)}&properties=time,value&skipGeometry=true&limit=500`);
-        const a=j.features.map(f=>[iso(f.properties.time),parseFloat(f.properties.value)]).filter(p=>real(p[1])).sort((x,y)=>x[0]<y[0]?-1:1);
-        if(!a.length)throw new Error('no readings');return a;
-      },last.observed||[]),
+      attempt(`USGS ${id}`,async()=>{const a=(await levels)[site];if(!a.length)throw new Error('no readings');return a},last.observed||[]),
       attempt(`NOAA ${id}`,async()=>{
         const j=await get(`${base.noaa}/gauges/${id.toLowerCase()}/stageflow/forecast`);
         const points=(j.data||[]).map(p=>[iso(p.validTime),p.primary]).filter(p=>real(p[1]));
@@ -48,4 +56,40 @@ export async function readFeeds({headers,old={},base=LIVE,tries=2,pause=1500,lim
   },old.alerts||null);
   const [alerts]=await Promise.all([warnings,...rivers]);
   return {mode:'live',checkedAt:iso(now),errors,gauges,alerts};
+}
+
+// Rain that fell, rain that's forecast, and the flow below Newark's dam.
+export const RAIN_GAUGE='405529074180901';                 // Lincoln Park
+export const DAM_GAUGE='01382385';                         // Pequannock River at Green Pond Junction, just below Charlotteburg Reservoir
+const UPSTREAM=['410148074252901','410230074300001','410639074293001','411130074252501','410811074182801','410800074204301','410239074173501','410716074141601','410139074150001'];
+const day=t=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(t);
+const span=s=>{const [a,d]=s.split('/'),m=/P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?)?/.exec(d);return [Date.parse(a),((+m[1]||0)*24+(+m[2]||0)+(+m[3]||0)/60)*36e5]};
+
+export async function readWeather({old={},base=LIVE,...net}={}){
+  const now=Date.now(),errors=[],get=getter(net),out={checkedAt:iso(now),errors};
+  const attempt=async(key,fn)=>{try{out[key]=await fn()}catch(e){errors.push(`${key}: ${e.message}`);out[key]=old[key]||null}};
+  const recent=usgs(get,base,[RAIN_GAUGE,DAM_GAUGE],'00045,00060',now-HOURS*36e5,now+36e5);recent.catch(()=>{});
+  await Promise.all([
+    attempt('rain',async()=>{   // inches in each hour, and when the gauge last reported
+      const a=(await recent)[RAIN_GAUGE];if(!a.length)throw new Error('no readings');
+      const h=new Map();for(const [t,v] of a){const k=Math.ceil(Date.parse(t)/36e5)*36e5-36e5;h.set(k,(h.get(k)||0)+v)}
+      return {last:a.at(-1)[0],count:a.length,hours:[...h].map(([t,v])=>[iso(t),+v.toFixed(2)])};
+    }),
+    attempt('dam',async()=>{   // cubic feet a second, now and three hours before
+      const a=(await recent)[DAM_GAUGE];if(!a.length)throw new Error('no readings');
+      const n=a.at(-1),b=a.filter(p=>Date.parse(p[0])<=Date.parse(n[0])-3*36e5).at(-1);
+      return {last:n[0],now:n[1],before:b?.[1]??null};
+    }),
+    attempt('upstream',async()=>{   // rain on the hills that feed the Pompton: today and the two days before
+      const j=await get(`${base.usgs}/collections/daily/items?f=json&monitoring_location_id=${UPSTREAM.map(s=>'USGS-'+s).join(',')}&parameter_code=00045&time=${day(now-2*864e5)}/${day(now)}&properties=monitoring_location_id,time,value&skipGeometry=true&limit=200`);
+      const s=new Map();for(const f of j.features){const p=f.properties,v=parseFloat(p.value);if(real(v))s.set(p.monitoring_location_id,(s.get(p.monitoring_location_id)||0)+v)}
+      const v=[...s.values()];if(v.length<4)throw new Error('too few gauges');
+      return {at:iso(now),n:v.length,avg:+(v.reduce((a,b)=>a+b)/v.length).toFixed(2),min:+Math.min(...v).toFixed(2),max:+Math.max(...v).toFixed(2)};
+    }),
+    attempt('forecast',async()=>{   // NWS forecast for the grid square that covers Lincoln Park
+      const p=(await get(`${base.nws}/gridpoints/PHI/73,127`)).properties,end=now+60*36e5;
+      const take=(k,f)=>p[k].values.map(x=>[...span(x.validTime),f(x.value)]).filter(x=>x[0]<end&&x[0]+x[1]>now-6*36e5&&Number.isFinite(x[2])).map(x=>[iso(x[0]),x[1]/36e5,x[2]]);
+      return {updated:iso(p.updateTime),rain:take('quantitativePrecipitation',v=>+(v/25.4).toFixed(3)),temp:take('temperature',v=>Math.round(v*9/5+32))};
+    })]);
+  return out;
 }

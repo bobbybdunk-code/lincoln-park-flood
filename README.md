@@ -9,6 +9,8 @@ Unofficial flood dashboard for Lincoln Park, NJ (07035). Shows official NWS warn
 - Active flood warnings, in the National Weather Service's own words
 - Measured level, trend and forecast peak at three gauges
 - Roads and areas in the order they're expected to flood
+- Rain in the past 72 hours, rain forecast for the next 48, radar, and all three river levels on one timeline
+- A Future assumptions table: if this happens, then what, and why
 - A flood map: NWS flood maps for the current or peak level, closed roads in red, and neighbors' reports in yellow
 - A clear notice when readings are old, a gauge stops reporting, or a river runs ahead of its forecast
 
@@ -28,6 +30,10 @@ Unofficial flood dashboard for Lincoln Park, NJ (07035). Shows official NWS warn
 | River forecasts | NOAA National Water Prediction Service API |
 | Warnings | National Weather Service API |
 | Road triggers | NWS flood impact statements for each gauge |
+| Rain that fell | USGS rain gauges in Lincoln Park and upstream |
+| Rain forecast and temperature | National Weather Service, for the grid square over Lincoln Park |
+| Radar | NOAA/NWS |
+| Flow below Charlotteburg Reservoir | USGS 01382385, Pequannock River at Green Pond Junction |
 | Flood shading | NWS flood inundation maps for the three gauges |
 | Aerial photos and street map | USGS The National Map |
 | Road names and lines | US Census TIGERweb |
@@ -54,10 +60,20 @@ GitHub Actions also saves a copy to `data.json` about once an hour. That's a bac
 - **Dashed red:** the river has reached the level where NWS lists the road as closed or flooding. Nobody has confirmed it.
 - **Yellow:** reported by a neighbor. Not confirmed. Clears after 6 hours.
 
-When you change a `.js` file, change the `?v=` tag in `index.html` and `map.js` so browsers fetch the new copy.
+When you change a `.js` file, change the `?v=` tag in `index.html`, `map.js` and `outlook.js` so browsers fetch the new copy.
+
+## How the If/Then table works
+
+- **Forecast rain falls:** the official NWS river forecasts, which already include 72 hours of expected rain.
+- **River goes higher than forecast:** the next road level on the NWS list, minus the forecast peak.
+- **1 inch more rain:** this storm's expected rise in flow, divided by its rain upstream, applied to one more inch. Feet come from flows and levels in past floods. The range allows 30% either way. It's a rough estimate and hasn't been tested against past floods yet.
+- **Dam release:** the extra flow as a share of the Pompton's peak, turned into feet the same way. It assumes the water arrives at the peak.
+
+A row disappears when its data is missing or old.
 
 ## Known gaps
 
+- There's no public feed of dam release notices. The page only shows the flow just below Charlotteburg Reservoir.
 - Official closures are entered by hand. The state's 511NJ feed blocks automated access.
 - Beaver Dam Brook, storm drains and street flooding have no official forecast and aren't covered.
 - Dam releases and rainfall aren't tracked.
@@ -68,6 +84,7 @@ When you change a `.js` file, change the `?v=` tag in `index.html` and `map.js` 
 - `index.html`: the page
 - `feeds.js`: reads the three agencies
 - `map.js`: the flood map and report box
+- `outlook.js`: the rain and river timeline, radar and the If/Then table
 - `roads.js`: road triggers and road lines
 - `config.js`: the address of the report storage
 - `backend/`: the report storage script and its setup steps

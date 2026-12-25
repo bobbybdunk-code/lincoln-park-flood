@@ -1,5 +1,5 @@
 // The flood map and the local report box.
-import {REPORTS_URL} from './config.js?v=20261224c';
+import {REPORTS_URL} from './config.js?v=20261224e';
 const LEAFLET='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/';
 const TIGER='https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Transportation/MapServer';
 const FIM='https://mapservices.weather.noaa.gov/static/rest/services/NWS_FIM/FIM_';
@@ -48,12 +48,11 @@ async function roadAt(lat,lon){
 }
 
 let L,map,flood,redPane,yellowPane,pick,mode='now',M=null,roads=[],reports=[],official=[],picking=false,chosen=null,sending=false;
-function load(){
- return new Promise((ok,no)=>{
+let ready;
+export const leaflet=()=>ready||=new Promise((ok,no)=>{
   document.head.append(el('link',{rel:'stylesheet',href:LEAFLET+'leaflet.min.css'}));
   document.head.append(el('script',{src:LEAFLET+'leaflet.min.js',onload:()=>window.L?ok(window.L):no(),onerror:no}));
  });
-}
 const pop=(title,...lines)=>el('div',{},el('strong',{textContent:title}),...lines.map(t=>t instanceof Node?t:el('p',{textContent:t})));
 function line(group,parts,kind,html,click){
  const w={official:[11,6],likely:[11,6],report:[11,6]}[kind];
@@ -132,7 +131,7 @@ export async function start(){
  $('start').hidden=!on;$('repoff').hidden=on;$('sample').hidden=!PREVIEW;
  for(const b of document.querySelectorAll('[data-flood]'))b.onclick=()=>{mode=b.dataset.flood;document.querySelectorAll('[data-flood]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()};
  try{
-  L=await load();map=L.map('map',{scrollWheelZoom:false,minZoom:12,maxZoom:18,maxBounds:[[40.84,-74.42],[41.02,-74.17]]}).setView([40.9145,-74.2815],14);
+  L=await leaflet();map=L.map('map',{scrollWheelZoom:false,minZoom:12,maxZoom:18,maxBounds:[[40.84,-74.42],[41.02,-74.17]]}).setView([40.9145,-74.2815],14);
   const A='<a href="https://www.usgs.gov/programs/national-geospatial-program/national-map">USGS</a>, <a href="https://tigerweb.geo.census.gov/">US Census</a>, <a href="https://water.noaa.gov/">NOAA/NWS</a>';
   map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
   map.createPane('flood').style.zIndex=250;map.createPane('names').style.zIndex=300;map.getPane('names').style.pointerEvents='none';
