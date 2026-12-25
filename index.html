@@ -278,34 +278,57 @@ function cross(g,lv){
 }
 const soon=(g,lv)=>{if(!g.fast||g.now[1]>=lv)return null;const h=(lv-g.now[1])/g.rate;return h<=3?g.now[0]+h*H:null};
 
+// Everything the page needs before it can say a flood isn't expected. Returns what's missing or too old.
+function gaps(d,g){
+ const n=Date.now(),out=[],all=Object.values(g),name=a=>a.map(x=>x.at).join(' and ');
+ const noNow=all.filter(x=>!x.now||n-x.now[0]>STALE),noFc=all.filter(x=>!x.pk||!x.issued||n-x.issued>30*H),a=d.alerts?.checkedAt;
+ if(noNow.length)out.push(noNow.length===all.length?'current river levels':`a current reading at ${name(noNow)}`);
+ if(noFc.length)out.push(noFc.length===all.length?'the river forecasts':`the river forecast at ${name(noFc)}`);
+ if(!a||n-Date.parse(a)>STALE)out.push('the official warnings');
+ return out;
+}
+const listed=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
 function fresh(d,g){
  const el=$('fresh'),t=Object.values(g).map(x=>x.now?.[0]).filter(Boolean),worst=t.length?Math.min(...t):null,age=worst?Date.now()-worst:Infinity;
  const links=Object.values(g).map(x=>`<a href="https://water.noaa.gov/gauges/${x.id.toLowerCase()}">${x.at}</a>`).join(', ');
- const snap=d.mode!=='live',bad=snap||age>STALE||t.length<3;
+ const snap=d.mode!=='live',miss=gaps(d,g),bad=snap||age>STALE||t.length<3||miss.length>0;
  el.className=bad?'':'ok';
  el.firstElementChild.innerHTML=!t.length?`<b>No river readings available.</b> That doesn't mean there is no risk. Live levels: ${links}`
   :snap?`<b>Not live.</b> This is a snapshot. The oldest reading here is from ${full(worst)}, ${old(age)} ago, and it won't update. Live levels: ${links}`
   :t.length<3?`<b>${3-t.length} of 3 gauges ${t.length===2?'isn\'t':'aren\'t'} reporting.</b> Missing data doesn't mean there is no risk. Live levels: ${links}`
-  :bad?`<b>Readings are ${old(age)} old.</b> Conditions may have changed. Live levels: ${links}`
+  :age>STALE?`<b>Readings are ${old(age)} old.</b> Conditions may have changed. Live levels: ${links}`
+  :miss.length?`<b>Missing ${esc(listed(miss))}.</b> That doesn't mean there is no risk. Live levels: ${links}`
   :`Live. Readings are ${old(age)} old or newer, and the page refreshes every 5 minutes. Official gauges: ${links}`;
  return bad;
 }
+// One sentence about where a river is heading. `peak` is the text used when it's still climbing to its forecast peak.
+function heading(x,name,peak){
+ if(!x?.now)return '';
+ const up=x.rate>.02,down=x.rate<-.02;
+ if(!x.pk)return `${name} is ${up?'rising':down?'falling':'steady'}, and its forecast isn't available. `;
+ if(up&&x.now[1]>x.pk[1]+.02)return `${name} is above its ${x.pk[1].toFixed(1)} ft forecast peak and still rising. `;
+ if(x.pk[1]>x.now[1]+.02||up)return peak(x.pk[0]);
+ return `${name} is ${down?'falling':'steady'}. `;
+}
 function headline(d,g){
- const P=g.PPPN4,S=[g.SIGN4,g.PINN4],w=x=>max(x.nc||'none',x.pc||'none'),wp=w(P),wa=max(w(S[0]),w(S[1])),known=P.now&&S.some(x=>x.now);
- if(!known)return;
- const nm=c=>c==='none'?'no flooding':c==='action'?'near flood stage':c;
+ const P=g.PPPN4,S=[g.SIGN4,g.PINN4],w=x=>max(x.nc||'none',x.pc||'none'),wp=w(P),wa=max(w(S[0]),w(S[1])),miss=gaps(d,g);
+ const items=d.alerts?.items||[],live=items.filter(x=>!x.ends||Date.parse(x.ends)>Date.now()),warned=live.some(x=>/warning/i.test(x.event)),flood=RANK.indexOf(max(wp,wa))>=2;
  let h;
- const r=RANK.indexOf(wa)>=RANK.indexOf(wp)?[['Passaic',wa],['Pompton',wp]]:[['Pompton',wp],['Passaic',wa]];
- const st=q=>{const x=(q[0]==='Pompton'?[P]:S).find(x=>x.nc===q[1]);return !x?'forecast':x.age>STALE?'at last reading':'now'},s0=st(r[0]),s1=st(r[1]);
- if(RANK.indexOf(r[0][1])>=2)h=`${r[0][1][0].toUpperCase()+r[0][1].slice(1)} flooding ${s0} on the ${r[0][0]}${RANK.indexOf(r[1][1])>=2?`, ${r[1][1]}${s1===s0?'':' '+s1} on the ${r[1][0]}`:''}`;
- else h=r[0][1]==='action'?'A river is close to flood stage':'Neither river is forecast to flood';
+ if(flood){
+  const r=RANK.indexOf(wa)>=RANK.indexOf(wp)?[['Passaic',wa],['Pompton',wp]]:[['Pompton',wp],['Passaic',wa]];
+  const st=q=>{const x=(q[0]==='Pompton'?[P]:S).find(x=>x.nc===q[1]);return !x?'forecast':x.age>STALE?'at last reading':'now'},s0=st(r[0]),s1=st(r[1]);
+  h=`${r[0][1][0].toUpperCase()+r[0][1].slice(1)} flooding ${s0} on the ${r[0][0]}${RANK.indexOf(r[1][1])>=2?`, ${r[1][1]}${s1===s0?'':' '+s1} on the ${r[1][0]}`:''}`;
+ }
+ else if(warned)h='A flood warning is active';
+ else if(miss.length)h='Can\'t confirm the flood status';
+ else if(live.length)h='A flood watch is active';
+ else h=max(wp,wa)==='action'?'A river is close to flood stage':'Neither river is forecast to flood';
  $('head').textContent=h;
- const l=x=>x.pk&&(x.pk[1]>x.now[1]||x.rate>.02),big=S.filter(x=>x.pk).sort((a,b)=>b.pk[0]-a.pk[0])[0];
- let s='';
- if(P.pk)s+=l(P)?`The Pompton is forecast to peak ${part(P.pk[0])}. `:`The Pompton is falling. `;
- if(big)s+=l(big)?`The Passaic keeps rising until ${part(big.pk[0])}.`:`The Passaic is falling.`;
- $('sub').textContent=`As of ${when(Math.min(P.now[0],S[0].now?.[0]??Infinity))}: ${s}`;
- $('act').textContent=RANK.indexOf(max(wp,wa))>=2?'If you live in a low-lying area or have flooded before, be ready to leave before the roads listed below close.':'Keep an eye on both rivers. Conditions can change quickly in heavy rain.';
+ const big=S.filter(x=>x.pk&&x.now).sort((a,b)=>b.pk[0]-a.pk[0])[0]||S.find(x=>x.now),over=S.find(x=>x.now&&x.pk&&x.rate>.02&&x.now[1]>x.pk[1]+.02);
+ const t=[P,...S].map(x=>x.now?.[0]).filter(Boolean);
+ const s=heading(P,'The Pompton',k=>`The Pompton is forecast to peak ${part(k)}. `)+heading(over||big,over?`The Passaic at ${over.at}`:'The Passaic',k=>`The Passaic keeps rising until ${part(k)}. `);
+ $('sub').textContent=(t.length?`As of ${when(Math.min(...t))}: ${s}`:'')+(miss.length?`This page is missing ${listed(miss)}. That doesn't mean there is no risk.`:'');
+ $('act').textContent=flood||warned?'If you live in a low-lying area or have flooded before, be ready to leave before the roads listed below close.':miss.length?'Check the official gauges linked at the top of this page, and the warnings below.':'Keep an eye on both rivers. Conditions can change quickly in heavy rain.';
 }
 function alerts(d){
  const a=d.alerts||{},it=a.items||[];
