@@ -32,13 +32,13 @@ Road times are estimates read between the forecast's six-hour steps. They are no
 
 ## How it updates
 
-GitHub Actions runs `scripts/update-data.mjs` about every 15 minutes and saves the result to `data.json`. The page reads that file. Scheduled runs can start late when GitHub is busy.
+GitHub Actions runs `scripts/update-data.mjs` about every 15 minutes and saves the result to `data.json`, then publishes the page. The page reads that file. Scheduled runs can start late when GitHub is busy.
 
 If a source fails, its last good values stay with their original timestamps, and the page marks them as old. The saved history of `data.json` is also the record for checking forecasts against what happened.
 
 ## Setup
 
-1. **Settings > Pages:** deploy from the `main` branch, root folder.
+1. **Settings > Pages:** under Source, choose **GitHub Actions**. Don't choose "Deploy from a branch": GitHub doesn't republish a branch when an automated run saves to it, so the page would go stale.
 2. **Settings > Secrets and variables > Actions:** add a secret named `CONTACT_EMAIL`. It is sent to the data providers to identify this app.
 3. **Actions > Update river data > Run workflow:** do the first update.
 
