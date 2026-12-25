@@ -1,5 +1,5 @@
 // Rain, rivers and what-ifs: one timeline from 72 hours ago to 48 hours ahead, radar, and the If/Then table.
-import {leaflet} from './map.js?v=20261224e';
+import {leaflet} from './map.js?v=20261224f';
 const H=36e5,BIN=6*H,PAST=72*H,NEXT=48*H;
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -25,7 +25,7 @@ export function rainfall(W,now){
   let reach=now;
   for(const [s,h,v] of W.forecast.rain){
    const a=Date.parse(s),b=a+h*H;reach=Math.max(reach,b);
-   for(let t=Math.max(a,now);t<Math.min(b,now+NEXT);){const e=Math.min(b,now+NEXT,(Math.floor(t/BIN)+1)*BIN),q=v*(e-t)/(b-a);r.next=(r.next||0)+q;add(r.nextBins,t,q);if(v/h>=.002)r.ends=e;t=e}
+   for(let t=Math.max(a,now);t<Math.min(b,now+NEXT);){const e=Math.min(b,now+NEXT,(Math.floor(t/BIN)+1)*BIN),q=v*(e-t)/(b-a);r.next=(r.next||0)+q;add(r.nextBins,t,q);if(v/h>=.05/6)r.ends=e;t=e}
   }
   if(reach<now+NEXT-6*H)r.next=null;else r.next??=0;
   const cold=[];for(const [s,h,f] of W.forecast.temp){const a=Math.max(now,Date.parse(s)),b=Math.min(now+NEXT,Date.parse(s)+h*H);if(f<=32&&b>a){if(cold.length&&a-cold.at(-1)[1]<2*H)cold.at(-1)[1]=b;else cold.push([a,b])}}
@@ -40,12 +40,12 @@ export function whatIfs({M,W,rows,now,f}){
  const top=g=>g.now||g.pk?Math.max(g.now?.[1]??-99,g.pk?.[1]??-99):null;
  const all=[P,S,B].filter(g=>g.pk),list=a=>a.length?`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
  const high=all.filter(g=>top(g)>=g.st.minor),rising=g=>g.pk&&g.now&&g.pk[0]>now&&g.pk[1]>g.now[1]+.05;
- const more=R.next==null?'':R.next<.05?'No real rain is in the forecast':`about ${inch(R.next)} in more${R.ends?`, ending by ${f.when(R.ends)}`:''}`;
+ const more=R.next==null?'':R.next<.05?'No real rain is in the forecast':`about ${inch(R.next)} in more${R.ends?`, mostly by ${f.when(R.ends)}`:''}`;
 
  if(all.length){
-  const next=rows.filter(q=>q.k===1).map(q=>q.name),done=rows.filter(q=>q.k===0).length;
+  const next=rows.filter(q=>q.k===1&&!q.early).map(q=>q.name),done=rows.filter(q=>q.k===0).length;
   out.push({c:'The rain falls as forecast',d:more&&(R.next<.05?more+'.':`That's ${more}.`),
-   t:high.length?all.map(g=>`<b>${esc(g.at)}:</b> ${rising(g)?`${g.pk[1].toFixed(1)} ft at ${f.when(g.pk[0])}`:`at or past its peak, ${top(g).toFixed(1)} ft`} (${f.word(g,top(g)).toLowerCase()})`).join('<br>')+(next.length?`<p>Likely to flood next:</p>${list(next)}`:done?'<p>No further roads on the list are expected.</p>':''):'Neither river is forecast to reach flood stage.',
+   t:high.length?all.map(g=>`<b>${esc(g.at)}:</b> ${rising(g)?`${g.pk[1].toFixed(1)} ft at ${f.when(g.pk[0])}`:g.now&&g.rate>.02?`already at ${g.now[1].toFixed(1)} ft and still rising. The forecast peak was ${g.pk[1].toFixed(1)} ft at ${f.when(g.pk[0])}`:`near or past its peak, ${top(g).toFixed(1)} ft`} (${f.word(g,top(g)).toLowerCase()})`).join('<br>')+(next.length?`<p>Likely to flood next:</p>${list(next)}`:done?'<p>No further roads on the list are expected.</p>':''):'Neither river is forecast to reach flood stage.',
    w:'These are the official river forecasts. The river forecast center already counts the next 72 hours of expected rain in them.',s:'Official forecast'});
  }
  const gaps=[P,S,B].map(g=>{const v=top(g);if(v==null)return null;const q=rows.filter(x=>x.at===g.at&&x.k!==0&&x.lv>v+.001).sort((a,b)=>a.lv-b.lv)[0];return q&&{g,v,q,m:q.lv-v}}).filter(x=>x&&x.m<=1.5).sort((a,b)=>a.m-b.m),near=gaps[0];
@@ -53,7 +53,7 @@ export function whatIfs({M,W,rows,now,f}){
   const same=rows.filter(x=>x.at===near.g.at&&x.lv===near.q.lv);
   out.push({c:`${near.g.river} at ${near.g.at} goes ${near.m.toFixed(1)} ft higher than ${near.g.pk&&near.g.pk[1]>=near.v?'its forecast peak':'it is now'}`,
    t:`It reaches ${near.q.lv} ft.${list(same.map(x=>`${x.name}: ${x.what.toLowerCase()}`))}`,
-   w:`${near.g.pk?`The forecast peak is ${near.g.pk[1].toFixed(1)} ft. `:''}${near.q.lv} ft is the next level on the National Weather Service's list.${near.g.now?` The river was at ${near.g.now[1].toFixed(2)} ft at ${f.when(near.g.now[0])}${Math.abs(near.g.rate)>=.02?`, ${near.g.rate>0?'rising':'falling'} ${Math.abs(near.g.rate).toFixed(2)} ft an hour`:''}.`:''}`,s:'Official levels, simple subtraction'});
+   w:`${near.g.pk?`The forecast peak is ${near.g.pk[1].toFixed(1)} ft. `:''}${near.q.lv} ft is the next level on the National Weather Service's list.${near.g.now?` The river was at ${near.g.now[1].toFixed(2)} ft at ${f.when(near.g.now[0])}${Math.abs(near.g.rate)>=.02?`, ${near.g.rate>0?'rising':'falling'} ${Math.abs(near.g.rate).toFixed(2)} ft an hour`:''}.${near.q.early?` At that rate it gets there about ${f.when(Math.round(near.q.early/9e5)*9e5)}.`:''}`:''}`,s:near.q.early?'Official levels. The time is this page\'s estimate.':'Official levels, simple subtraction'});
  }
  const v=top(P),ups=W?.upstream&&now-Date.parse(W.upstream.at)<6*H?W.upstream:null;
  if(v!=null&&ups&&R.next!=null&&P.pk&&P.o.length){
@@ -70,7 +70,7 @@ export function whatIfs({M,W,rows,now,f}){
  if(late&&late.pk[0]>now+6*H&&late.pk[1]>=late.st.action){
   const gap=R.ends?Math.round((late.pk[0]-R.ends)/H):null;
   out.push({c:'The rain stops, or the Pompton starts to fall',t:`<b>It isn't over.</b> The Passaic is still forecast to rise until about ${f.when(late.pk[0])}.`,
-   w:`${gap>3?`The last forecast rain ends by ${f.when(R.ends)}, and the Passaic at ${late.at} peaks about ${gap} hours after that. `:''}That water has already fallen. It's still draining down a slow, flat river.`,s:'Official forecast'});
+   w:`${gap>3?`Most of the forecast rain is over by ${f.when(R.ends)}, and the Passaic at ${late.at} peaks about ${gap} hours after that. `:''}That water has already fallen. It's still draining down a slow, flat river.`,s:'Official forecast'});
  }
  if(v!=null&&W?.dam&&now-Date.parse(W.dam.last)<3*H){
   const q=W.dam.now,F=flow(v),pc=x=>x/F*100,p1=pc(DAM_KNOWN[1]),l2=level(F+q),hit=rows.filter(x=>x.at===P.at&&x.lv>v&&x.lv<=l2),tr=W.dam.before?(q-W.dam.before)/W.dam.before:0;
@@ -81,26 +81,23 @@ export function whatIfs({M,W,rows,now,f}){
  return out;
 }
 
-let Lf,rmap,shots=[],playing=false,times=[],svgW=0,args=null;
+let Lf,rmap,shots=[],playing=false,svgW=0,args=null;
 const WMS='https://opengeo.ncep.noaa.gov/geoserver/conus/conus_bref_qcd/ows?service=WMS&version=1.1.1',BOX=[[39.3,-77],[42.5,-71.6]];
 const shot=t=>{const P=Lf.CRS.EPSG3857,a=P.project(Lf.latLng(BOX[0])),b=P.project(Lf.latLng(BOX[1]));return `${WMS}&request=GetMap&layers=conus_bref_qcd&styles=&format=image/png&transparent=true&srs=EPSG:3857&width=980&height=${Math.round(980*(b.y-a.y)/(b.x-a.x))}&bbox=${[a.x,a.y,b.x,b.y].map(Math.round)}${t?`&time=${t}`:`&_=${Math.floor(Date.now()/3e5)}`}`};
-async function radar(){
+// NOAA's newest picture comes back when no time is given. It doesn't say when it was taken, so the label only says when it was loaded.
+function radar(){
  if(!rmap||playing)return;
- let stamp=null;times=[];
- try{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000),x=await(await fetch(`${WMS}&request=GetCapabilities`,{signal:c.signal})).text();clearTimeout(t);
-  const d=/<(?:Dimension|Extent)[^>]*name="time"[^>]*>([^<]+)</.exec(x);times=(d?.[1]||'').split(',').map(s=>s.trim()).filter(s=>Date.parse(s));stamp=times.at(-1)||null}catch{}
- const o=Lf.imageOverlay(shot(stamp),BOX,{opacity:.75,alt:'National Weather Service radar'});
- const age=stamp?Date.now()-Date.parse(stamp):0;
- o.on('load',()=>{shots.forEach(s=>s.remove());shots=[o];$('rtime').textContent=stamp?`Radar at ${args.f.when(Date.parse(stamp))}.${age>30*6e4?' This picture is old.':''}`:`Latest radar, loaded ${args.f.when(Date.now())}.`;$('rplay').hidden=times.length<8});
+ const o=Lf.imageOverlay(shot(),BOX,{opacity:.75,alt:'National Weather Service radar'});
+ o.on('load',()=>{shots.forEach(s=>s.remove());shots=[o];$('rtime').textContent=`Newest radar picture, loaded ${args.f.when(Date.now())}.`;$('rplay').hidden=false});
  o.on('error',()=>{o.remove();if(!shots.length)$('rtime').textContent='Radar couldn\'t load. That doesn\'t mean it\'s dry.'});
  o.addTo(rmap);
 }
 async function play(){
  if(playing||!shots.length)return;playing=true;$('rplay').disabled=true;$('rplay').textContent='Loading…';
- const last=Date.parse(times.at(-1)),want=[60,50,40,30,20,10].map(m=>times.reduce((a,b)=>Math.abs(Date.parse(b)-last+m*6e4)<Math.abs(Date.parse(a)-last+m*6e4)?b:a)),label=$('rtime').textContent;
- const fr=(await Promise.all(want.map(t=>new Promise(ok=>{const o=Lf.imageOverlay(shot(t),BOX,{opacity:0});o.t=t;o.on('load',()=>ok(o));o.on('error',()=>ok(null));o.addTo(rmap);setTimeout(()=>ok(null),15000)})))).filter(Boolean);
+ const z=t=>new Date(t).toISOString().slice(0,19)+'Z',end=Math.floor(Date.now()/3e5)*3e5,want=[60,50,40,30,20,10].map(m=>end-m*6e4),label=$('rtime').textContent;
+ const fr=(await Promise.all(want.map(t=>new Promise(ok=>{const o=Lf.imageOverlay(shot(`${z(t-24e4)}/${z(t)}`),BOX,{opacity:0});o.t=t;o.on('load',()=>ok(o));o.on('error',()=>ok(null));o.addTo(rmap);setTimeout(()=>ok(null),15000)})))).filter(Boolean);
  $('rplay').textContent='Playing';
- for(let n=0;n<3;n++)for(const o of [...fr,shots[0]]){for(const x of [...fr,shots[0]])x.setOpacity(x===o?.75:0);$('rtime').textContent=o===shots[0]?label:`Radar at ${args.f.when(Date.parse(o.t))}.`;await new Promise(r=>setTimeout(r,o===shots[0]?1300:450))}
+ for(let n=0;n<3;n++)for(const o of [...fr,shots[0]]){for(const x of [...fr,shots[0]])x.setOpacity(x===o?.75:0);$('rtime').textContent=o===shots[0]?label:`Radar around ${args.f.when(o.t)}.`;await new Promise(r=>setTimeout(r,o===shots[0]?1300:450))}
  fr.forEach(o=>o.remove());playing=false;$('rplay').disabled=false;$('rplay').textContent='Play the past hour';
 }
 export async function start(){
@@ -159,7 +156,7 @@ function chart(){
 }
 export function update(a){
  const first=!args;args=a;const {M,W,f}=a,now=Date.now(),R=rainfall(W,now),u=W?.upstream;
- $('lead').innerHTML=!W?'Loading rain…':`${R.past==null?'<b>No recent rain readings.</b>':`<b>${R.past.toFixed(1)} inches</b> of rain fell in Lincoln Park in the past 72 hours.`} ${R.next==null?'<b>No rain forecast available.</b>':R.next<.05?'<b>No real rain</b> is forecast for the next 48 hours.':`<b>${inch(R.next)} inches</b> more is forecast in the next 48${R.ends?`, ending by ${f.when(R.ends)}`:''}.`}`;
+ $('lead').innerHTML=!W?'Loading rain…':`${R.past==null?'<b>No recent rain readings.</b>':`<b>${R.past.toFixed(1)} inches</b> of rain fell in Lincoln Park in the past 72 hours.`} ${R.next==null?'<b>No rain forecast available.</b>':R.next<.05?'<b>No real rain</b> is forecast for the next 48 hours.':`<b>${inch(R.next)} inches</b> more is forecast in the next 48${R.ends?`, mostly by ${f.when(R.ends)}`:''}.`}`;
  $('leadsub').innerHTML=!W?'':[u?`Upstream, where the Pompton gets its water, ${u.n} gauges averaged ${u.avg.toFixed(1)} inches (${u.min.toFixed(1)} to ${u.max.toFixed(1)}).`:'',R.gaps?'The Lincoln Park gauge missed some readings, so the true total may be higher.':'',R.past==null||R.next==null?'Missing data doesn\'t mean there is no risk.':''].filter(Boolean).join(' ');
  $('cold').hidden=!R.cold;if(R.cold)$('cold').textContent=`Below freezing from about ${f.when(R.cold[0])} to ${f.when(R.cold[1])}. Water left on roads can turn to ice.`;
  $('rsrc').innerHTML=`${R.last?`Rain measured by the <a href="https://waterdata.usgs.gov/monitoring-location/USGS-405529074180901/">USGS gauge in Lincoln Park</a>, last reading ${f.when(R.last)}${now-R.last>3*H?', which is old':''}. `:''}${R.updated?`Forecast by the <a href="https://forecast.weather.gov/MapClick.php?lat=40.9243&lon=-74.3021">National Weather Service</a>, updated ${f.when(R.updated)}.`:''}`;

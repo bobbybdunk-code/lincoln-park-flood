@@ -223,10 +223,10 @@ table{border-collapse:collapse;width:100%;font-size:15.5px;margin-bottom:12px}th
 </div></section>
 
 <script type="module">
-import {readFeeds,readWeather} from './feeds.js?v=20261224e';
-import {ROADS} from './roads.js?v=20261224e';
-import * as MAP from './map.js?v=20261224e';
-import * as OUT from './outlook.js?v=20261224e';
+import {readFeeds,readWeather} from './feeds.js?v=20261224f';
+import {ROADS} from './roads.js?v=20261224f';
+import * as MAP from './map.js?v=20261224f';
+import * as OUT from './outlook.js?v=20261224f';
 {
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -264,7 +264,7 @@ function build(d){
   if(g.now){const b=g.o.filter(p=>p[0]<=g.now[0]-H).at(-1);g.rate=b?(g.now[1]-b[1])/((g.now[0]-b[0])/H):0;g.nc=cat(g,g.now[1]);g.age=Date.now()-g.now[0]}
   const ahead=g.f.filter(p=>!g.now||p[0]>g.now[0]);
   if(ahead.length){g.pk=ahead.reduce((m,p)=>p[1]>m[1]?p:m);g.pc=cat(g,g.pk[1]);g.end=ahead.at(-1);g.held=g.end[1]>=g.pk[1]-.05;
-   const n=ahead[0];g.fast=!!g.now&&g.rate>.05&&g.now[1]>n[1]+.1&&n;}
+   const n=ahead[0];g.fast=!!g.now&&g.rate>.05&&(g.now[1]>n[1]+.1||g.now[1]>n[1]-.1&&n[0]-g.now[0]>H)&&n;}
   g.ahead=ahead;out[id]=g;
  }
  return out;
@@ -276,7 +276,7 @@ function cross(g,lv){
  for(let i=1;i<s.length;i++)if(s[i-1][1]<lv&&s[i][1]>=lv)return{at:s[i-1][0]+(lv-s[i-1][1])/(s[i][1]-s[i-1][1])*(s[i][0]-s[i-1][0])};
  return{};
 }
-const soon=(g,lv)=>{if(!g.fast||g.now[1]>=lv)return null;const h=(lv-g.now[1])/g.rate;return h<=2?g.now[0]+h*H:null};
+const soon=(g,lv)=>{if(!g.fast||g.now[1]>=lv)return null;const h=(lv-g.now[1])/g.rate;return h<=3?g.now[0]+h*H:null};
 
 function fresh(d,g){
  const el=$('fresh'),t=Object.values(g).map(x=>x.now?.[0]).filter(Boolean),worst=t.length?Math.min(...t):null,age=worst?Date.now()-worst:Infinity;
@@ -320,7 +320,7 @@ function alerts(d){
 function gauge(g){
  const n=g.now,p=g.pk;
  const tr=n?(Math.abs(g.rate)<.02?'steady':`${g.rate>0?'rising':'falling'} ${Math.abs(g.rate).toFixed(2)} ft an hour`):'';
- const conf=g.fast?['Low',`the river is already above the ${ft(g.fast[1])} ft forecast for ${when(g.fast[0])}`]:g.issued&&Date.now()-g.issued>12*H?['Low',`the forecast is ${old(Date.now()-g.issued)} old`]:['Medium','the river is tracking the forecast, but more rain would change it'];
+ const conf=g.fast?['Low',`the river is already ${g.now[1]>g.fast[1]+.02?'above':'close to'} the ${ft(g.fast[1])} ft forecast for ${when(g.fast[0])}, and still rising`]:g.issued&&Date.now()-g.issued>12*H?['Low',`the forecast is ${old(Date.now()-g.issued)} old`]:['Medium','the river is tracking the forecast, but more rain would change it'];
  return `<div class="g"><h3>${esc(g.river)} at ${esc(g.at)}</h3>
  <div class="nums"><div><span>Measured</span><b>${n?n[1].toFixed(2):'No data'}${n?' <small>ft</small>':''}</b>${n?pill(g.nc,WORD[g.nc]):''}<span>${n?`${full(n[0])}, ${tr}`:"No reading doesn't mean no risk"}</span></div>
  <div><span>Forecast peak</span><b>${p?p[1].toFixed(1):'None'}${p?' <small>ft</small>':''}</b>${p?pill(g.pc,WORD[g.pc]):''}<span>${p?`${full(p[0])}${g.held?', and still that high when the forecast ends':''}`:'No current forecast'}</span></div></div>
@@ -359,8 +359,9 @@ function roads(g){
   else if(c.at){k=1;o=e?Math.min(c.at,e):c.at;t=c.at<n?`Was forecast for about ${when(round(c.at))}`:`About ${when(round(c.at))}`;
    if(e&&e<c.at){t=`${when(round(e))} to ${when(round(c.at))}`;extra=`The earlier time assumes the river keeps rising at its last measured rate. The later one is the forecast.`}
    if(c.at<n)extra+=' No newer reading here, so treat it as reached.'}
+  else if(e){k=1;o=e;t=`About ${when(round(e))} if it keeps rising`;extra=`The official forecast stops short of this, at ${x.pk[1].toFixed(1)} ft. This time assumes the river keeps rising at its last measured rate.`}
   else{k=3;o=lv;t='Not in the forecast';extra=x.pk?`The forecast peaks at ${x.pk[1].toFixed(1)} ft.${x.fast?' The river is running ahead of that forecast.':''}`:''}
-  return{k,o,t,name,what,lines,lv,at:x.at,h:`<div class="rd"><div class="t">${pill(k===0?'major':k===1?'moderate':k===2?'action':'off',t)}</div><div><b>${esc(name)}</b><br>${esc(what)}<div class="why">${esc(x.at)} gauge at ${lv} ft. ${esc(extra)}</div></div></div>`}}).sort((a,b)=>a.k-b.k||a.o-b.o);
+  return{k,o,t,name,what,lines,lv,at:x.at,early:e&&!c.at?e:null,h:`<div class="rd"><div class="t">${pill(k===0?'major':k===1?'moderate':k===2?'action':'off',t)}</div><div><b>${esc(name)}</b><br>${esc(what)}<div class="why">${esc(x.at)} gauge at ${lv} ft. ${esc(extra)}</div></div></div>`}}).sort((a,b)=>a.k-b.k||a.o-b.o);
  const part2=(k,h)=>{const r=rows.filter(q=>q.k===k);return r.length?`<h3>${h}</h3>${r.map(q=>q.h).join('')}`:''},rest=rows.filter(q=>q.k===3);
  $('roads').innerHTML=part2(0,'River has reached the level')+part2(1,'Expected next')+part2(2,'No data')+(rest.length?`<details id="rest" style="margin-top:14px"${rest.length===rows.length?' open':''}><summary>${rest.length} more that the forecast doesn't reach</summary>${rest.map(q=>q.h).join('')}</details>`:'');
  return rows;
