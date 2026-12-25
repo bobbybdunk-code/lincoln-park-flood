@@ -2,11 +2,13 @@
 
 Use a web browser on a computer, signed in to Google. The Google Sheets phone app can't do this part. The script makes a private Google Sheet to store the reports.
 
-1. Open the [plain copy of the code](https://raw.githubusercontent.com/bobbybdunk-code/lincoln-park-flood/main/backend/Code.gs). Select all of it and copy.
+1. Open [`Code.gs`](Code.gs) and press the copy icon at the top right of the code box.
 2. Open **script.new**. Delete what's there, paste, and save.
-3. In the toolbar, pick **setup** and press **Run**. This makes a sheet called "Flood reports" in your Google Drive. Google asks for permission. Because it's your own script, Google says it isn't verified: choose **Advanced**, then **Go to project**.
-4. Choose **Deploy > New deployment**. Pick type **Web app**. Set **Execute as: Me** and **Who has access: Anyone**. Press **Deploy**.
+3. Press **Deploy** (top right), then **New deployment**. Press the gear and pick **Web app**. Set **Execute as: Me** and **Who has access: Anyone**. Press **Deploy**.
+4. Google asks for permission. Because it's your own script, Google says it isn't verified: choose **Advanced**, then **Go to project**, then **Allow**.
 5. Copy the web app address. It ends in `/exec`. Put it in `config.js`, or send it to Claude.
+
+The first visit to that address makes a sheet called "Flood reports" in your Google Drive.
 
 ## Running it
 

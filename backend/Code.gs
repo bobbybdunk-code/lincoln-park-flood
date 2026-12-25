@@ -11,7 +11,7 @@ const KINDS = {water: 'Water on the road', deep: 'Too deep to drive', blocked: '
 const TIGER = 'https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Transportation/MapServer/';
 const REPORTS = 'Local reports', OFFICIAL = 'Official closures';
 
-/** Run this once. It makes the "Flood reports" sheet and its two tabs. Running it again is harmless. */
+/** Makes the "Flood reports" sheet and its two tabs. It runs by itself on the first visit, and running it again is harmless. */
 function setup() {
   const props = PropertiesService.getScriptProperties(), id = props.getProperty('SHEET_ID');
   let ss = id ? SpreadsheetApp.openById(id) : SpreadsheetApp.getActive();   // getActive finds the sheet if the script was opened from one.
@@ -34,7 +34,16 @@ function setup() {
   Logger.log('Done. Your sheet: ' + ss.getUrl());
 }
 
-function book_() { return SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET_ID')); }
+/** Opens the sheet. The first visit makes it if setup() was never run. */
+function book_() {
+  const id = () => PropertiesService.getScriptProperties().getProperty('SHEET_ID');
+  if (!id()) {
+    const lock = LockService.getScriptLock();
+    lock.waitLock(20000);
+    try { if (!id()) setup(); } finally { lock.releaseLock(); }   // Checked twice, so two visitors at once can't make two sheets.
+  }
+  return SpreadsheetApp.openById(id());
+}
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
 /** The page asks for current closures and reports. */
@@ -87,6 +96,7 @@ function doPost(e) {
   if (Number(cache.get('w_' + who)) >= MAX_PER_PERSON_HOUR) return json_({ok: false, error: 'You have sent several reports. Try again in an hour.'});
   try { road = roadAt_(lat, lon); } catch (x) { return json_({ok: false, error: 'The road lookup is down. Try again in a minute.'}); }
   if (!road) return json_({ok: false, error: 'Tap closer to a road.'});
+  book_();   // Makes the sheet if needed, before taking the lock below.
   const lock = LockService.getScriptLock();
   try { lock.waitLock(10000); } catch (x) { return json_({ok: false, error: 'The server is busy. Try again in a minute.'}); }
   try {
