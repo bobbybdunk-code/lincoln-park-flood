@@ -40,7 +40,7 @@ GitHub Actions also saves a copy to `data.json` about once an hour. That's a bac
 
 ## Setup
 
-1. **Settings > Pages:** deploy from a branch, `main`, root folder.
+1. **Settings > Pages:** choose either **GitHub Actions**, or **Deploy from a branch** with `main` and the root folder. Both work.
 2. Optional: **Settings > Secrets and variables > Actions:** add a secret named `CONTACT_EMAIL`. It is sent to the data providers with the hourly copy.
 
 ## Known gaps
