@@ -27,7 +27,7 @@ jobs:
           echo "Pages source: $type"
           echo "type=$type" >> "$GITHUB_OUTPUT"
       - if: steps.source.outputs.type == 'workflow'
-        run: mkdir _site && cp index.html feeds.js data.json _site/
+        run: mkdir _site && cp index.html *.js data.json _site/
       - if: steps.source.outputs.type == 'workflow'
         uses: actions/upload-pages-artifact@v4
         with:

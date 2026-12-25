@@ -1,5 +1,5 @@
 // The flood map and the local report box.
-import {REPORTS_URL} from './config.js';
+import {REPORTS_URL} from './config.js?v=20261224c';
 const LEAFLET='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/';
 const TIGER='https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Transportation/MapServer';
 const FIM='https://mapservices.weather.noaa.gov/static/rest/services/NWS_FIM/FIM_';
@@ -71,7 +71,8 @@ function draw(){
   L.imageOverlay(`${FIM}${id.toLowerCase()}/MapServer/export?bbox=${b}&bboxSR=3857&imageSR=3857&size=1500,1816&layers=show:${s.layer}&format=png32&transparent=true&f=image`,[sw,ne],{pane:'flood',alt:''}).addTo(flood);
   notes.push(`${g.at} ${s.ft.toFixed(1)} ft${s.over?' (its highest map)':''}`);
  }
- $('floodnote').textContent=mode==='off'?'Flood shading is off.':notes.length?`Blue shows the National Weather Service flood map for ${mode==='peak'?'the forecast peak':'the latest levels'}: ${notes.join(', ')}. Each is the next step up from the real level, so it can look a little larger than the flooding.${aged.length?` Readings at ${aged.join(' and ')} are old, so this may be out of date.`:''}`:'No river is high enough for a flood map right now. Streets can still flood.';
+ const quiet=M?Object.values(M).filter(g=>!g.now).map(g=>g.at):[];
+ $('floodnote').textContent=!M?'Loading river levels.':mode==='off'?'Flood shading is off.':notes.length?`Blue shows the National Weather Service flood map for ${mode==='peak'?'the forecast peak':'the latest levels'}: ${notes.join(', ')}. Each is the next step up from the real level, so it can look a little larger than the flooding.${aged.length?` Readings at ${aged.join(' and ')} are old, so this may be out of date.`:''}${quiet.length?` No reading from ${quiet.join(' and ')}, so its area isn't shaded.`:''}`:quiet.length?`No flood shading, because ${quiet.join(' and ')} ${quiet.length>1?'aren\'t':'isn\'t'} reporting. That doesn't mean there is no flooding.`:'No river is high enough for a flood map right now. Streets can still flood.';
  for(const r of roads)if(r.lines&&(r.k===0||mode==='peak'&&r.k===1))line(redPane,r.lines,'likely',pop(r.name,`National Weather Service: ${r.what}.`,`${r.at} gauge at ${r.lv} ft. ${r.t}.`,'Not confirmed by local officials here.'));
  for(const o of official)if(o.lines?.length){const a=o.link?el('a',{href:o.link,textContent:o.source}):el('span',{textContent:o.source});line(redPane,o.lines,'official',pop(o.road,`${o.status}. Announced ${at(o.t)}.`,el('p',{},'Source: ',a)))}
  for(const r of reports){
@@ -86,12 +87,12 @@ function list(){
  for(const o of official)box.append(item('red',o.road,`${o.status}. Announced ${at(o.t)} by ${o.source}.`,o.link?el('a',{href:o.link,textContent:'See the announcement'}):null));
  for(const r of [...reports].sort((a,b)=>b.t-a.t))box.append(item('yellow',r.road,`${KINDS[r.kind]}. ${r.sample?'Sample report, not real':'Local report, not confirmed'}, ${ago(r.t)}.`));
  $('noclose').hidden=!!box.children.length;
- $('noclose').textContent=REPORTS_URL||PREVIEW?'No official closures or local reports are listed right now. That doesn\'t mean roads are clear.':'Official closures and local reports aren\'t switched on yet. Dashed red lines show roads the National Weather Service lists at tonight\'s river levels.';
+ $('noclose').textContent=REPORTS_URL||PREVIEW?'No official closures or local reports are listed right now. That doesn\'t mean roads are clear.':'Official closures and local reports aren\'t switched on yet. Dashed red lines show roads the National Weather Service lists at the current river levels.';
 }
 export function update(gauges,rows){M=gauges;roads=rows;draw();list()}
 
 async function refresh(){
- if(PREVIEW){if(!reports.length)reports=[{t:Date.now()-12*6e4,road:'Lincoln Blvd',kind:'deep',lat:40.9052,lon:-74.27644,line:[[40.90462,-74.2758],[40.9052,-74.27644],[40.90582,-74.27551]],sample:1},{t:Date.now()-41*6e4,road:'Comly Rd',kind:'water',lat:40.92621,lon:-74.30216,line:[[40.92513,-74.30221],[40.92621,-74.30216],[40.92834,-74.3018]],sample:1}]}
+ if(PREVIEW){if(!reports.length)reports=[{t:Date.now()-12*6e4,road:'Lincoln Blvd',kind:'deep',lat:40.9052,lon:-74.27644,line:[[40.90368,-74.27389],[40.90462,-74.2758],[40.9052,-74.27644],[40.90582,-74.27551],[40.90615,-74.27477],[40.90635,-74.27466]],sample:1},{t:Date.now()-41*6e4,road:'Comly Rd',kind:'water',lat:40.92621,lon:-74.30216,line:[[40.924,-74.30264],[40.92513,-74.30221],[40.92621,-74.30216],[40.92834,-74.3018],[40.92915,-74.30167]],sample:1}]}
  else if(REPORTS_URL)try{const d=await(await fetch(REPORTS_URL)).json();reports=d.reports||[];official=d.official||[];$('reperr').hidden=true}catch{$('reperr').hidden=false}
  draw();list();
 }
