@@ -1,130 +1,10 @@
 {
  "mode": "live",
- "checkedAt": "2026-12-25T09:08:48Z",
+ "checkedAt": "2026-12-25T16:39:31Z",
  "errors": [],
  "gauges": {
   "PPPN4": {
    "observed": [
-    [
-     "2026-12-22T09:15:00Z",
-     9.4
-    ],
-    [
-     "2026-12-22T09:30:00Z",
-     9.4
-    ],
-    [
-     "2026-12-22T09:45:00Z",
-     9.4
-    ],
-    [
-     "2026-12-22T10:00:00Z",
-     9.4
-    ],
-    [
-     "2026-12-22T10:15:00Z",
-     9.4
-    ],
-    [
-     "2026-12-22T10:30:00Z",
-     9.39
-    ],
-    [
-     "2026-12-22T10:45:00Z",
-     9.39
-    ],
-    [
-     "2026-12-22T11:00:00Z",
-     9.39
-    ],
-    [
-     "2026-12-22T11:15:00Z",
-     9.39
-    ],
-    [
-     "2026-12-22T11:30:00Z",
-     9.39
-    ],
-    [
-     "2026-12-22T11:45:00Z",
-     9.39
-    ],
-    [
-     "2026-12-22T12:00:00Z",
-     9.38
-    ],
-    [
-     "2026-12-22T12:15:00Z",
-     9.38
-    ],
-    [
-     "2026-12-22T12:30:00Z",
-     9.38
-    ],
-    [
-     "2026-12-22T12:45:00Z",
-     9.38
-    ],
-    [
-     "2026-12-22T13:00:00Z",
-     9.38
-    ],
-    [
-     "2026-12-22T13:15:00Z",
-     9.38
-    ],
-    [
-     "2026-12-22T13:30:00Z",
-     9.37
-    ],
-    [
-     "2026-12-22T13:45:00Z",
-     9.37
-    ],
-    [
-     "2026-12-22T14:00:00Z",
-     9.37
-    ],
-    [
-     "2026-12-22T14:15:00Z",
-     9.37
-    ],
-    [
-     "2026-12-22T14:30:00Z",
-     9.37
-    ],
-    [
-     "2026-12-22T14:45:00Z",
-     9.36
-    ],
-    [
-     "2026-12-22T15:00:00Z",
-     9.36
-    ],
-    [
-     "2026-12-22T15:15:00Z",
-     9.36
-    ],
-    [
-     "2026-12-22T15:30:00Z",
-     9.36
-    ],
-    [
-     "2026-12-22T15:45:00Z",
-     9.36
-    ],
-    [
-     "2026-12-22T16:00:00Z",
-     9.36
-    ],
-    [
-     "2026-12-22T16:15:00Z",
-     9.36
-    ],
-    [
-     "2026-12-22T16:30:00Z",
-     9.36
-    ],
     [
      "2026-12-22T16:45:00Z",
      9.36
@@ -1152,30 +1032,146 @@
     [
      "2026-12-25T08:45:00Z",
      18.91
+    ],
+    [
+     "2026-12-25T09:00:00Z",
+     18.93
+    ],
+    [
+     "2026-12-25T09:15:00Z",
+     18.94
+    ],
+    [
+     "2026-12-25T09:30:00Z",
+     18.96
+    ],
+    [
+     "2026-12-25T09:45:00Z",
+     18.97
+    ],
+    [
+     "2026-12-25T10:00:00Z",
+     18.99
+    ],
+    [
+     "2026-12-25T10:15:00Z",
+     18.99
+    ],
+    [
+     "2026-12-25T10:30:00Z",
+     19
+    ],
+    [
+     "2026-12-25T10:45:00Z",
+     19.01
+    ],
+    [
+     "2026-12-25T11:00:00Z",
+     19.01
+    ],
+    [
+     "2026-12-25T11:15:00Z",
+     19.01
+    ],
+    [
+     "2026-12-25T11:30:00Z",
+     19.01
+    ],
+    [
+     "2026-12-25T11:45:00Z",
+     19.01
+    ],
+    [
+     "2026-12-25T12:00:00Z",
+     19.01
+    ],
+    [
+     "2026-12-25T12:15:00Z",
+     19
+    ],
+    [
+     "2026-12-25T12:30:00Z",
+     19
+    ],
+    [
+     "2026-12-25T12:45:00Z",
+     19
+    ],
+    [
+     "2026-12-25T13:00:00Z",
+     19
+    ],
+    [
+     "2026-12-25T13:15:00Z",
+     18.99
+    ],
+    [
+     "2026-12-25T13:30:00Z",
+     18.99
+    ],
+    [
+     "2026-12-25T13:45:00Z",
+     18.98
+    ],
+    [
+     "2026-12-25T14:00:00Z",
+     18.97
+    ],
+    [
+     "2026-12-25T14:15:00Z",
+     18.96
+    ],
+    [
+     "2026-12-25T14:30:00Z",
+     18.95
+    ],
+    [
+     "2026-12-25T14:45:00Z",
+     18.95
+    ],
+    [
+     "2026-12-25T15:00:00Z",
+     18.94
+    ],
+    [
+     "2026-12-25T15:15:00Z",
+     18.93
+    ],
+    [
+     "2026-12-25T15:30:00Z",
+     18.93
+    ],
+    [
+     "2026-12-25T15:45:00Z",
+     18.91
+    ],
+    [
+     "2026-12-25T16:00:00Z",
+     18.89
+    ],
+    [
+     "2026-12-25T16:15:00Z",
+     18.86
     ]
    ],
    "forecast": {
-    "issued": "2026-12-25T06:49:00Z",
+    "issued": "2026-12-25T14:22:00Z",
     "points": [
      [
-      "2026-12-25T12:00:00Z",
-      18.7
-     ],
-     [
       "2026-12-25T18:00:00Z",
-      17.5
+      18.6
      ],
      [
       "2026-12-26T00:00:00Z",
-      16.6
+      17.5
      ],
      [
       "2026-12-26T06:00:00Z",
-      15.9
+      16.8
      ],
      [
       "2026-12-26T12:00:00Z",
-      15.5
+      15.7
      ],
      [
       "2026-12-26T18:00:00Z",
@@ -1203,133 +1199,17 @@
      ],
      [
       "2026-12-28T06:00:00Z",
-      12.4
+      12.3
+     ],
+     [
+      "2026-12-28T12:00:00Z",
+      13.1
      ]
     ]
    }
   },
   "SIGN4": {
    "observed": [
-    [
-     "2026-12-22T09:15:00Z",
-     5.17
-    ],
-    [
-     "2026-12-22T09:30:00Z",
-     5.16
-    ],
-    [
-     "2026-12-22T09:45:00Z",
-     5.17
-    ],
-    [
-     "2026-12-22T10:00:00Z",
-     5.16
-    ],
-    [
-     "2026-12-22T10:15:00Z",
-     5.15
-    ],
-    [
-     "2026-12-22T10:30:00Z",
-     5.15
-    ],
-    [
-     "2026-12-22T10:45:00Z",
-     5.15
-    ],
-    [
-     "2026-12-22T11:00:00Z",
-     5.15
-    ],
-    [
-     "2026-12-22T11:15:00Z",
-     5.14
-    ],
-    [
-     "2026-12-22T11:30:00Z",
-     5.14
-    ],
-    [
-     "2026-12-22T11:45:00Z",
-     5.14
-    ],
-    [
-     "2026-12-22T12:00:00Z",
-     5.14
-    ],
-    [
-     "2026-12-22T12:15:00Z",
-     5.13
-    ],
-    [
-     "2026-12-22T12:30:00Z",
-     5.13
-    ],
-    [
-     "2026-12-22T12:45:00Z",
-     5.13
-    ],
-    [
-     "2026-12-22T13:00:00Z",
-     5.12
-    ],
-    [
-     "2026-12-22T13:15:00Z",
-     5.12
-    ],
-    [
-     "2026-12-22T13:30:00Z",
-     5.12
-    ],
-    [
-     "2026-12-22T13:45:00Z",
-     5.12
-    ],
-    [
-     "2026-12-22T14:00:00Z",
-     5.11
-    ],
-    [
-     "2026-12-22T14:15:00Z",
-     5.11
-    ],
-    [
-     "2026-12-22T14:30:00Z",
-     5.11
-    ],
-    [
-     "2026-12-22T14:45:00Z",
-     5.11
-    ],
-    [
-     "2026-12-22T15:00:00Z",
-     5.11
-    ],
-    [
-     "2026-12-22T15:15:00Z",
-     5.1
-    ],
-    [
-     "2026-12-22T15:30:00Z",
-     5.1
-    ],
-    [
-     "2026-12-22T15:45:00Z",
-     5.1
-    ],
-    [
-     "2026-12-22T16:00:00Z",
-     5.1
-    ],
-    [
-     "2026-12-22T16:15:00Z",
-     5.09
-    ],
-    [
-     "2026-12-22T16:30:00Z",
-     5.09
-    ],
     [
      "2026-12-22T16:45:00Z",
      5.09
@@ -2357,184 +2237,184 @@
     [
      "2026-12-25T08:45:00Z",
      8.96
+    ],
+    [
+     "2026-12-25T09:00:00Z",
+     9.01
+    ],
+    [
+     "2026-12-25T09:15:00Z",
+     9.03
+    ],
+    [
+     "2026-12-25T09:30:00Z",
+     9.07
+    ],
+    [
+     "2026-12-25T09:45:00Z",
+     9.14
+    ],
+    [
+     "2026-12-25T10:00:00Z",
+     9.15
+    ],
+    [
+     "2026-12-25T10:15:00Z",
+     9.21
+    ],
+    [
+     "2026-12-25T10:30:00Z",
+     9.24
+    ],
+    [
+     "2026-12-25T10:45:00Z",
+     9.25
+    ],
+    [
+     "2026-12-25T11:00:00Z",
+     9.27
+    ],
+    [
+     "2026-12-25T11:15:00Z",
+     9.32
+    ],
+    [
+     "2026-12-25T11:30:00Z",
+     9.35
+    ],
+    [
+     "2026-12-25T11:45:00Z",
+     9.38
+    ],
+    [
+     "2026-12-25T12:00:00Z",
+     9.4
+    ],
+    [
+     "2026-12-25T12:15:00Z",
+     9.46
+    ],
+    [
+     "2026-12-25T12:30:00Z",
+     9.48
+    ],
+    [
+     "2026-12-25T12:45:00Z",
+     9.47
+    ],
+    [
+     "2026-12-25T13:00:00Z",
+     9.54
+    ],
+    [
+     "2026-12-25T13:15:00Z",
+     9.57
+    ],
+    [
+     "2026-12-25T13:30:00Z",
+     9.6
+    ],
+    [
+     "2026-12-25T13:45:00Z",
+     9.62
+    ],
+    [
+     "2026-12-25T14:00:00Z",
+     9.65
+    ],
+    [
+     "2026-12-25T14:15:00Z",
+     9.7
+    ],
+    [
+     "2026-12-25T14:30:00Z",
+     9.72
+    ],
+    [
+     "2026-12-25T14:45:00Z",
+     9.73
+    ],
+    [
+     "2026-12-25T15:00:00Z",
+     9.78
+    ],
+    [
+     "2026-12-25T15:15:00Z",
+     9.76
+    ],
+    [
+     "2026-12-25T15:30:00Z",
+     9.84
+    ],
+    [
+     "2026-12-25T15:45:00Z",
+     9.84
+    ],
+    [
+     "2026-12-25T16:00:00Z",
+     9.89
+    ],
+    [
+     "2026-12-25T16:15:00Z",
+     9.89
     ]
    ],
    "forecast": {
-    "issued": "2026-12-25T06:49:00Z",
+    "issued": "2026-12-25T14:22:00Z",
     "points": [
      [
-      "2026-12-25T12:00:00Z",
-      9.6
-     ],
-     [
       "2026-12-25T18:00:00Z",
-      10.4
+      10.1
      ],
      [
       "2026-12-26T00:00:00Z",
-      10.9
+      10.6
      ],
      [
       "2026-12-26T06:00:00Z",
-      11.1
-     ],
-     [
-      "2026-12-26T12:00:00Z",
-      11.2
-     ],
-     [
-      "2026-12-26T18:00:00Z",
-      11.3
-     ],
-     [
-      "2026-12-27T00:00:00Z",
-      11.3
-     ],
-     [
-      "2026-12-27T06:00:00Z",
-      11.3
-     ],
-     [
-      "2026-12-27T12:00:00Z",
-      11.2
-     ],
-     [
-      "2026-12-27T18:00:00Z",
-      11
-     ],
-     [
-      "2026-12-28T00:00:00Z",
       10.9
      ],
      [
+      "2026-12-26T12:00:00Z",
+      11.1
+     ],
+     [
+      "2026-12-26T18:00:00Z",
+      11.1
+     ],
+     [
+      "2026-12-27T00:00:00Z",
+      11.1
+     ],
+     [
+      "2026-12-27T06:00:00Z",
+      11
+     ],
+     [
+      "2026-12-27T12:00:00Z",
+      10.9
+     ],
+     [
+      "2026-12-27T18:00:00Z",
+      10.7
+     ],
+     [
+      "2026-12-28T00:00:00Z",
+      10.6
+     ],
+     [
       "2026-12-28T06:00:00Z",
-      10.8
+      10.5
+     ],
+     [
+      "2026-12-28T12:00:00Z",
+      10.6
      ]
     ]
    }
   },
   "PINN4": {
    "observed": [
-    [
-     "2026-12-22T09:15:00Z",
-     17.68
-    ],
-    [
-     "2026-12-22T09:30:00Z",
-     17.67
-    ],
-    [
-     "2026-12-22T09:45:00Z",
-     17.67
-    ],
-    [
-     "2026-12-22T10:00:00Z",
-     17.67
-    ],
-    [
-     "2026-12-22T10:15:00Z",
-     17.66
-    ],
-    [
-     "2026-12-22T10:30:00Z",
-     17.66
-    ],
-    [
-     "2026-12-22T10:45:00Z",
-     17.66
-    ],
-    [
-     "2026-12-22T11:00:00Z",
-     17.66
-    ],
-    [
-     "2026-12-22T11:15:00Z",
-     17.65
-    ],
-    [
-     "2026-12-22T11:30:00Z",
-     17.65
-    ],
-    [
-     "2026-12-22T11:45:00Z",
-     17.65
-    ],
-    [
-     "2026-12-22T12:00:00Z",
-     17.64
-    ],
-    [
-     "2026-12-22T12:15:00Z",
-     17.64
-    ],
-    [
-     "2026-12-22T12:30:00Z",
-     17.64
-    ],
-    [
-     "2026-12-22T12:45:00Z",
-     17.64
-    ],
-    [
-     "2026-12-22T13:00:00Z",
-     17.63
-    ],
-    [
-     "2026-12-22T13:15:00Z",
-     17.63
-    ],
-    [
-     "2026-12-22T13:30:00Z",
-     17.63
-    ],
-    [
-     "2026-12-22T13:45:00Z",
-     17.62
-    ],
-    [
-     "2026-12-22T14:00:00Z",
-     17.62
-    ],
-    [
-     "2026-12-22T14:15:00Z",
-     17.62
-    ],
-    [
-     "2026-12-22T14:30:00Z",
-     17.62
-    ],
-    [
-     "2026-12-22T14:45:00Z",
-     17.61
-    ],
-    [
-     "2026-12-22T15:00:00Z",
-     17.61
-    ],
-    [
-     "2026-12-22T15:15:00Z",
-     17.61
-    ],
-    [
-     "2026-12-22T15:30:00Z",
-     17.6
-    ],
-    [
-     "2026-12-22T15:45:00Z",
-     17.6
-    ],
-    [
-     "2026-12-22T16:00:00Z",
-     17.6
-    ],
-    [
-     "2026-12-22T16:15:00Z",
-     17.6
-    ],
-    [
-     "2026-12-22T16:30:00Z",
-     17.59
-    ],
     [
      "2026-12-22T16:45:00Z",
      17.59
@@ -3558,30 +3438,146 @@
     [
      "2026-12-25T08:45:00Z",
      19.9
+    ],
+    [
+     "2026-12-25T09:00:00Z",
+     19.93
+    ],
+    [
+     "2026-12-25T09:15:00Z",
+     19.95
+    ],
+    [
+     "2026-12-25T09:30:00Z",
+     19.98
+    ],
+    [
+     "2026-12-25T09:45:00Z",
+     20.01
+    ],
+    [
+     "2026-12-25T10:00:00Z",
+     20.03
+    ],
+    [
+     "2026-12-25T10:15:00Z",
+     20.06
+    ],
+    [
+     "2026-12-25T10:30:00Z",
+     20.09
+    ],
+    [
+     "2026-12-25T10:45:00Z",
+     20.11
+    ],
+    [
+     "2026-12-25T11:00:00Z",
+     20.14
+    ],
+    [
+     "2026-12-25T11:15:00Z",
+     20.2
+    ],
+    [
+     "2026-12-25T11:30:00Z",
+     20.23
+    ],
+    [
+     "2026-12-25T11:45:00Z",
+     20.21
+    ],
+    [
+     "2026-12-25T12:00:00Z",
+     20.28
+    ],
+    [
+     "2026-12-25T12:15:00Z",
+     20.31
+    ],
+    [
+     "2026-12-25T12:30:00Z",
+     20.36
+    ],
+    [
+     "2026-12-25T12:45:00Z",
+     20.39
+    ],
+    [
+     "2026-12-25T13:00:00Z",
+     20.42
+    ],
+    [
+     "2026-12-25T13:15:00Z",
+     20.44
+    ],
+    [
+     "2026-12-25T13:30:00Z",
+     20.47
+    ],
+    [
+     "2026-12-25T13:45:00Z",
+     20.51
+    ],
+    [
+     "2026-12-25T14:00:00Z",
+     20.54
+    ],
+    [
+     "2026-12-25T14:15:00Z",
+     20.58
+    ],
+    [
+     "2026-12-25T14:30:00Z",
+     20.61
+    ],
+    [
+     "2026-12-25T14:45:00Z",
+     20.64
+    ],
+    [
+     "2026-12-25T15:00:00Z",
+     20.66
+    ],
+    [
+     "2026-12-25T15:15:00Z",
+     20.69
+    ],
+    [
+     "2026-12-25T15:30:00Z",
+     20.72
+    ],
+    [
+     "2026-12-25T15:45:00Z",
+     20.73
+    ],
+    [
+     "2026-12-25T16:00:00Z",
+     20.75
+    ],
+    [
+     "2026-12-25T16:15:00Z",
+     20.77
     ]
    ],
    "forecast": {
-    "issued": "2026-12-25T06:49:00Z",
+    "issued": "2026-12-25T14:22:00Z",
     "points": [
      [
-      "2026-12-25T12:00:00Z",
-      20
-     ],
-     [
       "2026-12-25T18:00:00Z",
-      20.3
-     ],
-     [
-      "2026-12-26T00:00:00Z",
       20.6
      ],
      [
-      "2026-12-26T06:00:00Z",
+      "2026-12-26T00:00:00Z",
       20.8
      ],
      [
-      "2026-12-26T12:00:00Z",
+      "2026-12-26T06:00:00Z",
       21
+     ],
+     [
+      "2026-12-26T12:00:00Z",
+      21.1
      ],
      [
       "2026-12-26T18:00:00Z",
@@ -3601,97 +3597,82 @@
      ],
      [
       "2026-12-27T18:00:00Z",
-      21.1
+      21
      ],
      [
       "2026-12-28T00:00:00Z",
-      21
+      20.9
      ],
      [
       "2026-12-28T06:00:00Z",
-      21
+      20.9
+     ],
+     [
+      "2026-12-28T12:00:00Z",
+      20.9
      ]
     ]
    }
   }
  },
  "alerts": {
-  "checkedAt": "2026-12-25T09:08:48Z",
-  "total": 10,
+  "checkedAt": "2026-12-25T16:39:31Z",
+  "total": 9,
   "items": [
    {
     "event": "Flood Warning",
-    "gauge": "PINN4",
-    "issued": "2026-12-24T19:58:00-05:00",
+    "gauge": "SIGN4",
+    "issued": "2026-12-25T05:10:00-05:00",
     "ends": null,
-    "nextBy": "2026-12-25T08:00:00-05:00",
+    "nextBy": "2026-12-25T17:30:00-05:00",
     "headline": "FLOOD WARNING REMAINS IN EFFECT UNTIL FURTHER NOTICE",
-    "text": "...The Flood Warning continues for the following rivers in New\nJersey...\n\nPassaic River At Pine Brook affecting Essex, Passaic and Morris\nCounties.\n\nFor the Passaic River...including Pine Brook...Major flooding is\nforecast.\n\n* WHAT...Minor flooding is occurring and Major flooding is forecast.\n\n* WHERE...Passaic River at Pine Brook.\n\n* WHEN...Until further notice.\n\n* IMPACTS...At 21.0 feet, Widespread flooding in Fairfield, including\nBloomfield Avenue. Residences between Route 80 and Route 46 flood.\nRoute 46 East in Wayne is shut down. Commercial properties on\nBloomfield Avenue in West Caldwell are flooded.\n\n* ADDITIONAL DETAILS...\n- At 7:15 PM EST Thursday the stage was 19.0 feet and rising.\n- Forecast...The river is expected to rise to a crest of 21.2 feet\nSaturday evening.\n- Flood stage is 19.0 feet.\n- Flood History...This crest compares to a previous crest of 21.1\nfeet on 10/21/1996.\n- http://www.weather.gov/safety/flood"
-   },
-   {
-    "event": "Flood Warning",
-    "gauge": "PPPN4",
-    "issued": "2026-12-24T20:11:00-05:00",
-    "ends": "2026-12-26T08:00:00-05:00",
-    "nextBy": "2026-12-25T08:15:00-05:00",
-    "headline": "FLOOD WARNING REMAINS IN EFFECT UNTIL SATURDAY MORNING",
-    "text": "...The Flood Warning continues for the following rivers in New\nJersey...\n\nPompton River At Pompton Plains affecting Passaic and Morris\nCounties.\n\nFor the Pompton River...including Pompton Plains...Moderate flooding\nis forecast.\n\n* WHAT...Moderate flooding is occurring and moderate flooding is\nforecast.\n\n* WHERE...Pompton River at Pompton Plains.\n\n* WHEN...Until Saturday morning.\n\n* IMPACTS...At 18.5 feet, Route 23, North and South, is impassable\nand closed.\n\n* ADDITIONAL DETAILS...\n- At 7:15 PM EST Thursday the stage was 18 feet and rising.\n- Recent Activity...The maximum river stage in the 24 hours ending\nat 7:15 PM EST Thursday was 18.0 feet.\n- Forecast...The river is expected to rise to a crest of 18.3 feet\njust after midnight tonight. It will then fall below flood stage\ntomorrow evening.\n- Flood stage is 16.0 feet.\n- Flood History...This crest compares to a previous crest of 17.9\nfeet on 10/09/2005.\n- http://www.weather.gov/safety/flood"
+    "text": "...The Flood Warning continues for the following rivers in New\nJersey...\n\nPassaic River At Little Falls affecting Essex and Passaic Counties.\n\nPassaic River At Chatham affecting Somerset and Morris Counties.\n\nPassaic River At Pine Brook affecting Essex, Passaic and Morris\nCounties.\n\nPassaic River Above Singac affecting Essex, Passaic and Morris\nCounties.\n\nPassaic River At Millington affecting Somerset and Morris Counties.\n\n.Major flooding impacts are expected along the Passaic River through\nthis weekend.\n\nFor the Passaic River...including Chatham, Little Falls, Millington,\nPine Brook, Singac...Major flooding is forecast.\n\n* WHAT...Minor flooding is forecast.\n\n* WHERE...Passaic River at Chatham.\n\n* WHEN...Until further notice.\n\n* IMPACTS...At 6.5 feet, The Central and Bridge Avenue bridges in\nChatham Township are subject to closures. Edgewood Road is closed.\n\n* ADDITIONAL DETAILS...\n- At 4:15 AM EST Friday the stage was 5.8 feet.\n- Bankfull stage is 6.0 feet.\n- Forecast...The river is expected to rise above flood stage\ntomorrow morning and continue rising to 6.5 feet early Monday\nmorning. Additional rises are possible thereafter.\n- Flood stage is 6.0 feet.\n- Flood History...This crest compares to a previous crest of 6.4\nfeet on 01/13/2024.\n- http://www.weather.gov/safety/flood"
    },
    {
     "event": "Flood Warning",
     "gauge": "SIGN4",
-    "issued": "2026-12-24T20:01:00-05:00",
+    "issued": "2026-12-25T05:10:00-05:00",
     "ends": null,
-    "nextBy": "2026-12-25T08:15:00-05:00",
-    "headline": "FLOOD WARNING REMAINS IN EFFECT FROM LATE TONIGHT UNTIL FURTHER NOTICE",
-    "text": "...The Flood Warning continues for the following rivers in New\nJersey...\n\nPassaic River Above Singac affecting Essex, Passaic and Morris\nCounties.\n\nFor the Passaic River...including Singac...Moderate flooding is\nforecast.\n\n* WHAT...Moderate flooding is forecast. This approaches the flood of\nrecord.\n\n* WHERE...Passaic River above Singac.\n\n* WHEN...From late tonight until further notice.\n\n* IMPACTS...At 11.0 feet, Little Falls Road in Fairfield floods.\nFlooding increases across the Singac section of Little Falls.\n\n* ADDITIONAL DETAILS...\n- At 7:45 PM EST Thursday the stage was 7.9 feet and rising.\n- Forecast...The river is expected to rise above flood stage late\nthis evening and continue rising to a crest of 11.3 feet Saturday\nmorning.\n- Flood stage is 8.5 feet.\n- Flood History...This crest compares to a previous crest of 11.5\nfeet on 09/03/2021.\n- http://www.weather.gov/safety/flood"
+    "nextBy": "2026-12-25T17:30:00-05:00",
+    "headline": "FLOOD WARNING REMAINS IN EFFECT UNTIL FURTHER NOTICE",
+    "text": "...The Flood Warning continues for the following rivers in New\nJersey...\n\nPassaic River At Little Falls affecting Essex and Passaic Counties.\n\nPassaic River At Chatham affecting Somerset and Morris Counties.\n\nPassaic River At Pine Brook affecting Essex, Passaic and Morris\nCounties.\n\nPassaic River Above Singac affecting Essex, Passaic and Morris\nCounties.\n\nPassaic River At Millington affecting Somerset and Morris Counties.\n\n.Major flooding impacts are expected along the Passaic River through\nthis weekend.\n\nFor the Passaic River...including Chatham, Little Falls, Millington,\nPine Brook, Singac...Major flooding is forecast.\n\n* WHAT...Moderate flooding is occurring and major flooding is\nforecast.\n\n* WHERE...Passaic River at Pine Brook.\n\n* WHEN...Until further notice.\n\n* IMPACTS...At 21.0 feet, Widespread flooding in Fairfield, including\nBloomfield Avenue. Residences between Route 80 and Route 46 flood.\nRoute 46 East in Wayne is shut down. Commercial properties on\nBloomfield Avenue in West Caldwell are flooded.\n\n* ADDITIONAL DETAILS...\n- At 4:30 AM EST Friday the stage was 20.0 feet.\n- Recent Activity...The maximum river stage in the 24 hours ending\nat 4:30 AM EST Friday was 20.0 feet.\n- Forecast...The river is expected to rise to a crest of 21.1 feet\nearly tomorrow afternoon.\n- Flood stage is 19.0 feet.\n- Flood History...This crest compares to a previous crest of 21.1\nfeet on 10/21/1996.\n- http://www.weather.gov/safety/flood"
    },
    {
-    "event": "Flood Watch",
-    "gauge": null,
-    "issued": "2026-12-24T23:12:00-05:00",
-    "ends": "2026-12-25T07:00:00-05:00",
-    "nextBy": null,
-    "headline": "FLOOD WATCH REMAINS IN EFFECT UNTIL 7 AM EST FRIDAY",
-    "text": "* WHAT...Flooding caused by excessive rainfall continues to be\npossible.\n\n* WHERE...Portions of northern Delaware, including the following\narea, New Castle, New Jersey, including the following areas,\nAtlantic, Atlantic Coastal Cape May, Camden, Cape May, Coastal\nAtlantic, Coastal Ocean, Cumberland, Eastern Monmouth, Gloucester,\nHunterdon, Mercer, Middlesex, Morris, Northwestern Burlington,\nOcean, Salem, Somerset, Southeastern Burlington, Sussex, Warren and\nWestern Monmouth, and Pennsylvania, including the following areas,\nBerks, Carbon, Delaware, Eastern Chester, Eastern Montgomery,\nLehigh, Lower Bucks, Monroe, Northampton, Philadelphia, Upper\nBucks, Western Chester and Western Montgomery.\n\n* WHEN...Until 7 AM EST Friday.\n\n* IMPACTS...Excessive runoff may result in flooding of rivers,\ncreeks, streams, and other low-lying and flood-prone locations.\nCreeks and streams may rise out of their banks. Flooding may occur\nin poor drainage and urban areas. Low-water crossings may be\nflooded.\n\n* ADDITIONAL DETAILS...\n- A widespread 2 to 4 inches of rain has fallen across the area,\nand an additional 0.5 to 1 inches of rain is expected overnight\ninto early Christmas morning. Several areas of flooding are\nongoing, and additional rainfall and associated runoff will\nmaintain or worsen some of the flooding through tonight.\n- http://www.weather.gov/safety/flood"
+    "event": "Flood Warning",
+    "gauge": "SIGN4",
+    "issued": "2026-12-25T05:10:00-05:00",
+    "ends": null,
+    "nextBy": "2026-12-25T17:30:00-05:00",
+    "headline": "FLOOD WARNING REMAINS IN EFFECT UNTIL FURTHER NOTICE",
+    "text": "...The Flood Warning continues for the following rivers in New\nJersey...\n\nPassaic River At Little Falls affecting Essex and Passaic Counties.\n\nPassaic River At Chatham affecting Somerset and Morris Counties.\n\nPassaic River At Pine Brook affecting Essex, Passaic and Morris\nCounties.\n\nPassaic River Above Singac affecting Essex, Passaic and Morris\nCounties.\n\nPassaic River At Millington affecting Somerset and Morris Counties.\n\n.Major flooding impacts are expected along the Passaic River through\nthis weekend.\n\nFor the Passaic River...including Chatham, Little Falls, Millington,\nPine Brook, Singac...Major flooding is forecast.\n\n* WHAT...Minor flooding is occurring and moderate flooding is\nforecast.\n\n* WHERE...Passaic River above Singac.\n\n* WHEN...Until further notice.\n\n* IMPACTS...At 11.0 feet, Little Falls Road in Fairfield floods.\nFlooding increases across the Singac section of Little Falls.\n\n* ADDITIONAL DETAILS...\n- At 4:45 AM EST Friday the stage was 9.1 feet.\n- Recent Activity...The maximum river stage in the 24 hours ending\nat 4:45 AM EST Friday was 9.1 feet.\n- Forecast...The river is expected to rise to a crest of 11.3 feet\nearly tomorrow afternoon.\n- Flood stage is 8.5 feet.\n- Flood History...This crest compares to a previous crest of 11.5\nfeet on 09/03/2021.\n- http://www.weather.gov/safety/flood"
+   },
+   {
+    "event": "Flood Warning",
+    "gauge": "SIGN4",
+    "issued": "2026-12-25T05:10:00-05:00",
+    "ends": "2026-12-27T22:00:00-05:00",
+    "nextBy": "2026-12-25T17:30:00-05:00",
+    "headline": "FLOOD WARNING REMAINS IN EFFECT UNTIL SUNDAY EVENING",
+    "text": "...The Flood Warning continues for the following rivers in New\nJersey...\n\nPassaic River At Little Falls affecting Essex and Passaic Counties.\n\nPassaic River At Chatham affecting Somerset and Morris Counties.\n\nPassaic River At Pine Brook affecting Essex, Passaic and Morris\nCounties.\n\nPassaic River Above Singac affecting Essex, Passaic and Morris\nCounties.\n\nPassaic River At Millington affecting Somerset and Morris Counties.\n\n.Major flooding impacts are expected along the Passaic River through\nthis weekend.\n\nFor the Passaic River...including Chatham, Little Falls, Millington,\nPine Brook, Singac...Major flooding is forecast.\n\n* WHAT...Minor flooding is occurring and minor flooding is forecast.\nThis approaches the flood of record.\n\n* WHERE...Passaic River at Millington.\n\n* WHEN...Until Sunday evening.\n\n* IMPACTS...At 8.5 feet, Commercial properties along Valley Road in\nLong Hill Township begin to flood.\n\n* ADDITIONAL DETAILS...\n- At 4:30 AM EST Friday the stage was 8.0 feet.\n- Recent Activity...The maximum river stage in the 24 hours ending\nat 4:30 AM EST Friday was 8.0 feet.\n- Forecast...The river is expected to rise to a crest of 8.6 feet\njust after midnight tonight. It will then fall below flood stage\nSunday evening.\n- Flood stage is 8.0 feet.\n- Flood History...This crest compares to a previous crest of 8.6\nfeet on 08/14/1942.\n- http://www.weather.gov/safety/flood"
+   },
+   {
+    "event": "Flood Warning",
+    "gauge": "PPPN4",
+    "issued": "2026-12-25T04:58:00-05:00",
+    "ends": "2026-12-26T10:00:00-05:00",
+    "nextBy": "2026-12-25T17:00:00-05:00",
+    "headline": "FLOOD WARNING NOW IN EFFECT UNTIL SATURDAY MORNING",
+    "text": "...Forecast flooding changed from Moderate to Major severity and\nincreased in duration for the following rivers in New Jersey...\n\nPompton River At Pompton Plains affecting Passaic and Morris\nCounties.\n\nFor the Pompton River...including Pompton Plains...Major flooding is\nforecast.\n\n* WHAT...Moderate flooding is occurring and major flooding is\nforecast.\n\n* WHERE...Pompton River at Pompton Plains.\n\n* WHEN...Until Saturday morning.\n\n* IMPACTS...At 19.0 feet, Widespread flooding occurs in low lying\nareas of Wayne, Pequannock and Pompton Lakes.\n\n* ADDITIONAL DETAILS...\n- At 4:15 AM EST Friday the stage was 18.9 feet.\n- Recent Activity...The maximum river stage in the 24 hours ending\nat 4:15 AM EST Friday was 18.9 feet.\n- Forecast...The river is expected to rise to a crest of 19.0 feet\nthis morning. It will then fall below flood stage just after\nmidnight tonight.\n- Flood stage is 16.0 feet.\n- Flood History...This crest compares to a previous crest of 19.6\nfeet on 04/10/1980.\n- http://www.weather.gov/safety/flood"
    }
   ]
  },
  "weather": {
-  "checkedAt": "2026-12-25T09:08:49Z",
+  "checkedAt": "2026-12-25T16:39:32Z",
   "errors": [],
   "rain": {
-   "last": "2026-12-25T08:45:00Z",
-   "count": 287,
+   "last": "2026-12-25T16:30:00Z",
+   "count": 288,
    "hours": [
-    [
-     "2026-12-22T09:00:00Z",
-     0
-    ],
-    [
-     "2026-12-22T10:00:00Z",
-     0
-    ],
-    [
-     "2026-12-22T11:00:00Z",
-     0
-    ],
-    [
-     "2026-12-22T12:00:00Z",
-     0
-    ],
-    [
-     "2026-12-22T13:00:00Z",
-     0
-    ],
-    [
-     "2026-12-22T14:00:00Z",
-     0
-    ],
-    [
-     "2026-12-22T15:00:00Z",
-     0
-    ],
     [
      "2026-12-22T16:00:00Z",
      0
@@ -3950,32 +3931,59 @@
     ],
     [
      "2026-12-25T08:00:00Z",
-     0.05
+     0.07
+    ],
+    [
+     "2026-12-25T09:00:00Z",
+     0.01
+    ],
+    [
+     "2026-12-25T10:00:00Z",
+     0
+    ],
+    [
+     "2026-12-25T11:00:00Z",
+     0
+    ],
+    [
+     "2026-12-25T12:00:00Z",
+     0
+    ],
+    [
+     "2026-12-25T13:00:00Z",
+     0
+    ],
+    [
+     "2026-12-25T14:00:00Z",
+     0
+    ],
+    [
+     "2026-12-25T15:00:00Z",
+     0
+    ],
+    [
+     "2026-12-25T16:00:00Z",
+     0
     ]
    ]
   },
   "dam": {
-   "last": "2026-12-25T09:00:00Z",
-   "now": 1600,
-   "before": 1640
+   "last": "2026-12-25T16:15:00Z",
+   "now": 1520,
+   "before": 1560
   },
   "forecast": {
-   "updated": "2026-12-24T22:56:46Z",
+   "updated": "2026-12-25T16:15:24Z",
    "rain": [
     [
-     "2026-12-25T00:00:00Z",
-     6,
-     0.42
-    ],
-    [
-     "2026-12-25T06:00:00Z",
-     6,
-     0.34
+     "2026-12-25T10:00:00Z",
+     2,
+     0.1
     ],
     [
      "2026-12-25T12:00:00Z",
      6,
-     0.02
+     0
     ],
     [
      "2026-12-25T18:00:00Z",
@@ -4020,45 +4028,15 @@
     [
      "2026-12-27T18:00:00Z",
      6,
-     0
+     0.01
+    ],
+    [
+     "2026-12-28T00:00:00Z",
+     6,
+     0.36
     ]
    ],
    "temp": [
-    [
-     "2026-12-25T03:00:00Z",
-     1,
-     59
-    ],
-    [
-     "2026-12-25T04:00:00Z",
-     1,
-     56
-    ],
-    [
-     "2026-12-25T05:00:00Z",
-     1,
-     53
-    ],
-    [
-     "2026-12-25T06:00:00Z",
-     1,
-     51
-    ],
-    [
-     "2026-12-25T07:00:00Z",
-     1,
-     49
-    ],
-    [
-     "2026-12-25T08:00:00Z",
-     1,
-     47
-    ],
-    [
-     "2026-12-25T09:00:00Z",
-     1,
-     44
-    ],
     [
      "2026-12-25T10:00:00Z",
      1,
@@ -4067,82 +4045,102 @@
     [
      "2026-12-25T11:00:00Z",
      1,
-     39
+     40
     ],
     [
      "2026-12-25T12:00:00Z",
      1,
-     38
+     39
     ],
     [
      "2026-12-25T13:00:00Z",
      2,
-     37
+     38
     ],
     [
      "2026-12-25T15:00:00Z",
-     3,
-     38
-    ],
-    [
-     "2026-12-25T18:00:00Z",
-     2,
+     1,
      39
     ],
     [
-     "2026-12-25T20:00:00Z",
-     1,
-     38
-    ],
-    [
-     "2026-12-25T21:00:00Z",
-     1,
-     37
-    ],
-    [
-     "2026-12-25T22:00:00Z",
+     "2026-12-25T16:00:00Z",
      1,
      35
     ],
     [
-     "2026-12-25T23:00:00Z",
+     "2026-12-25T17:00:00Z",
+     2,
+     38
+    ],
+    [
+     "2026-12-25T19:00:00Z",
+     2,
+     37
+    ],
+    [
+     "2026-12-25T21:00:00Z",
+     1,
+     36
+    ],
+    [
+     "2026-12-25T22:00:00Z",
      2,
      34
     ],
     [
-     "2026-12-26T01:00:00Z",
-     3,
+     "2026-12-26T00:00:00Z",
+     1,
      33
     ],
     [
-     "2026-12-26T04:00:00Z",
+     "2026-12-26T01:00:00Z",
      2,
+     32
+    ],
+    [
+     "2026-12-26T03:00:00Z",
+     1,
      31
     ],
     [
-     "2026-12-26T06:00:00Z",
-     2,
+     "2026-12-26T04:00:00Z",
+     1,
      30
     ],
     [
-     "2026-12-26T08:00:00Z",
-     2,
+     "2026-12-26T05:00:00Z",
+     1,
      29
     ],
     [
-     "2026-12-26T10:00:00Z",
+     "2026-12-26T06:00:00Z",
+     1,
+     30
+    ],
+    [
+     "2026-12-26T07:00:00Z",
      3,
+     28
+    ],
+    [
+     "2026-12-26T10:00:00Z",
+     1,
+     27
+    ],
+    [
+     "2026-12-26T11:00:00Z",
+     2,
      28
     ],
     [
      "2026-12-26T13:00:00Z",
      1,
-     29
+     27
     ],
     [
      "2026-12-26T14:00:00Z",
      1,
-     32
+     31
     ],
     [
      "2026-12-26T15:00:00Z",
@@ -4157,7 +4155,7 @@
     [
      "2026-12-26T17:00:00Z",
      1,
-     42
+     41
     ],
     [
      "2026-12-26T18:00:00Z",
@@ -4166,28 +4164,33 @@
     ],
     [
      "2026-12-26T19:00:00Z",
-     3,
+     1,
+     45
+    ],
+    [
+     "2026-12-26T20:00:00Z",
+     1,
+     44
+    ],
+    [
+     "2026-12-26T21:00:00Z",
+     1,
      45
     ],
     [
      "2026-12-26T22:00:00Z",
      1,
-     44
-    ],
-    [
-     "2026-12-26T23:00:00Z",
-     1,
      43
     ],
     [
-     "2026-12-27T00:00:00Z",
-     1,
+     "2026-12-26T23:00:00Z",
+     2,
      41
     ],
     [
      "2026-12-27T01:00:00Z",
      1,
-     40
+     39
     ],
     [
      "2026-12-27T02:00:00Z",
@@ -4207,27 +4210,27 @@
     [
      "2026-12-27T05:00:00Z",
      1,
-     35
+     34
     ],
     [
      "2026-12-27T06:00:00Z",
      1,
-     34
+     33
     ],
     [
      "2026-12-27T07:00:00Z",
      1,
-     33
+     32
     ],
     [
      "2026-12-27T08:00:00Z",
      1,
-     32
+     31
     ],
     [
      "2026-12-27T09:00:00Z",
      1,
-     31
+     30
     ],
     [
      "2026-12-27T10:00:00Z",
@@ -4247,39 +4250,49 @@
     [
      "2026-12-27T15:00:00Z",
      1,
-     39
+     38
     ],
     [
      "2026-12-27T16:00:00Z",
      1,
-     42
+     41
     ],
     [
      "2026-12-27T17:00:00Z",
      1,
-     45
+     44
     ],
     [
      "2026-12-27T18:00:00Z",
-     1,
+     4,
      46
     ],
     [
-     "2026-12-27T19:00:00Z",
-     2,
-     47
+     "2026-12-27T22:00:00Z",
+     1,
+     45
     ],
     [
-     "2026-12-27T21:00:00Z",
+     "2026-12-27T23:00:00Z",
      1,
-     46
+     43
+    ],
+    [
+     "2026-12-28T00:00:00Z",
+     1,
+     42
+    ],
+    [
+     "2026-12-28T01:00:00Z",
+     6,
+     41
     ]
    ]
   },
   "upstream": {
-   "at": "2026-12-25T09:08:49Z",
+   "at": "2026-12-25T16:39:32Z",
    "n": 9,
-   "avg": 3.82,
+   "avg": 3.85,
    "min": 3,
    "max": 4.84
   }
