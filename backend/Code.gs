@@ -107,7 +107,7 @@ function roadAt_(lat, lon) {
   let best = null;
   [8, 6].forEach(layer => ask_(layer, 'geometry=' + lon + ',' + lat + '&geometryType=esriGeometryPoint&distance=45&units=esriSRUnit_Meter').forEach(f =>
     paths_(f).forEach(p => {
-      const n = near_(p, [lat, lon], 150);
+      const n = near_(p, [lat, lon], 300);
       if (f.attributes.NAME && (!best || n.d < best.d)) best = {name: f.attributes.NAME, d: n.d, line: n.part};
     })));
   return best;

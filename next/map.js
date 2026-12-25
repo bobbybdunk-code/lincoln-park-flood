@@ -26,7 +26,7 @@ export function step(id,ft,action){
 const DX=111320*Math.cos(40.92*Math.PI/180),DY=111050;
 const xy=(p,o)=>[(p[1]-o[1])*DX,(p[0]-o[0])*DY];
 // Distance in meters from point o to a line, and the part of the line within `reach` meters of the closest spot.
-export function near(line,o,reach=150){
+export function near(line,o,reach=300){
  let best={d:1e9};const q=line.map(p=>xy(p,o)),cum=[0];
  for(let i=1;i<q.length;i++){
   const [ax,ay]=q[i-1],[bx,by]=q[i],l=Math.hypot(bx-ax,by-ay)||1e-9,t=Math.max(0,Math.min(1,-(ax*(bx-ax)+ay*(by-ay))/(l*l))),d=Math.hypot(ax+t*(bx-ax),ay+t*(by-ay));
@@ -131,7 +131,7 @@ export async function start(){
  $('start').hidden=!on;$('repoff').hidden=on;$('sample').hidden=!PREVIEW;
  for(const b of document.querySelectorAll('[data-flood]'))b.onclick=()=>{mode=b.dataset.flood;document.querySelectorAll('[data-flood]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()};
  try{
-  L=await load();map=L.map('map',{scrollWheelZoom:false,minZoom:12,maxZoom:18,maxBounds:[[40.84,-74.42],[41.02,-74.17]]}).fitBounds([[40.893,-74.318],[40.947,-74.256]]);
+  L=await load();map=L.map('map',{scrollWheelZoom:false,minZoom:12,maxZoom:18,maxBounds:[[40.84,-74.42],[41.02,-74.17]]}).setView([40.9145,-74.2815],14);
   const A='<a href="https://www.usgs.gov/programs/national-geospatial-program/national-map">USGS</a>, <a href="https://tigerweb.geo.census.gov/">US Census</a>, <a href="https://water.noaa.gov/">NOAA/NWS</a>';
   map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
   map.createPane('flood').style.zIndex=250;map.createPane('names').style.zIndex=300;map.getPane('names').style.pointerEvents='none';
