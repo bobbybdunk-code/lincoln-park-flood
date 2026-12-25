@@ -23,13 +23,12 @@ function setup() {
   if (!ss.getSheetByName(REPORTS)) {
     const s = ss.insertSheet(REPORTS);
     s.appendRow(['Hide', 'Time', 'Road', 'What they saw', 'Latitude', 'Longitude', 'Line (automatic)', 'Sender code (automatic)']);
-    s.getRange('A2:A').insertCheckboxes();
     s.setFrozenRows(1);
   }
   if (!ss.getSheetByName(OFFICIAL)) {
     const s = ss.insertSheet(OFFICIAL);
     s.appendRow(['Reopened', 'Road', 'Status', 'Announced by', 'Link to the announcement', 'Time announced', 'Line (automatic)']);
-    s.getRange('A2:A').insertCheckboxes();
+    s.getRange('A2:A200').insertCheckboxes();
     s.setFrozenRows(1);
   }
   Logger.log('Done. Your sheet: ' + ss.getUrl());
@@ -92,7 +91,9 @@ function doPost(e) {
   try { lock.waitLock(10000); } catch (x) { return json_({ok: false, error: 'The server is busy. Try again in a minute.'}); }
   try {
     const t = Date.now();
-    book_().getSheetByName(REPORTS).appendRow([false, new Date(t), road.name, kind, lat, lon, JSON.stringify(road.line), who]);
+    const s = book_().getSheetByName(REPORTS);
+    s.appendRow([false, new Date(t), road.name, kind, lat, lon, JSON.stringify(road.line), who]);
+    s.getRange(s.getLastRow(), 1).insertCheckboxes();   // One at a time: a whole column of checkboxes counts as filled rows.
     cache.put('all', String(Number(cache.get('all') || 0) + 1), 600);
     cache.put('w_' + who, String(Number(cache.get('w_' + who) || 0) + 1), 3600);
     cache.remove('feed');
