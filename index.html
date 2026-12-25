@@ -101,7 +101,8 @@ table{border-collapse:collapse;width:100%;font-size:15.5px;margin-bottom:12px}th
   <div class="scroll" id="sources" style="overflow-x:auto;margin-top:8px"></div>
 </div></section>
 
-<script>
+<script type="module">
+import {readFeeds} from './feeds.js';
 {
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -173,7 +174,7 @@ function fresh(d,g){
   :snap?`<b>Not live.</b> This is a snapshot. The oldest reading here is from ${full(worst)}, ${old(age)} ago, and it won't update. Live levels: ${links}`
   :t.length<3?`<b>${3-t.length} of 3 gauges ${t.length===2?'isn\'t':'aren\'t'} reporting.</b> Missing data doesn't mean there is no risk. Live levels: ${links}`
   :bad?`<b>Readings are ${old(age)} old.</b> Conditions may have changed. Live levels: ${links}`
-  :`Updated. Latest readings ${old(age)} ago. Live levels: ${links}`;
+  :`Live. Readings are ${old(age)} old or newer, and the page refreshes every 5 minutes. Official gauges: ${links}`;
  return bad;
 }
 function headline(d,g){
@@ -182,8 +183,8 @@ function headline(d,g){
  const nm=c=>c==='none'?'no flooding':c==='action'?'near flood stage':c;
  let h;
  const r=RANK.indexOf(wa)>=RANK.indexOf(wp)?[['Passaic',wa],['Pompton',wp]]:[['Pompton',wp],['Passaic',wa]];
- const isNow=(r[0][0]==='Pompton'?[P]:S).some(x=>x.nc===r[0][1]);
- if(RANK.indexOf(r[0][1])>=2)h=`${r[0][1][0].toUpperCase()+r[0][1].slice(1)} flooding ${isNow?'now':'forecast'} on the ${r[0][0]}${RANK.indexOf(r[1][1])>=2?`, ${r[1][1]} on the ${r[1][0]}`:''}`;
+ const st=q=>(q[0]==='Pompton'?[P]:S).some(x=>x.nc===q[1])?'now':'forecast',s0=st(r[0]),s1=st(r[1]);
+ if(RANK.indexOf(r[0][1])>=2)h=`${r[0][1][0].toUpperCase()+r[0][1].slice(1)} flooding ${s0} on the ${r[0][0]}${RANK.indexOf(r[1][1])>=2?`, ${r[1][1]}${s1===s0?'':' '+s1} on the ${r[1][0]}`:''}`;
  else h=r[0][1]==='action'?'A river is close to flood stage':'Neither river is forecast to flood';
  $('head').textContent=h;
  const l=x=>x.pk&&(x.pk[1]>x.now[1]||x.rate>.02),big=S.filter(x=>x.pk).sort((a,b)=>b.pk[0]-a.pk[0])[0];
@@ -262,12 +263,21 @@ function render(){
  roads(M);sources(D,M);open.forEach(i=>i&&$(i)&&($(i).open=true));
  ro.disconnect();document.querySelectorAll('svg[data-g]').forEach(s=>ro.observe(s));
 }
+let busy=false,last=0;
 async function load(){
- try{const r=await fetch('data.json',{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();
-  D=d;render();
- }catch(e){if(D)render();else fresh({mode:'live'},build({}))}
+ if(busy)return;busy=true;
+ try{
+  let d=await readFeeds({old:D||{}});
+  if(!D&&d.errors.length){ // Something failed on first load: fill the gaps from the saved copy, which keeps its old timestamps.
+   try{const s=await(await fetch('data.json',{cache:'no-store'})).json();
+    for(const id in d.gauges){const g=d.gauges[id],o=s.gauges?.[id]||{};if(!g.observed.length)g.observed=o.observed||[];g.forecast??=o.forecast||null}
+    d.alerts??=s.alerts||null}catch{}
+  }
+  D=d;last=Date.now();render();
+ }finally{busy=false}
 }
 load();setInterval(load,3e5);setInterval(()=>D&&fresh(D,M=build(D)),6e4);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-last>12e4)load()});
 }
 </script>
 </body>

@@ -32,15 +32,16 @@ Road times are estimates read between the forecast's six-hour steps. They are no
 
 ## How it updates
 
-GitHub Actions runs `scripts/update-data.mjs` about every 15 minutes and saves the result to `data.json`, then publishes the page. The page reads that file. Scheduled runs can start late when GitHub is busy.
+The page reads USGS, NOAA and the National Weather Service directly each time it's opened, and again every five minutes. There's no server.
 
-If a source fails, its last good values stay with their original timestamps, and the page marks them as old. The saved history of `data.json` is also the record for checking forecasts against what happened.
+If a source fails, its last good values stay with their original timestamps, and the page marks them as old.
+
+GitHub Actions also saves a copy to `data.json` about once an hour. That's a backup, and its history is the record for checking forecasts against what happened. GitHub can start these runs late or skip them, which doesn't affect the live page.
 
 ## Setup
 
-1. **Settings > Pages:** under Source, choose **GitHub Actions**. Don't choose "Deploy from a branch": GitHub doesn't republish a branch when an automated run saves to it, so the page would go stale.
-2. **Settings > Secrets and variables > Actions:** add a secret named `CONTACT_EMAIL`. It is sent to the data providers to identify this app.
-3. **Actions > Update river data > Run workflow:** do the first update.
+1. **Settings > Pages:** deploy from a branch, `main`, root folder.
+2. Optional: **Settings > Secrets and variables > Actions:** add a secret named `CONTACT_EMAIL`. It is sent to the data providers with the hourly copy.
 
 ## Known gaps
 
@@ -51,6 +52,7 @@ If a source fails, its last good values stay with their original timestamps, and
 ## Files
 
 - `index.html`: the page
-- `data.json`: the latest readings, forecasts and warnings
-- `scripts/update-data.mjs`: the updater. Node 20 or later, no packages
+- `feeds.js`: reads the three agencies
+- `data.json`: the saved copy
+- `scripts/update-data.mjs`: writes the saved copy. Node 20 or later, no packages
 - `.github/workflows/update.yml`: the schedule
