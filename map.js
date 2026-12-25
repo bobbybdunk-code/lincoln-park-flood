@@ -118,7 +118,8 @@ async function refresh(){
  else if(REPORTS_URL)try{const d=await(await fetch(REPORTS_URL)).json();reports=d.reports||[];official=d.official||[];failed=false}catch{failed=true}
  $('reperr').hidden=!failed;draw();list();
 }
-const say=(t,c='')=>{const m=$('repmsg');m.textContent=t;m.className=c};
+// Messages show in the form while it's open, and above the map otherwise.
+const say=(t,c='')=>{const open=!$('repform').hidden;for(const [id,on] of [['formmsg',open],['repmsg',!open]]){$(id).textContent=on?t:'';$(id).className=c}};
 function setPicking(on){picking=on;$('map').classList.toggle('picking',on);$('tapmsg').hidden=!on;$('start').textContent=on?'Cancel':'Report flooding';$('start').setAttribute('aria-pressed',on)}
 // Tapping the map when not reporting names the road and lists anything this page has near that spot.
 async function lookup({latlng:p}){
@@ -138,7 +139,7 @@ async function choose(e){
  if(mine!==chosen)return;
  if(r){chosen.road=r.name;chosen.line=r.part;$('reproad').textContent=r.name;L.polyline(r.part,{color:PURPLE,weight:7}).addTo(pick)}
  else if(down)$('reproad').textContent='Road name unavailable. You can still send the spot you tapped.';
- else{$('reproad').textContent='No road there';say('Tap closer to a road.','bad');chosen=null;$('repform').hidden=true;setPicking(true)}
+ else{chosen=null;$('repform').hidden=true;setPicking(true);say('No road there. Tap closer to one.','bad')}
 }
 async function send(e){
  e.preventDefault();if(sending||!chosen)return;
