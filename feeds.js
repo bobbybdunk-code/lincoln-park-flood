@@ -48,10 +48,13 @@ export async function readFeeds({old={},base=LIVE,...net}={}){
     for(const z of zones)for(const f of z.features)if(/flood/i.test(f.properties.event))seen.set(f.properties.id||f.id,f.properties);
     const all=[...seen.values()];
     const items=all.map(p=>{
-      const text=(p.description||'').trim(),gauge=Object.keys(PLACE).find(k=>PLACE[k].test(text))||null;
-      return {event:p.event,gauge,issued:p.sent,ends:p.ends||null,nextBy:gauge?p.expires||null:null,headline:p.parameters?.NWSheadline?.[0]||p.headline||'',text};
-    }).filter(x=>x.gauge||/watch|flash/i.test(x.event));
-    const rank=x=>/^flash flood warning/i.test(x.event)?0:/major flooding/i.test(x.text)?1:x.gauge?2:3;
+      // One statement can cover several rivers and names them all at the top, so only its WHERE line says which one a warning is for.
+      const text=(p.description||'').trim(),flat=text.replace(/\s+/g,' '),part=k=>new RegExp(`\\* ${k}\\.\\.\\.(.*?)(?= \\* [A-Z ]+\\.\\.\\.|$)`).exec(flat)?.[1]||'';
+      const where=part('WHERE')||flat,named=Object.keys(PLACE).filter(k=>PLACE[k].test(where)),gauge=named.length===1?named[0]:null;
+      const area=(p.parameters?.VTEC||[]).some(v=>/\.F[AF]\.[WAY]\./.test(v));   // Flood notices for an area, not one river gauge.
+      return {event:p.event,gauge,area,what:part('WHAT'),issued:p.sent,ends:p.ends||null,nextBy:gauge?p.expires||null:null,headline:p.parameters?.NWSheadline?.[0]||p.headline||'',text};
+    }).filter(x=>x.gauge||x.area||/watch|flash/i.test(x.event));
+    const rank=x=>/^flash flood warning/i.test(x.event)?0:/major flooding/i.test(x.what)?1:x.gauge?2:3;
     return {checkedAt:iso(now),total:all.length,items:items.sort((a,b)=>rank(a)-rank(b))};
   },old.alerts||null);
   const [alerts]=await Promise.all([warnings,...rivers]);
