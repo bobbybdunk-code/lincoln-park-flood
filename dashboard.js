@@ -84,7 +84,7 @@ function roads(M){
 }
 
 function next(M,W,rows){
- const list=S.upcoming(M,rows,W?OUT.rainfall(W,Date.now()):null),li=x=>`<li><time>${when(quarter(x.t))}</time><div><b>${esc(x.what)}</b><span>${x.tone?icon(x.tone,12):''}${esc(x.note)}</span>${tag(x.tag)}</div></li>`;
+ const list=S.upcoming(M,rows,W?OUT.rainfall(W,Date.now(),72*H):null),li=x=>`<li><time>${when(quarter(x.t))}</time><div><b>${esc(x.what)}</b><span>${x.tone?icon(x.tone,12):''}${esc(x.note)}</span>${tag(x.tag)}</div></li>`;
  $('next').innerHTML=list.slice(0,5).map(li).join('');const no=S.blind(M).map(g=>g.at);$('nonext').hidden=!!list.length&&!no.length;
  $('nonext').textContent=no.length?`The river forecast is missing for ${listed(no)}, so its peak and road times aren't listed. That doesn't mean there is no risk.`:'No river peaks or listed road levels are ahead in the forecast.';
  $('nextmore').hidden=list.length<=5;$('nextrest').innerHTML=list.slice(5).map(li).join('');

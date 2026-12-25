@@ -50,6 +50,8 @@ export function cross(g,lv){
  for(let i=1;i<s.length;i++)if(s[i-1][1]<lv&&s[i][1]>=lv)return{at:s[i-1][0]+(lv-s[i-1][1])/(s[i][1]-s[i-1][1])*(s[i][0]-s[i-1][0])};
  return{};
 }
+// When a river that was at a level in the past two days dropped below it. Roads can stay closed long after that.
+export const fell=(g,lv)=>{if(!g.now||g.now[1]>=lv)return null;const p=g.o.filter(q=>q[1]>=lv).at(-1);return p&&g.now[0]-p[0]<=48*H?p[0]:null};
 // If a river is outrunning its forecast: when it reaches a level at its last measured rate, within three hours.
 export const soon=(g,lv)=>{if(!g.fast||g.now[1]>=lv)return null;const h=(lv-g.now[1])/g.rate;return h<=3?g.now[0]+h*H:null};
 
@@ -91,10 +93,10 @@ export function overall(d,M,now=Date.now()){
 }
 
 // Road and area estimates from the forecast. These are calculated, never confirmed closures.
-// k: 0 level reached, 1 expected, 2 no data, 3 not in the forecast.
+// k: 0 level reached, now or in the past two days, 1 expected, 2 no data, 3 not in the forecast.
 export function roadRows(M,now=Date.now()){
  return ROADS.map(([id,lv,name,what,lines])=>{
-  const g=M[id],c=cross(g,lv),e=soon(g,lv);let k,o,t,note='';
+  const g=M[id],c=cross(g,lv),e=soon(g,lv),was=fell(g,lv);let k,o,t,note='';
   if(!g.now&&!g.ahead.length){k=2;o=0;t='No data'}
   else if(c.hit){k=0;o=c.hit;t=c.before?'Level already reached':`Level reached ${when(quarter(c.hit))}`}
   else if(c.at){
@@ -103,6 +105,7 @@ export function roadRows(M,now=Date.now()){
    else if(e&&e<c.at){t=`${when(quarter(e))} to ${when(quarter(c.at))}`;note='The earlier time assumes the river keeps rising at its last measured rate.'}
    else t=`About ${when(quarter(c.at))}`;
   }
+  else if(was){k=0;o=was;t=`Reached, then fell below ${when(quarter(was))}`;note=`The river was at ${g.now[1].toFixed(2)} ft at ${when(g.now[0])}. The road can still be flooded or closed.`}
   else if(e){k=1;o=e;t=`About ${when(quarter(e))} if it keeps rising`;note=`The official forecast stops short of this, at ${g.top[1].toFixed(1)} ft.`}
   else if(!g.ahead.length){k=2;o=lv;t='No forecast';note=`The river was at ${g.now[1].toFixed(2)} ft at ${when(g.now[0])}.`}   // Missing isn't the same as not expected.
   else{k=3;o=lv;t='Not in the forecast';note=g.top?`The forecast peaks at ${g.top[1].toFixed(1)} ft.${g.fast?' The river is running ahead of it.':''}`:''}
@@ -117,6 +120,7 @@ export function upcoming(M,rows,rain,now=Date.now()){
  const out=[];
  for(const g of Object.values(M))if(g.pk&&g.now&&g.pk[0]>now&&g.pk[1]>g.now[1]+.02)out.push({t:g.pk[0],what:`${g.river} ${g.place} peaks near ${g.pk[1].toFixed(1)} ft`,note:WORD[g.pc],tone:TONE[g.pc],tag:'Forecast'});
  for(const r of rows)if(r.k===1&&r.o>now)out.push({t:r.o,what:r.name,note:`${r.what}. ${r.at} reaches ${r.lv} ft`,tone:'orange',tag:'Calculated'});
+ if(rain?.starts>now+H)out.push({t:rain.starts,what:'Rain starts',note:`About ${rain.next.toFixed(1)} in by ${when(rain.ends)}`,tone:null,tag:'Forecast'});
  if(rain?.ends>now)out.push({t:rain.ends,what:'Most of the forecast rain is over',note:'The Passaic keeps rising after the rain stops',tone:null,tag:'Forecast'});
  if(rain?.cold?.[0]>now)out.push({t:rain.cold[0],what:'Below freezing',note:'Water left on roads can turn to ice',tone:null,tag:'Forecast'});
  return out.sort((a,b)=>a.t-b.t);

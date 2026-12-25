@@ -40,6 +40,7 @@ test('road rows: reached, expected, missing and not forecast stay apart',()=>{
  const d=quiet();for(const id in LOW)d.gauges[id].forecast=null;const s=see(d);
  assert.ok(s.rows.every(r=>r.k===2&&r.t==='No forecast'));assert.equal(blind(s.M).length,3);
 });
+test('a road stays listed for two days after the river drops below its level',()=>{const d=copy(),o=d.gauges.PPPN4.observed;for(let i=0;i<4;i++)o.at(-1-i)[1]=18.44;d.gauges.PPPN4.forecast.points.forEach(p=>p[1]=17.3);const x=see(d).rows.find(r=>/^Route 23, north/.test(r.name));assert.equal(x.k,0);assert.match(x.t,/^Reached, then fell below/);assert.match(x.note,/can still be flooded or closed/)});
 test('what\'s next is in time order and never in the past',()=>{const {M,rows}=see(copy()),l=upcoming(M,rows,null,NOW);assert.ok(l.length>=3);l.forEach((x,i)=>{assert.ok(x.t>NOW);if(i)assert.ok(x.t>=l[i-1].t)})});
 test('bad values are dropped',()=>{const d=quiet();d.gauges.PPPN4.observed.push(['2026-12-25T16:30:00Z',-999999],['bad',5]);assert.equal(build(d,NOW).PPPN4.now[1],9.3)});
 
