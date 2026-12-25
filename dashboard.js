@@ -66,7 +66,7 @@ function gauge(g){
  return `<article class="g">${post(g)}<div><h3>${esc(g.river)} <span>${esc(g.place)}</span></h3>
  <p class="lvl"><b>${n?n[1].toFixed(2):'No data'}</b>${n?' ft':''}</p>
  ${n?`<p class="trend"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="${arrow}" fill="currentColor"/></svg>${g.trend==='steady'?'Steady':`${g.trend==='rising'?'Rising':'Falling'} ${Math.abs(g.rate).toFixed(2)} ft an hour`}</p>${pill(TONE[g.nc],WORD[g.nc])}<p class="soft small">${tag('Observed')} ${when(n[0])}</p>`:'<p class="soft small">No reading doesn\'t mean no risk.</p>'}
- <p class="pk">${p?`<b>${past?'Forecast peak was':n&&n[1]>p[1]+.02&&g.trend!=='rising'?'Highest forecast ahead':g.held?'Forecast to reach':'Forecast peak'} ${p[1].toFixed(1)} ft</b>, ${when(p[0])}${g.held&&!past?', and stay there':''}<br><span class="soft small">${tag('Forecast')} ${WORD[pc]}</span>`:'<b>No current forecast</b>'}</p></div>
+ <p class="pk">${p?`<b>${past?'Forecast peak was':n&&n[1]>p[1]+.02&&g.trend!=='rising'?'Highest forecast ahead':g.held?'Forecast to reach':'Forecast peak'} ${p[1].toFixed(1)}&nbsp;ft</b>, ${when(p[0]).replaceAll(' ','&nbsp;')}${g.held&&!past?', and stay there':''}<br><span class="soft small">${tag('Forecast')} ${WORD[pc]}</span>`:'<b>No current forecast</b>'}</p></div>
  ${flags.map(f=>`<div class="flag">${esc(f)}</div>`).join('')}
  <details id="t${g.id}"><summary>Forecast and stages</summary>${p?`<p class="small"><b>Forecast confidence: ${conf[0]}.</b> This page's judgment, because ${esc(conf[1])}. Issued ${full(g.issued)}.</p>`:''}
  <table><tr><th>Time</th><th>Level</th><th>Category</th></tr>${g.ahead.map(x=>`<tr><td>${when(x[0])}</td><td>${x[1].toFixed(1)} ft</td><td>${WORD[S.cat(g,x[1])]}</td></tr>`).join('')}</table>

@@ -175,7 +175,7 @@ export async function start(){
  $('panel').open=innerWidth>=1180;
  try{
   L=await leaflet();map=L.map('map',{scrollWheelZoom:false,minZoom:11,maxZoom:18,zoomSnap:.25,zoomControl:false,maxBounds:[[40.80,-74.46],[41.03,-74.13]]});
-  const fit=()=>$('map').clientWidth<600?map.setView([40.9145,-74.2815],13):map.fitBounds([[40.862,-74.325],[40.972,-74.255]],{padding:[8,8]});fit();
+  const fit=()=>$('map').clientWidth<600?map.setView([40.9145,-74.2815],13):map.fitBounds([[40.862,-74.325],[40.972,-74.255]],{paddingTopLeft:[8,64],paddingBottomRight:[8,14]});fit();
   L.control.zoom({position:'bottomleft'}).addTo(map);L.control.scale({position:'bottomleft',metric:false}).addTo(map);
   const A='<a href="https://www.usgs.gov/programs/national-geospatial-program/national-map">USGS</a>, <a href="https://tigerweb.geo.census.gov/">US Census</a>, <a href="https://water.noaa.gov/">NOAA/NWS</a>';
   map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');

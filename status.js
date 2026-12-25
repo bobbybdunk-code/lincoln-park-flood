@@ -105,7 +105,7 @@ export function roadRows(M,now=Date.now()){
    else if(e&&e<c.at){t=`${when(quarter(e))} to ${when(quarter(c.at))}`;note='The earlier time assumes the river keeps rising at its last measured rate.'}
    else t=`About ${when(quarter(c.at))}`;
   }
-  else if(was){k=0;o=was;t=`Reached, then fell below ${when(quarter(was))}`;note=`The river was at ${g.now[1].toFixed(2)} ft at ${when(g.now[0])}. The road can still be flooded or closed.`}
+  else if(was){k=0;o=was;t=`Reached, then fell below ${when(quarter(was))}`;note=`The river was at ${g.now[1].toFixed(2)} ft at ${when(g.now[0])}. It can still be flooded or closed.`}
   else if(e){k=1;o=e;t=`About ${when(quarter(e))} if it keeps rising`;note=`The official forecast stops short of this, at ${g.top[1].toFixed(1)} ft.`}
   else if(!g.ahead.length){k=2;o=lv;t='No forecast';note=`The river was at ${g.now[1].toFixed(2)} ft at ${when(g.now[0])}.`}   // Missing isn't the same as not expected.
   else{k=3;o=lv;t='Not in the forecast';note=g.top?`The forecast peaks at ${g.top[1].toFixed(1)} ft.${g.fast?' The river is running ahead of it.':''}`:''}
@@ -120,7 +120,7 @@ export function upcoming(M,rows,rain,now=Date.now()){
  const out=[];
  for(const g of Object.values(M))if(g.pk&&g.now&&g.pk[0]>now&&g.pk[1]>g.now[1]+.02)out.push({t:g.pk[0],what:`${g.river} ${g.place} peaks near ${g.pk[1].toFixed(1)} ft`,note:WORD[g.pc],tone:TONE[g.pc],tag:'Forecast'});
  for(const r of rows)if(r.k===1&&r.o>now)out.push({t:r.o,what:r.name,note:`${r.what}. ${r.at} reaches ${r.lv} ft`,tone:'orange',tag:'Calculated'});
- if(rain?.starts>now+H)out.push({t:rain.starts,what:'Rain starts',note:`About ${rain.next.toFixed(1)} in by ${when(rain.ends)}`,tone:null,tag:'Forecast'});
+ if(rain?.starts>now+H)out.push({t:rain.starts,what:'Rain starts',note:rain.ends?`About ${rain.next.toFixed(1)} in by ${when(quarter(rain.ends))}`:`About ${rain.next.toFixed(1)} in within 72 hours from now, and it may continue`,tone:null,tag:'Forecast'});
  if(rain?.ends>now)out.push({t:rain.ends,what:'Most of the forecast rain is over',note:'The Passaic keeps rising after the rain stops',tone:null,tag:'Forecast'});
  if(rain?.cold?.[0]>now)out.push({t:rain.cold[0],what:'Below freezing',note:'Water left on roads can turn to ice',tone:null,tag:'Forecast'});
  return out.sort((a,b)=>a.t-b.t);

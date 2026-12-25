@@ -32,6 +32,7 @@ export function rainfall(W,now,NEXT=48*H){
    for(let t=Math.max(a,now);t<Math.min(b,now+NEXT);){const e=Math.min(b,now+NEXT,(Math.floor(t/BIN)+1)*BIN),q=v*(e-t)/(b-a);r.next=(r.next||0)+q;add(r.nextBins,t,q);if(v/h>=.05/6){r.starts??=t;r.ends=e}t=e}
   }
   if(reach<now+NEXT-6*H)r.next=null;else r.next??=0;
+  if(r.ends>=now+NEXT-H)r.ends=null;   // Still raining when the window closes, so there's no end time to give.
   const cold=[];for(const [s,h,f] of W.forecast.temp){const a=Math.max(now,Date.parse(s)),b=Math.min(now+NEXT,Date.parse(s)+h*H);if(f<=32&&b>a){if(cold.length&&a-cold.at(-1)[1]<2*H)cold.at(-1)[1]=b;else cold.push([a,b])}}
   r.cold=cold[0];
  }
@@ -154,7 +155,7 @@ export function update({M,W,rows}){
   const worst=RANK[Math.max(0,...d.rivers.map(r=>RANK.indexOf(r.c)))];
   return `<article class="day"><h3>${['Next 24 hours','24 to 48 hours','48 to 72 hours'][i]}</h3><p class="soft small">Until ${when(d.b)}</p>
   <dl>${d.rivers.map(r=>`<div><dt>${esc(r.g.short)}</dt><dd>${r.v==null?'No forecast':`${icon(TONE[r.c],13)}<b>${r.v.toFixed(1)} ft</b><small>${esc(WORD[r.c])}</small>`}</dd></div>`).join('')}
-  <div><dt>Rain</dt><dd>${W?amount(d.rain):no}${d.chance==null?'':`<small>${Math.round(d.chance)}% chance at most</small>`}</dd></div><div><dt>Temperature</dt><dd>${d.lo==null?no:`${d.lo} to ${d.hi}\u00b0F`}</dd></div><div><dt>Peak gust</dt><dd>${d.gust==null?no:`${d.gust} mph`}</dd></div>
+  <div><dt>Rain</dt><dd>${W?amount(d.rain):no}${d.chance==null?'':`<small>up to ${Math.round(d.chance)}% chance</small>`}</dd></div><div><dt>Temperature</dt><dd>${d.lo==null?no:`${d.lo} to ${d.hi}\u00b0F`}</dd></div><div><dt>Peak gust</dt><dd>${d.gust==null?no:`${d.gust} mph`}</dd></div>
   <div><dt>Road levels due</dt><dd>${d.rivers.some(r=>r.v==null)?(d.roads?`${d.roads} or more`:'Unknown'):d.roads||'None forecast'}</dd></div></dl></article>`}).join('');
  // If and Then.
  const ifs=whatIfs({M,W,rows,now}),aged=Object.values(M).filter(g=>g.now&&now-g.now[0]>1.5*H);
