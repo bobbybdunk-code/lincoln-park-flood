@@ -201,7 +201,7 @@ function alerts(d){
   const c=/major/i.test(what)?'major':/moderate/i.test(what)?'moderate':/watch/i.test(x.event)?'action':'minor';
   const n=Date.now(),end=Date.parse(x.ends),nx=Date.parse(x.nextBy);
   const note=end&&end<n?'This notice has expired. Check for a newer one.':nx&&nx<n?'A newer statement was due by now. Check for it.':'';
-  return `<article class="al"><h3>${pill(c,x.event+': '+where)}</h3><p>${esc(what)}</p><p class="soft small">Issued ${esc(full(Date.parse(x.issued)))}. ${end?'Ends '+esc(full(end))+'.':'Until further notice.'}</p>${note?`<div class="flag">${note}</div>`:''}<details id="al${i}"><summary>Read the full text</summary><pre>${esc(x.headline)}\n\n${esc(x.text)}</pre></details></article>`}).join('')||(a.checkedAt?'<p style="margin-top:12px">No active flood notices were listed at that time.</p>':'');
+  return `<article class="al"><h3>${pill(c,x.event+': '+where)}</h3><p>${esc(what)}</p><p class="soft small">Issued ${esc(full(Date.parse(x.issued)))}. ${end?'Ends '+esc(full(end))+'.':'Until further notice.'}</p>${note?`<div class="flag">${note}</div>`:''}<details id="al${i}"><summary>Read the full text</summary><pre>${esc(x.headline)}\n\n${esc(x.text.replace(/([^\n])\n(?=[^\n*-])/g,'$1 '))}</pre></details></article>`}).join('')||(a.checkedAt?'<p style="margin-top:12px">No active flood notices were listed at that time.</p>':'');
 }
 function gauge(g){
  const n=g.now,p=g.pk;
