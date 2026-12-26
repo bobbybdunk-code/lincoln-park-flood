@@ -223,10 +223,10 @@ table{border-collapse:collapse;width:100%;font-size:15.5px;margin-bottom:12px}th
 </div></section>
 
 <script type="module">
-import {readFeeds,readWeather} from './feeds.js?v=20261225a';
-import {ROADS} from './roads.js?v=20261225a';
-import * as MAP from './map.js?v=20261225a';
-import * as OUT from './outlook.js?v=20261225a';
+import {readFeeds,readWeather} from './feeds.js?v=20261225b';
+import {ROADS} from './roads.js?v=20261225b';
+import * as MAP from './map.js?v=20261225b';
+import * as OUT from './outlook.js?v=20261225b';
 {
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -277,6 +277,8 @@ function cross(g,lv){
  for(let i=1;i<s.length;i++)if(s[i-1][1]<lv&&s[i][1]>=lv)return{at:s[i-1][0]+(lv-s[i-1][1])/(s[i][1]-s[i-1][1])*(s[i][0]-s[i-1][0])};
  return{};
 }
+// When a river that was at a level in the past two days dropped below it. Roads can stay closed long after that.
+const fell=(g,lv)=>{if(!g.now||g.now[1]>=lv)return null;const p=g.o.filter(q=>q[1]>=lv).at(-1);return p&&g.now[0]-p[0]<=48*H?p[0]:null};
 const soon=(g,lv)=>{if(!g.fast||g.now[1]>=lv)return null;const h=(lv-g.now[1])/g.rate;return h<=3?g.now[0]+h*H:null};
 
 // Everything the page needs before it can say a flood isn't expected. Returns what's missing or too old.
@@ -378,12 +380,14 @@ function draw(svg,g){
 }
 function roads(g){
  const n=Date.now();
- const rows=ROADS.map(([id,lv,name,what,lines])=>{const x=g[id],c=cross(x,lv),e=soon(x,lv);let k,t,o,extra='';
+ const rows=ROADS.map(([id,lv,name,what,lines])=>{const x=g[id],c=cross(x,lv),e=soon(x,lv),was=fell(x,lv);let k,t,o,extra='';
   if(!x.now&&!x.ahead.length){k=2;o=0;t='No data'}
   else if(c.hit){k=0;o=c.hit;t=c.before?'Already reached':`Reached about ${when(round(c.hit))}`}
   else if(c.at){k=1;o=e?Math.min(c.at,e):c.at;t=c.at<n?`Was forecast for about ${when(round(c.at))}`:`About ${when(round(c.at))}`;
    if(e&&e<c.at){t=`${when(round(e))} to ${when(round(c.at))}`;extra=`The earlier time assumes the river keeps rising at its last measured rate. The later one is the forecast.`}
    if(c.at<n)extra+=' No newer reading here, so treat it as reached.'}
+  else if(was){k=0;o=was;t=`Reached, then fell below ${when(round(was))}`;extra=`The river was at ${x.now[1].toFixed(2)} ft at ${when(x.now[0])}. The road can still be flooded or closed.`}
+  else if(!x.ahead.length){k=2;o=lv;t='No forecast'}
   else if(e){k=1;o=e;t=`About ${when(round(e))} if it keeps rising`;extra=`The official forecast stops short of this, at ${x.top[1].toFixed(1)} ft. This time assumes the river keeps rising at its last measured rate.`}
   else{k=3;o=lv;t='Not in the forecast';extra=x.pk?`The forecast peaks at ${x.top[1].toFixed(1)} ft.${x.fast?' The river is running ahead of that forecast.':''}`:''}
   return{k,o,t,name,what,lines,lv,at:x.at,early:e&&!c.at?e:null,h:`<div class="rd"><div class="t">${pill(k===0?'major':k===1?'moderate':k===2?'action':'off',t)}</div><div><b>${esc(name)}</b><br>${esc(what)}<div class="why">${esc(x.at)} gauge at ${lv} ft. ${esc(extra)}</div></div></div>`}}).sort((a,b)=>a.k-b.k||a.o-b.o);
