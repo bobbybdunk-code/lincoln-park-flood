@@ -46,5 +46,7 @@ export function highest(g,flood){
  const h=flood?.high?.[g.id],m=h?[Date.parse(h[0]),h[1]]:g.o.reduce((a,p)=>!a||p[1]>a[1]?p:a,null);
  return g.pk&&(!m||g.pk[1]>m[1])?{t:g.pk[0],v:g.pk[1],tag:'Forecast'}:m?{t:m[0],v:m[1],tag:'Observed'}:null;
 }
+// Measured levels show hundredths, as USGS gives them. Forecasts come in tenths.
+export const shown=h=>h.v.toFixed(h.tag==='Forecast'?1:2);
 // "2.2 ft lower", for a level now against one from 2023.
 export const against=(v,was)=>{const d=v-was;return Math.abs(d)<.05?'About the same':`${Math.abs(d).toFixed(1)} ft ${d<0?'lower':'higher'}`};

@@ -2,7 +2,7 @@
 // "Compare with December 2023" lays that flood behind this one, in every view.
 import {WORD} from './gauges.js';
 import {cat} from './status.js';
-import {PAST as OLD,against,begin,highest} from './history.js';
+import {PAST as OLD,against,begin,highest,shown} from './history.js';
 import {BIN,PAST,rainfall} from './outlook.js';
 import {$,F,H,esc,full,hourOf,quarter,tag,when} from './util.js';
 
@@ -101,7 +101,7 @@ function draw(){
 
  $('past').hidden=!old;
  const day=t=>F(t,{month:'short',day:'numeric'}),total=OLD.rain.reduce((n,x)=>n+x[1],0).toFixed(1);
- $('past').innerHTML=old?`<h3>${flood?'This flood and December 2023':'December 2023 peaks'}</h3><div class="scroll"><table><tr><th>River</th><th>${flood?'Highest this flood':'Highest, past 3 days or forecast'}</th><th>December 2023 peak</th><th>Difference ${tag('Calculated')}</th></tr>${D.map(({g,name})=>{const h=highest(g,flood),k=OLD.peak[g.id];return `<tr><td>${esc(name)}</td><td>${h?`<b>${h.v.toFixed(1)} ft</b><br><span class="soft small">${day(h.t)}</span> ${tag(h.tag)}`:'No data'}</td><td><b>${k[1].toFixed(1)} ft</b><br><span class="soft small">${day(k[0])}</span> ${tag('Observed')}</td><td>${h?against(h.v,k[1]):'No data'}</td></tr>`}).join('')}</table></div>
+ $('past').innerHTML=old?`<h3>${flood?'This flood and December 2023':'December 2023 peaks'}</h3><div class="scroll"><table><tr><th>River</th><th>${flood?'Highest this flood':'Highest, past 3 days or forecast'}</th><th>December 2023 peak</th><th>Difference ${tag('Calculated')}</th></tr>${D.map(({g,name})=>{const h=highest(g,flood),k=OLD.peak[g.id];return `<tr><td>${esc(name)}</td><td>${h?`<b>${shown(h)} ft</b><br><span class="soft small">${day(h.t)}</span> ${tag(h.tag)}`:'No data'}</td><td><b>${k[1].toFixed(2)} ft</b><br><span class="soft small">${day(k[0])}</span> ${tag('Observed')}</td><td>${h?against(h.v,k[1]):'No data'}</td></tr>`}).join('')}</table></div>
  <p class="small"><b>A lower peak than 2023 can still flood roads and homes,</b> and the forecast can change.</p>
  <p class="small soft">${b0?`The two floods are lined up on when the Pompton River reached flood stage: ${b0.ahead?`forecast for ${full(b0.t)}`:full(b0.t)} this time, and ${full(OLD.start)} in 2023.`:'The Pompton River isn\'t at flood stage or forecast to reach it, so there\'s nothing to line the 2023 flood up with. Only its peaks are shown.'} The 2023 levels are approved USGS readings.${b0?` The 2023 rain, ${total} inches in all, is from the National Weather Service station at Caldwell airport, because the Lincoln Park rain gauge has no 2023 readings.`:''}</p>`:'';
 }
