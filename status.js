@@ -47,6 +47,11 @@ export function build(d,now=Date.now()){
   g.pk=highest(g.ahead);                                // Highest point still ahead.
   if(g.pk){
    g.pc=cat(g,g.pk[1]);g.held=g.ahead.at(-1)[1]>=g.pk[1]-.05;
+   // Still rising at the last forecast point, so that point isn't a peak: the forecast just stops there.
+   g.open=g.pk===g.ahead.at(-1)&&(g.ahead.length>1||!!g.now&&g.pk[1]>g.now[1]+.02);
+   // A second rise after that: up a foot or more from the low point, back to action stage or higher.
+   const tail=g.ahead.slice(g.ahead.indexOf(g.pk)),low=tail.reduce((m,p)=>p[1]<=m[1]?p:m),hi=highest(tail.filter(p=>p[0]>low[0]));
+   g.again=hi&&hi[1]-low[1]>=1&&hi[1]>=g.st.action?{from:low,to:hi,open:hi===g.ahead.at(-1)}:null;
    const n=g.ahead[0];                                  // Ahead of the forecast: above the next forecast point, or already at it well before its time.
    g.fast=!!g.now&&g.rate>.05&&(g.now[1]>n[1]+.1||g.now[1]>n[1]-.1&&n[0]-g.now[0]>H)&&n;
   }
@@ -88,8 +93,8 @@ function heading(g,name,peak){
  const up=g.trend==='rising';
  if(!g.pk)return`${name} is ${g.trend}, and its forecast isn't available. `;
  if(up&&g.over)return`${name} is above its ${g.top[1].toFixed(1)} ft forecast peak and still rising. `;
- if(g.pk[1]>g.now[1]+.02||up&&g.pk[1]>g.now[1]-.02)return peak(g.pk[0]);
- return up?`${name} is still rising, past the time its forecast peaked. `:`${name} is ${g.trend}. `;
+ if(g.pk[1]>g.now[1]+.02||up&&g.pk[1]>g.now[1]-.02)return peak(g);
+ return up?`${name} is still rising, past the time its forecast peaked. `:g.again?`${name} is ${g.trend} now, but it's forecast to rise again ${part(g.again.from[0])}. `:`${name} is ${g.trend}. `;
 }
 // The one overall status. The first rule that applies wins: red, orange, yellow, gray, green.
 export function overall(d,M,now=Date.now()){
@@ -104,7 +109,7 @@ export function overall(d,M,now=Date.now()){
   head=`${WORD[r[0][1]]} ${a} on the ${r[0][0]}${RANK.indexOf(r[1][1])>=2?`, ${r[1][1]}${b===a?'':' '+b} on the ${r[1][0]}`:''}`;
  }else head=warned?'A flood warning is active':miss.length?'Can\'t confirm the flood status':alert?'A flood watch or advisory is active':rank===1?'A river is close to flood stage':'Neither river is forecast to flood';
  const times=Object.values(M).map(g=>g.now?.[0]).filter(Boolean),over=S.find(g=>g.over&&g.trend==='rising'),big=over||S.filter(g=>g.pk&&g.now).sort((a,b)=>b.pk[0]-a.pk[0])[0]||S.find(g=>g.now);
- const sub=(times.length?`As of ${when(Math.min(...times))}: ${heading(P,'The Pompton',t=>`The Pompton is forecast to peak ${part(t)}. `)}${heading(big,over?`The Passaic at ${over.at}`:'The Passaic',t=>`The Passaic keeps rising until ${part(t)}. `)}`:'')+(miss.length?`This page is missing ${listed(miss)}. That doesn't mean there is no risk.`:'');
+ const sub=(times.length?`As of ${when(Math.min(...times))}: ${heading(P,'The Pompton',g=>g.open?`The Pompton is forecast to still be rising ${part(g.pk[0])}, when its forecast ends. `:`The Pompton is forecast to peak ${part(g.pk[0])}. `)}${heading(big,over?`The Passaic at ${over.at}`:'The Passaic',g=>g.open?`The Passaic is forecast to still be rising ${part(g.pk[0])}, when its forecast ends. `:`The Passaic keeps rising until ${part(g.pk[0])}. `)}`:'')+(miss.length?`This page is missing ${listed(miss)}. That doesn't mean there is no risk.`:'');
  const act=rank>=2||warned?'If you live in a low-lying area or have flooded before, be ready to leave before the roads below close.':miss.length?'Check the official gauges and warnings linked on this page.':'Keep an eye on both rivers. Conditions can change quickly in heavy rain.';
  return{tone,label,head,sub:sub.trim(),act,miss};
 }
@@ -125,7 +130,7 @@ export function roadRows(M,now=Date.now()){
   else if(was){k=0;o=was;t=`Reached, then fell below ${when(quarter(was))}`;note=`The river was at ${g.now[1].toFixed(2)} ft at ${when(g.now[0])}. It can still be flooded or closed.`}
   else if(e){k=1;o=e;t=`About ${when(quarter(e))} if it keeps rising`;note=`The official forecast stops short of this, at ${g.top[1].toFixed(1)} ft.`}
   else if(!g.ahead.length){k=2;o=lv;t='No forecast';note=`The river was at ${g.now[1].toFixed(2)} ft at ${when(g.now[0])}.`}   // Missing isn't the same as not expected.
-  else{k=3;o=lv;t='Not in the forecast';note=g.top?`The forecast peaks at ${g.top[1].toFixed(1)} ft.${g.fast?' The river is running ahead of it.':''}`:''}
+  else{k=3;o=lv;t='Not in the forecast';note=g.top?`${g.open&&g.top[0]===g.pk[0]?`The forecast ends at ${g.top[1].toFixed(1)} ft, still rising.`:`The forecast peaks at ${g.top[1].toFixed(1)} ft.`}${g.fast?' The river is running ahead of it.':''}`:''}
   return{k,o,t,note,was:k===0&&!c.hit,name,what,lines,lv,id,at:g.at,early:e&&!c.at?e:null};
  }).sort((a,b)=>a.k-b.k||a.o-b.o);
 }
@@ -135,7 +140,8 @@ export const blind=M=>Object.values(M).filter(g=>!g.ahead.length);
 // What's coming, in time order: river peaks, road levels, the end of the rain and freezing weather.
 export function upcoming(M,rows,rain,now=Date.now()){
  const out=[];
- for(const g of Object.values(M))if(g.pk&&g.now&&g.pk[0]>now&&g.pk[1]>g.now[1]+.02)out.push({t:g.pk[0],what:`${g.river} ${g.place} peaks near ${g.pk[1].toFixed(1)} ft`,note:WORD[g.pc],tone:TONE[g.pc],tag:'Forecast'});
+ for(const g of Object.values(M))if(g.pk&&g.now&&g.pk[0]>now&&g.pk[1]>g.now[1]+.02)out.push({t:g.pk[0],what:g.open?`${g.river} ${g.place} near ${g.pk[1].toFixed(1)} ft and still rising`:`${g.river} ${g.place} peaks near ${g.pk[1].toFixed(1)} ft`,note:g.open?`${WORD[g.pc]}. The forecast ends here, so the peak isn't known yet`:WORD[g.pc],tone:TONE[g.pc],tag:'Forecast'});
+ for(const g of Object.values(M))if(g.again?.to[0]>now)out.push({t:g.again.to[0],what:`${g.river} ${g.place} back up near ${g.again.to[1].toFixed(1)} ft${g.again.open?' and still rising':''}`,note:WORD[cat(g,g.again.to[1])]+(g.again.open?'. The forecast ends here, so the peak isn\'t known yet':''),tone:TONE[cat(g,g.again.to[1])],tag:'Forecast'});
  for(const r of rows)if(r.k===1&&r.o>now)out.push({t:r.o,what:r.name,note:`${r.what}. ${r.at} reaches ${r.lv} ft`,tone:'orange',tag:'Calculated'});
  if(rain?.starts>now+H)out.push({t:rain.starts,what:'Rain starts',note:rain.ends?`About ${rain.next.toFixed(1)} in by ${when(quarter(rain.ends))}`:`About ${rain.next.toFixed(1)} in within 72 hours from now, and it may continue`,tone:null,tag:'Forecast'});
  if(rain?.ends>now)out.push({t:rain.ends,what:'Most of the forecast rain is over',note:'The Passaic keeps rising after the rain stops',tone:null,tag:'Forecast'});

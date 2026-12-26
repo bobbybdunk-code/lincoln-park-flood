@@ -51,15 +51,15 @@ export function whatIfs({M,W,rows,now}){
  if(all.length){
   const next=rows.filter(q=>q.k===1&&!q.early).map(q=>q.name),done=rows.filter(q=>q.k===0).length;
   out.push({c:'The rain falls as forecast',d:more&&(R3.next<.05?more+'.':`That's ${more}.`),
-   t:high.length?all.map(g=>`<b>${esc(g.at)}:</b> ${rising(g)?`${g.pk[1].toFixed(1)} ft at ${when(g.pk[0])}`:g.now&&g.rate>.02?`already at ${g.now[1].toFixed(1)} ft and still rising. The forecast peak ${g.top[0]>now?'is':'was'} ${g.top[1].toFixed(1)} ft at ${when(g.top[0])}`:`near or past its peak, ${top(g).toFixed(1)} ft`} (${word(g,top(g)).toLowerCase()})`).join('<br>')+(next.length?`<p>Likely to flood next:</p>${list(next)}`:done?'<p>No further roads on the list are expected.</p>':''):'Neither river is forecast to reach flood stage.',
+   t:high.length?all.map(g=>`<b>${esc(g.at)}:</b> ${rising(g)?`${g.pk[1].toFixed(1)} ft at ${when(g.pk[0])}${g.open?', and still rising when the forecast ends':''}`:g.now&&g.rate>.02?`already at ${g.now[1].toFixed(1)} ft and still rising. The forecast peak ${g.top[0]>now?'is':'was'} ${g.top[1].toFixed(1)} ft at ${when(g.top[0])}`:`near or past its peak, ${top(g).toFixed(1)} ft`} (${word(g,top(g)).toLowerCase()})${g.again?`. Then forecast to rise again, to ${g.again.to[1].toFixed(1)} ft at ${when(g.again.to[0])}${g.again.open?', and still rising when the forecast ends':''}`:''}`).join('<br>')+(next.length?`<p>Likely to flood next:</p>${list(next)}`:done?`<p>No further roads on the list are expected${all.some(g=>g.open&&rising(g)||g.again?.open)?' before the forecast ends':''}.</p>`:''):'Neither river is forecast to reach flood stage.',
    w:'These are the official river forecasts. The river forecast center already counts the next 72 hours of expected rain in them.',s:'Official forecast',x:'Forecast'});
  }
  const gaps=[P,S,B].map(g=>{const v=top(g);if(v==null)return null;const q=rows.filter(x=>x.at===g.at&&x.lv>v+.001).sort((a,b)=>a.lv-b.lv)[0];return q&&{g,v,q,m:q.lv-v}}).filter(x=>x&&x.m<=1.5).sort((a,b)=>a.m-b.m),near=gaps[0];
  if(near){
   const same=rows.filter(x=>x.at===near.g.at&&x.lv===near.q.lv);
-  out.push({c:`${near.g.river} at ${near.g.at} goes ${near.m.toFixed(1)} ft higher than ${near.g.pk&&near.g.pk[1]>=near.v?'its forecast peak':'it is now'}`,
+  out.push({c:`${near.g.river} at ${near.g.at} goes ${near.m.toFixed(1)} ft higher than ${near.g.pk&&near.g.pk[1]>=near.v?near.g.open?'the last level in its forecast':'its forecast peak':'it is now'}`,
    t:`It reaches ${near.q.lv} ft.${list(same.map(x=>`${x.name}: ${x.what.toLowerCase()}`))}`,
-   w:`${near.g.pk?`The forecast peak ${near.g.top[0]>now?'is':'was'} ${near.g.top[1].toFixed(1)} ft. `:''}${near.q.lv} ft is the next level on the National Weather Service's list.${near.g.now?` The river was at ${near.g.now[1].toFixed(2)} ft at ${when(near.g.now[0])}${Math.abs(near.g.rate)>=.02?`, ${near.g.rate>0?'rising':'falling'} ${Math.abs(near.g.rate).toFixed(2)} ft an hour`:''}.${near.q.early?` At that rate it gets there about ${when(Math.round(near.q.early/9e5)*9e5)}.`:''}`:''}`,s:near.q.early?'Official levels. The time is this page\'s estimate.':'Official levels, simple subtraction',x:'Calculated'});
+   w:`${near.g.pk?near.g.open&&near.g.top[0]===near.g.pk[0]?`The forecast ends at ${near.g.top[1].toFixed(1)} ft, still rising. `:`The forecast peak ${near.g.top[0]>now?'is':'was'} ${near.g.top[1].toFixed(1)} ft. `:''}${near.q.lv} ft is the next level on the National Weather Service's list.${near.g.now?` The river was at ${near.g.now[1].toFixed(2)} ft at ${when(near.g.now[0])}${Math.abs(near.g.rate)>=.02?`, ${near.g.rate>0?'rising':'falling'} ${Math.abs(near.g.rate).toFixed(2)} ft an hour`:''}.${near.q.early?` At that rate it gets there about ${when(Math.round(near.q.early/9e5)*9e5)}.`:''}`:''}`,s:near.q.early?'Official levels. The time is this page\'s estimate.':'Official levels, simple subtraction',x:'Calculated'});
  }
  const v=top(P),ups=W?.upstream&&now-Date.parse(W.upstream.at)<6*H?W.upstream:null;
  if(v!=null&&ups&&R.next!=null&&P.pk&&P.o.length){
@@ -75,8 +75,8 @@ export function whatIfs({M,W,rows,now}){
  const late=[S,B].filter(rising).sort((a,b)=>b.pk[0]-a.pk[0])[0];
  if(late&&late.pk[0]>now+6*H&&late.pk[1]>=late.st.action){
   const gap=R.ends?Math.round((late.pk[0]-R.ends)/H):null;
-  out.push({c:'The rain stops, or the Pompton starts to fall',t:`<b>It isn't over.</b> The Passaic is still forecast to rise until about ${when(late.pk[0])}.`,
-   w:`${gap>3?`Most of the forecast rain is over by ${when(R.ends)}, and the Passaic at ${late.at} peaks about ${gap} hours after that. `:''}That water has already fallen. It's still draining down a slow, flat river.`,s:'Official forecast',x:'Forecast'});
+  out.push({c:'The rain stops, or the Pompton starts to fall',t:`<b>It isn't over.</b> ${late.open?`The Passaic is forecast to still be rising at ${when(late.pk[0])}, when the forecast ends.`:`The Passaic is still forecast to rise until about ${when(late.pk[0])}.`}`,
+   w:`${gap>3?`Most of the forecast rain is over by ${when(R.ends)}, and the Passaic at ${late.at} ${late.open?'is still rising':'peaks'} about ${gap} hours after that. `:''}That water has already fallen. It's still draining down a slow, flat river.`,s:'Official forecast',x:'Forecast'});
  }
  if(v!=null&&W?.dam&&now-Date.parse(W.dam.last)<3*H){
   const q=W.dam.now,F=flow(v),pc=x=>x/F*100,p1=pc(DAM_KNOWN[1]),l2=level(F+q),hit=rows.filter(x=>x.at===P.at&&x.lv>v&&x.lv<=l2),tr=W.dam.before?(q-W.dam.before)/W.dam.before:0;

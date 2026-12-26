@@ -65,3 +65,16 @@ test('a fast real rise is never flagged or slowed down',()=>{
  for(const id in flood.gauges)assert.equal(jumps(build(flood,NOW)[id].o).length,0,id);
 });
 test('one bad reading that comes straight back gets no note',()=>{const g=withPine([...RISE,19,21.55,21.57,21.58]);assert.equal(jumpNote(g.jumps),'');assert.equal(g.trend,'rising')});
+// The 9:29 AM Dec 26, 2026 forecasts: Pine Brook ends at its highest point, and the Pompton falls, then climbs again.
+const ends=()=>{const d=copy(),z=i=>new Date(NOW+(i+1)*6*H).toISOString(),set=(id,now,a)=>{d.gauges[id].observed.forEach(p=>p[1]=now);d.gauges[id].forecast.points=a.map((v,i)=>[z(i),v])};
+ set('PINN4',21.16,[21.2,21.2,21.2,21.2,21.2,21.1,21,21,21.1,21.3,21.4,21.5]);set('PPPN4',16.44,[16,15.3,14.8,13.7,13.2,12.6,12.2,12,12.4,13.5,14.6,15.3]);set('SIGN4',11.53,[11.5,11.5,11.4,11.4,11.3,11.2,11.1,11.1,11,11,11,11]);return d};
+test('a forecast that ends while still rising is never called a peak',()=>{
+ const{M,o,rows}=see(ends()),next=upcoming(M,rows,null,NOW),pine=next.find(x=>/Pine Brook/.test(x.what));
+ assert.equal(M.PINN4.open,true);assert.equal(M.SIGN4.open,false);assert.match(pine.what,/near 21\.5 ft and still rising/);assert.match(pine.note,/peak isn't known yet/);
+ assert.doesNotMatch(o.sub,/keeps rising until/);assert.match(o.sub,/still be rising .+ when its forecast ends/);
+});
+test('a second rise is flagged while the river is still falling',()=>{
+ const{M,o,rows}=see(ends()),a=M.PPPN4.again;assert.equal(a.from[1],12);assert.equal(a.to[1],15.3);assert.equal(a.open,true);assert.match(o.sub,/The Pompton is \w+ now, but it's forecast to rise again/);
+ assert.ok(upcoming(M,rows,null,NOW).some(x=>/Pompton Plains back up near 15\.3 ft and still rising/.test(x.what)));assert.equal(M.SIGN4.again,null);assert.equal(M.PINN4.again,null);
+});
+test('a forecast that peaks and then falls keeps its peak wording',()=>{const d=ends();d.gauges.PINN4.forecast.points.at(-1)[1]=21.2;const{M,rows}=see(d);assert.equal(M.PINN4.open,false);assert.match(upcoming(M,rows,null,NOW).find(x=>/Pine Brook/.test(x.what)).what,/peaks near 21\.4 ft/)});
