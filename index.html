@@ -12,10 +12,10 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="./styles.css?v=20261226f">
+<link rel="stylesheet" href="./styles.css?v=20261226g">
 <!-- Every ?v= tag on this page sets a file's version. Change them all together so browsers fetch new copies. -->
-<script type="importmap">{"imports":{"./feeds.js":"./feeds.js?v=20261226f","./gauges.js":"./gauges.js?v=20261226f","./util.js":"./util.js?v=20261226f","./status.js":"./status.js?v=20261226f","./roads.js":"./roads.js?v=20261226f","./config.js":"./config.js?v=20261226f","./map.js":"./map.js?v=20261226f","./outlook.js":"./outlook.js?v=20261226f","./chart.js":"./chart.js?v=20261226f","./views.js":"./views.js?v=20261226f"}}</script>
-<link rel="modulepreload" href="./dashboard.js?v=20261226f"><link rel="modulepreload" href="./feeds.js?v=20261226f"><link rel="modulepreload" href="./gauges.js?v=20261226f"><link rel="modulepreload" href="./util.js?v=20261226f"><link rel="modulepreload" href="./status.js?v=20261226f"><link rel="modulepreload" href="./roads.js?v=20261226f"><link rel="modulepreload" href="./config.js?v=20261226f"><link rel="modulepreload" href="./map.js?v=20261226f"><link rel="modulepreload" href="./outlook.js?v=20261226f"><link rel="modulepreload" href="./chart.js?v=20261226f"><link rel="modulepreload" href="./views.js?v=20261226f">
+<script type="importmap">{"imports":{"./feeds.js":"./feeds.js?v=20261226g","./gauges.js":"./gauges.js?v=20261226g","./util.js":"./util.js?v=20261226g","./status.js":"./status.js?v=20261226g","./roads.js":"./roads.js?v=20261226g","./config.js":"./config.js?v=20261226g","./map.js":"./map.js?v=20261226g","./outlook.js":"./outlook.js?v=20261226g","./chart.js":"./chart.js?v=20261226g","./views.js":"./views.js?v=20261226g"}}</script>
+<link rel="modulepreload" href="./dashboard.js?v=20261226g"><link rel="modulepreload" href="./feeds.js?v=20261226g"><link rel="modulepreload" href="./gauges.js?v=20261226g"><link rel="modulepreload" href="./util.js?v=20261226g"><link rel="modulepreload" href="./status.js?v=20261226g"><link rel="modulepreload" href="./roads.js?v=20261226g"><link rel="modulepreload" href="./config.js?v=20261226g"><link rel="modulepreload" href="./map.js?v=20261226g"><link rel="modulepreload" href="./outlook.js?v=20261226g"><link rel="modulepreload" href="./chart.js?v=20261226g"><link rel="modulepreload" href="./views.js?v=20261226g">
 </head>
 <body id="top" data-view="dash">
 <a class="skip" href="#main">Skip to the dashboard</a>
@@ -126,8 +126,41 @@
 
   <section class="card" id="src" data-in="reports"><h2>Sources and system status</h2><div class="scroll" id="sources"></div>
       <p class="small soft">USGS readings are provisional and can be corrected later. Background: <a href="https://apps.dtic.mil/sti/pdfs/ADA058155.pdf">1978 Charlotteburg Dam inspection</a>, <a href="https://nj.gov/dep/njgs/pricelst/tmemo/tm18-1.pdf">state report on 2012 reservoir releases</a>, <a href="https://rstudio-pubs-static.s3.amazonaws.com/809195_d98adbf3c1df44eaa5e3113d3f4f83db.html">Newark's August 2021 releases</a>, <a href="https://lincolnpark.org/244/Flood-Gauge-Sites">Lincoln Park flood information</a>.</p></section>
+  <p class="aboutrow"><button class="link" type="button" id="aboutopen">About this page</button></p>
 </main>
+<dialog id="about" aria-labelledby="aboutt">
+  <div class="now is-gray" id="aboutnow"><span>Checking for flood warnings</span></div>
+  <div class="in">
+    <h2 id="aboutt" tabindex="-1" autofocus>Welcome to the Lincoln Park flood dashboard</h2>
+    <p><b>This page is unofficial and still a work in progress.</b> Always go by official warnings. If someone is in danger, <a href="tel:911">call 911</a>.</p>
+    <h3>Why I built it</h3>
+    <p>Like a lot of you, I live in the flood zone. Every time the rivers come up, the info we need is spread across a bunch of different sites. I wanted one place that pulls it all together and shows what it likely means for us locally.</p>
+    <h3>What you'll find</h3>
+    <ul>
+      <li><b>River levels:</b> current levels, trends and forecasts for the Pompton and Passaic.</li>
+      <li><b>Flood warnings:</b> active warnings for our area, in the National Weather Service's own words.</li>
+      <li><b>Flood map:</b> National Weather Service flood maps matched to the river levels. It's a model, not a live picture of the water.</li>
+      <li><b>Road impacts:</b> nearby roads the National Weather Service lists as flooding at certain river levels, with estimated times. These aren't confirmed closures.</li>
+      <li><b>Weather and rain:</b> recent rain, rain on the way and radar.</li>
+      <li><b>What-ifs:</b> rough estimates, like what another inch of rain could mean.</li>
+    </ul>
+    <h3>Report flooding on your street</h3>
+    <p>Tap <b>Report flooding</b>, tap the road, then tap what you see. There's no sign-in, and it doesn't ask your name. Reports aren't confirmed, and they show on the map for 6 hours.</p>
+    <p>Report only from somewhere safe, and don't go out to check. Emergency services don't see these reports.</p>
+    <h3>What it doesn't cover</h3>
+    <p>Official road closures don't come in automatically, so call the borough at <a href="tel:+19736940401">973-694-0401</a> for those. There's no forecast for Beaver Dam Brook or storm drains, and the page doesn't get dam release notices.</p>
+    <details><summary>Where the data comes from</summary><ul>
+      <li><b>USGS:</b> live river gauges, measured rain, flow just below Charlotteburg Reservoir, aerial photos and the street map.</li>
+      <li><b>NOAA and the National Weather Service:</b> warnings, river and weather forecasts, radar, flood maps, and the river levels where roads start to flood.</li>
+      <li><b>US Census:</b> road names and lines.</li>
+      <li><b>Residents:</b> street flooding reports.</li></ul></details>
+    <h3>Help make it better</h3>
+    <p>Which streets flood first near you? Does anything look wrong or confusing? Tell me in the local flood group.</p>
+    <p class="sign">Stay safe, and look out for your neighbors.<br><b>Bobby Duncan</b><br><span class="soft">Lincoln Park resident</span></p>
+  </div>
+  <div class="end"><button class="btn" type="button" id="aboutclose">Continue to the page</button></div>
+</dialog>
 <noscript><p class="w">This page needs JavaScript. Check <a href="https://water.noaa.gov/gauges/pppn4">the Pompton River</a> and <a href="https://water.noaa.gov/gauges/sign4">the Passaic River</a> on the National Weather Service site.</p></noscript>
-<script type="module" src="./dashboard.js?v=20261226f"></script>
+<script type="module" src="./dashboard.js?v=20261226g"></script>
 </body>
 </html>

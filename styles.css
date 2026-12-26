@@ -101,6 +101,15 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 #future>p{max-width:92ch;margin:5px 0 8px}.ifs td{padding:13px 26px 13px 0;font-size:15.5px}.ifs td:nth-child(1){width:24%}.ifs td:nth-child(2){width:36%}.ifs td p{margin-top:6px}.ifs ul{margin:4px 0 0;padding-left:18px}.sure{font-weight:600;font-size:14px;color:var(--soft)}
 #src p{margin-top:10px}.limits{padding-left:19px}.limits li{margin-top:8px}
 
+/* The welcome box. The current status is its top bar, so an active warning is never hidden behind it. */
+#about{width:min(640px,calc(100vw - 32px));max-width:none;max-height:min(820px,calc(100dvh - 48px));padding:0;border:1px solid #35506A;border-radius:8px;background:var(--card);color:var(--ink);overflow:hidden}#about[open]{display:flex;flex-direction:column}
+#about::backdrop{background:rgba(4,9,14,.72)}html:has(#about[open]){overflow:hidden}
+.now{display:flex;align-items:center;gap:12px;padding:10px 20px;line-height:1.3;background:var(--gray);color:#0A1420;flex:none}.now b{display:block;font-weight:800}.now svg{color:inherit;flex:none}
+.now.is-green{background:var(--green)}.now.is-yellow{background:var(--yellow)}.now.is-orange{background:var(--orange)}.now.is-red{background:var(--red);color:#fff}
+#about .in{overflow:auto;overscroll-behavior:contain;padding:18px 20px 6px;flex:1 1 auto}#about h2{font-size:24px;line-height:1.15;text-wrap:balance}#about h2:focus{outline:0}#about h3{margin-top:18px}#about .in p{margin-top:8px}#about h3+p{margin-top:4px}
+#about ul{padding-left:19px;margin-top:6px}#about li{margin-top:6px}#about details{margin-top:8px}#about .sign{border-top:1px solid var(--line);margin:18px 0 14px;padding-top:14px}
+#about a{white-space:nowrap}#about .end{padding:12px 20px;border-top:1px solid var(--line);flex:none}#about .end .btn{width:100%}.aboutrow{text-align:center}
+
 .ph,#strip,.top nav svg,#openmap,#floodshort,#avoid-card,.t2{display:none}
 #tapmsg{display:flex;align-items:center;justify-content:space-between;gap:12px}#tapmsg button{background:none;border:0;color:inherit;font-weight:800;text-decoration:underline;padding:8px;margin:-8px;cursor:pointer}
 .wxa,.wxb{display:contents}
@@ -127,6 +136,8 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
  .calls{display:grid;grid-template-columns:66px 1fr 1fr;gap:6px}.calls a{padding:7px 8px;font-size:13px}.calls b{font-size:clamp(14px,3.9vw,16.5px);letter-spacing:-.01em}
  [data-view=dash] #strip{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line)}#strip a{color:var(--ink);text-decoration:none;padding:8px 6px 8px 12px;line-height:1.3;border-left:1px solid var(--line)}#strip a:first-child{border:0}#strip span,#strip small{display:block;font-size:13px;color:var(--soft)}#strip b{font-size:17px;white-space:nowrap}#strip b svg{margin-right:5px}
  body:not([data-view=dash]) .do,body:not([data-view=dash]) .say p{display:none}body:not([data-view=dash]) .say{padding:9px 13px 10px}body:not([data-view=dash]) .say h1{font-size:18px}body:not([data-view=dash]) #flag{padding:7px 13px;font-size:15.5px}body:not([data-view=dash]) #flag svg{width:19px;height:19px}
+
+ #about{width:100%;margin:auto 0 0;max-height:calc(100dvh - 40px - env(safe-area-inset-top));border-width:1px 0 0;border-radius:12px 12px 0 0}.now{padding:9px 16px}#about .in{padding:15px 16px 4px}#about h2{font-size:22px}#about .end{padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
 
  .wide{display:none!important}.ph{display:inline}.al{padding:9px 0 0;margin-top:9px}.al h3{font-size:15.5px}.al p{font-size:15px;margin-top:2px}.al p.small{font-size:13.5px}
 

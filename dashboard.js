@@ -28,6 +28,7 @@ function status(d,M){
  const o=S.overall(d,M);
  $('status').className=`status is-${o.tone}`;
  $('flag').innerHTML=`${icon(o.tone,34)}<b>${esc(o.label)}</b>`;
+ $('aboutnow').className=`now is-${o.tone}`;$('aboutnow').innerHTML=`${icon(o.tone,22)}<span>${o.head.startsWith(o.label)?'':`<b>${esc(o.label)}</b>`}${esc(o.head)}</span>`;
  $('head').textContent=o.head;$('sub').textContent=o.sub;$('act').textContent=o.act;
  const arrow={rising:'\u2191',falling:'\u2193',steady:'\u2192'};
  $('strip').innerHTML=Object.values(M).map(g=>{const old=!g.now||g.age>S.LIMIT.reading;return `<a href="#t${g.id}" data-jump="${g.id}"><span>${esc(g.at)}</span><b>${icon(old?'gray':TONE[g.nc],12)}${g.now?`${g.now[1].toFixed(1)} ft`:'No data'}</b><small>${old?g.now?'Old reading':'':`${arrow[g.trend]} ${g.trend}`}</small></a>`}).join('');
@@ -132,6 +133,13 @@ const clock=()=>{$('clock').textContent=F(Date.now(),{weekday:'short',month:'sho
 $('riverlist').onclick=e=>{const b=e.target.closest('[data-spot]');if(b)MAP.show(M[b.dataset.spot].spot)};
 // The three levels in the phone's status box open that river's card.
 $('strip').onclick=e=>{const a=e.target.closest('[data-jump]');if(!a)return;e.preventDefault();$(`t${a.dataset.jump}`).closest('.g').scrollIntoView({block:'start',behavior:'smooth'})};
+// The welcome box opens by itself once per browser. "About this page" opens it again. The current status stays at its top.
+const about=$('about');
+let seen=false;try{seen=!!localStorage.getItem('about')}catch{}
+const done=()=>{try{localStorage.setItem('about','1')}catch{}about.close()};
+about.oncancel=done;about.onclick=e=>{if(e.target===about)done()};$('aboutclose').onclick=done;
+$('aboutopen').onclick=()=>{about.showModal();about.querySelector('.in').scrollTop=0};
+if(!seen)about.showModal?.();
 clock();setInterval(clock,1e4);
 MAP.start();OUT.start();CHART.start();load();weather();
 // Rivers and warnings every 5 minutes, weather every 15, and nothing while the page is in the background.
