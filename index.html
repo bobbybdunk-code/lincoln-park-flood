@@ -12,10 +12,10 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="./styles.css?v=20261226k">
+<link rel="stylesheet" href="./styles.css?v=20261226l">
 <!-- Every ?v= tag on this page sets a file's version. Change them all together so browsers fetch new copies. -->
-<script type="importmap">{"imports":{"./feeds.js":"./feeds.js?v=20261226k","./gauges.js":"./gauges.js?v=20261226k","./util.js":"./util.js?v=20261226k","./status.js":"./status.js?v=20261226k","./roads.js":"./roads.js?v=20261226k","./config.js":"./config.js?v=20261226k","./map.js":"./map.js?v=20261226k","./aerial.js":"./aerial.js?v=20261226k","./cameras.js":"./cameras.js?v=20261226k","./outlook.js":"./outlook.js?v=20261226k","./chart.js":"./chart.js?v=20261226k","./views.js":"./views.js?v=20261226k"}}</script>
-<link rel="modulepreload" href="./dashboard.js?v=20261226k"><link rel="modulepreload" href="./feeds.js?v=20261226k"><link rel="modulepreload" href="./gauges.js?v=20261226k"><link rel="modulepreload" href="./util.js?v=20261226k"><link rel="modulepreload" href="./status.js?v=20261226k"><link rel="modulepreload" href="./roads.js?v=20261226k"><link rel="modulepreload" href="./config.js?v=20261226k"><link rel="modulepreload" href="./map.js?v=20261226k"><link rel="modulepreload" href="./aerial.js?v=20261226k"><link rel="modulepreload" href="./cameras.js?v=20261226k"><link rel="modulepreload" href="./outlook.js?v=20261226k"><link rel="modulepreload" href="./chart.js?v=20261226k"><link rel="modulepreload" href="./views.js?v=20261226k">
+<script type="importmap">{"imports":{"./feeds.js":"./feeds.js?v=20261226l","./gauges.js":"./gauges.js?v=20261226l","./util.js":"./util.js?v=20261226l","./status.js":"./status.js?v=20261226l","./roads.js":"./roads.js?v=20261226l","./config.js":"./config.js?v=20261226l","./map.js":"./map.js?v=20261226l","./aerial.js":"./aerial.js?v=20261226l","./cameras.js":"./cameras.js?v=20261226l","./outlook.js":"./outlook.js?v=20261226l","./chart.js":"./chart.js?v=20261226l","./history.js":"./history.js?v=20261226l","./views.js":"./views.js?v=20261226l"}}</script>
+<link rel="modulepreload" href="./dashboard.js?v=20261226l"><link rel="modulepreload" href="./feeds.js?v=20261226l"><link rel="modulepreload" href="./gauges.js?v=20261226l"><link rel="modulepreload" href="./util.js?v=20261226l"><link rel="modulepreload" href="./status.js?v=20261226l"><link rel="modulepreload" href="./roads.js?v=20261226l"><link rel="modulepreload" href="./config.js?v=20261226l"><link rel="modulepreload" href="./map.js?v=20261226l"><link rel="modulepreload" href="./aerial.js?v=20261226l"><link rel="modulepreload" href="./cameras.js?v=20261226l"><link rel="modulepreload" href="./outlook.js?v=20261226l"><link rel="modulepreload" href="./chart.js?v=20261226l"><link rel="modulepreload" href="./history.js?v=20261226l"><link rel="modulepreload" href="./views.js?v=20261226l">
 </head>
 <body id="top" data-view="dash">
 <a class="skip" href="#main">Skip to the dashboard</a>
@@ -43,6 +43,7 @@
   <div class="deck">
     <section id="rivers" class="card" data-in="dash"><h2>River levels</h2>
       <p class="soft small">Two rivers, two peaks. One falling doesn't mean it's over.</p>
+      <label class="cmp"><input type="checkbox" id="cmpriver" data-compare> Compare with December 2023</label>
       <div id="riverlist"><p>Loading river levels.</p></div>
     </section>
 
@@ -94,8 +95,10 @@
   <div class="pair" id="outlook">
     <section class="card" id="chart-card" data-in="outlook"><div class="hd"><h2>Rain and river levels</h2>
         <div class="seg" role="group" aria-label="Rivers to show"><button type="button" data-view="all" aria-pressed="true">All</button><button type="button" data-view="PPPN4" aria-pressed="false">Pompton</button><button type="button" data-view="SIGN4" aria-pressed="false">Singac</button><button type="button" data-view="PINN4" aria-pressed="false">Pine Brook</button></div></div>
+      <label class="cmp"><input type="checkbox" id="cmpchart" data-compare> Compare with December 2023</label>
       <div class="key" id="bigkey"></div>
       <div class="ch"><svg id="big" role="img" aria-label="Rain and river levels from 72 hours ago to 72 hours ahead. The same numbers are in the table below."></svg><div class="tip"></div></div>
+      <div id="past" hidden></div>
       <details id="bigd"><summary>See the numbers</summary><div class="scroll" id="bigtable"></div></details></section>
     <section class="card" id="days-card" data-in="outlook"><h2>Next three days</h2><p class="soft small"><span class="tag forecast">Forecast</span> Highest river levels in each period. More rain than forecast would raise them.</p>
       <div id="days" class="days"></div></section>
@@ -162,6 +165,6 @@
   <div class="end"><button class="btn" type="button" id="aboutclose">Continue to the page</button></div>
 </dialog>
 <noscript><p class="w">This page needs JavaScript. Check <a href="https://water.noaa.gov/gauges/pppn4">the Pompton River</a> and <a href="https://water.noaa.gov/gauges/sign4">the Passaic River</a> on the National Weather Service site.</p></noscript>
-<script type="module" src="./dashboard.js?v=20261226k"></script>
+<script type="module" src="./dashboard.js?v=20261226l"></script>
 </body>
 </html>

@@ -137,10 +137,13 @@ export function roadRows(M,now=Date.now()){
 // Gauges with no forecast ahead. Lists built from forecasts must say so instead of looking empty.
 export const blind=M=>Object.values(M).filter(g=>!g.ahead.length);
 
+// A falling river whose next forecast point is a hair above the latest reading. That's the forecast catching up, not a new peak.
+export const blip=g=>!!g.pk&&!!g.now&&g.trend==='falling'&&g.pk===g.ahead[0]&&g.pk[1]<=g.now[1]+.1;
+
 // What's coming, in time order: river peaks, road levels, the end of the rain and freezing weather.
 export function upcoming(M,rows,rain,now=Date.now()){
  const out=[];
- for(const g of Object.values(M))if(g.pk&&g.now&&g.pk[0]>now&&g.pk[1]>g.now[1]+.02)out.push({t:g.pk[0],what:g.open?`${g.river} ${g.place} near ${g.pk[1].toFixed(1)} ft and still rising`:`${g.river} ${g.place} peaks near ${g.pk[1].toFixed(1)} ft`,note:g.open?`${WORD[g.pc]}. The forecast ends here, so the peak isn't known yet`:WORD[g.pc],tone:TONE[g.pc],tag:'Forecast'});
+ for(const g of Object.values(M))if(g.pk&&g.now&&g.pk[0]>now&&g.pk[1]>g.now[1]+.02&&!blip(g))out.push({t:g.pk[0],what:g.open?`${g.river} ${g.place} near ${g.pk[1].toFixed(1)} ft and still rising`:`${g.river} ${g.place} peaks near ${g.pk[1].toFixed(1)} ft`,note:g.open?`${WORD[g.pc]}. The forecast ends here, so the peak isn't known yet`:WORD[g.pc],tone:TONE[g.pc],tag:'Forecast'});
  for(const g of Object.values(M))if(g.again?.to[0]>now)out.push({t:g.again.to[0],what:`${g.river} ${g.place} back up near ${g.again.to[1].toFixed(1)} ft${g.again.open?' and still rising':''}`,note:WORD[cat(g,g.again.to[1])]+(g.again.open?'. The forecast ends here, so the peak isn\'t known yet':''),tone:TONE[cat(g,g.again.to[1])],tag:'Forecast'});
  for(const r of rows)if(r.k===1&&r.o>now)out.push({t:r.o,what:r.name,note:`${r.what}. ${r.at} reaches ${r.lv} ft`,tone:'orange',tag:'Calculated'});
  if(rain?.starts>now+H)out.push({t:rain.starts,what:'Rain starts',note:rain.ends?`About ${(rain.next??rain.known).toFixed(1)} in by ${when(quarter(rain.ends))}`:rain.next==null?`About ${rain.known.toFixed(1)} in by ${when(rain.reach)}, when the rain forecast ends`:`About ${rain.next.toFixed(1)} in within 72 hours from now, and it may continue`,tone:null,tag:'Forecast'});

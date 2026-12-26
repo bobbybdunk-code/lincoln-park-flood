@@ -108,6 +108,16 @@ Run the tests with `node --test`. They need Node 20 or later and no packages. Gi
 
 A row disappears when its data is missing or old.
 
+## Comparing with December 2023
+
+The rain and river chart and the river cards each have a "Compare with December 2023" switch. Both are off when the page opens.
+
+- **Levels:** USGS readings marked Approved for all three gauges, one an hour from noon on Dec 17 to 9 PM on Dec 27, 2023. They're final, so they're stored in `history.js` and nothing extra is downloaded. The peaks are the highest 15-minute readings: 21.21 ft at Pompton Plains, 12.43 ft at Singac and 21.52 ft at Pine Brook. The National Weather Service lists the same peaks, except 12.44 ft at Singac.
+- **Rain:** hourly totals from the National Weather Service station at Caldwell airport (4.64 inches), read from Iowa State University's archive. The Lincoln Park rain gauge has no 2023 readings, so this is a different gauge from the one used for today's rain.
+- **Lining up:** both floods start when the Pompton first reaches flood stage, 16 ft: 7 AM on Dec 18, 2023, and 2:30 PM on Dec 24, 2026. For a new flood the page finds that time in the readings, or in the forecast before it happens. With neither, only the 2023 peaks are shown.
+- **Memory:** the page reads 72 hours of levels, so `scripts/update-data.mjs` keeps this flood's start and highest levels in `data.json` for 10 days. `SEED` in `history.js` holds the start of the December 2026 flood until the first save.
+- A switch to another past flood, such as January 2024, needs that flood's readings added to `history.js`.
+
 ## Known gaps
 
 - There's no public feed of dam release notices. The page only shows the flow just below Charlotteburg Reservoir.
@@ -127,6 +137,7 @@ A row disappears when its data is missing or old.
 - `cameras.js`: the river cameras
 - `outlook.js`: rain, the three-day cards, radar and the If/Then table
 - `chart.js`: the rain and river timeline
+- `history.js`: the December 2023 flood, and how it's lined up with the one happening now
 - `views.js`: the four phone views and the bar at the bottom
 - `util.js`: dates, icons and labels
 - `roads.js`: road triggers and road lines

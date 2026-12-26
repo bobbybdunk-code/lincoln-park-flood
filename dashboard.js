@@ -5,6 +5,7 @@ import * as S from './status.js';
 import * as MAP from './map.js';
 import * as OUT from './outlook.js';
 import * as CHART from './chart.js';
+import {PAST,SEED,against,highest,track} from './history.js';
 import {phone} from './views.js';
 import {$,F,H,esc,ft,full,hm,icon,listed,pill,quarter,span,tag,when} from './util.js';
 
@@ -51,27 +52,29 @@ function warnings(d){
   <details id="al${i}"><summary><span class="wide">Read the full text</span><span class="ph">Full text. Issued ${(now-Date.parse(x.issued)<12*H?hm:when)(Date.parse(x.issued))}${end?`, ends ${when(end)}`:''}</span></summary>${body(x)}${g.slice(1).map(y=>`<p class="soft small">Earlier statement, issued ${full(Date.parse(y.issued))}</p>${body(y)}`).join('')}</details></article>`}).join('')||(at?'<p>No active flood notices were listed at that time.</p>':'');
 }
 
-// A drawing of the gauge post: foot marks, the official stages, the water now and the forecast peak.
-function post(g){
- const top=g.top?.[1],now=g.now?.[1],v=[now,top].filter(Number.isFinite),lo=Math.floor(Math.min(g.st.action-1,...v)-.5),hi=Math.ceil(Math.max(g.st.major+.5,...v)+.3),Hh=phone.matches?138:176,Y=x=>8+(hi-x)/(hi-lo)*(Hh-16),step=hi-lo>14?2:1;
+// A drawing of the gauge post: foot marks, the official stages, the water now and the forecast peak. With the comparison on, the December 2023 peak too.
+function post(g,was){
+ const top=g.top?.[1],now=g.now?.[1],v=[now,top,was].filter(Number.isFinite),lo=Math.floor(Math.min(g.st.action-1,...v)-.5),hi=Math.ceil(Math.max(g.st.major+.5,...v)+.3),Hh=phone.matches?138:176,Y=x=>8+(hi-x)/(hi-lo)*(Hh-16),step=hi-lo>14?2:1;
  let s='';
  if(now!=null)s+=`<rect x="0" y="${Y(now)}" width="26" height="${Hh-Y(now)}" fill="var(--accent)" opacity=".3"/>`;
  s+=`<rect x="12" y="8" width="14" height="${Hh-16}" fill="#EEF4F8"/>`;
  for(let f=lo;f<hi;f+=step)s+=`<rect x="12" y="${Y(f+step/2)}" width="14" height="${Y(f)-Y(f+step/2)}" fill="#0A1420"/>`;
  if(now!=null)s+=`<rect x="12" y="${Y(now)}" width="14" height="${Hh-8-Y(now)}" fill="var(--accent)" opacity=".5"/><path d="M0 ${Y(now)}H27" stroke="var(--accent)" stroke-width="3"/>`;
  for(const [k,c] of [['action','--yellow'],['minor','--orange'],['moderate','--redtext'],['major','--redtext']])s+=`<path d="M28 ${Y(g.st[k])}h9" stroke="var(${c})" stroke-width="3"/><text x="41" y="${Y(g.st[k])+4.5}">${g.st[k]}</text>`;
+ if(was)s+=`<path d="M0 ${Y(was)}H38" stroke="var(--card)" stroke-width="6"/><path d="M0 ${Y(was)}H38" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 3"/>`;
  if(top!=null)s+=`<path d="M10 ${Y(top)}l-9 -5.5v11Z" fill="var(--ink)" stroke="var(--card)"/>`;
- return `<svg class="post" width="66" height="${Hh}" viewBox="0 0 66 ${Hh}" role="img" aria-label="${esc(g.at)}: ${now!=null?`water at ${ft(now)} feet`:'no reading'}${top!=null?`, highest forecast ${top.toFixed(1)} feet`:''}. Flood stage is ${g.st.minor} feet.">${s}</svg>`;
+ return `<svg class="post" width="66" height="${Hh}" viewBox="0 0 66 ${Hh}" role="img" aria-label="${esc(g.at)}: ${now!=null?`water at ${ft(now)} feet`:'no reading'}${top!=null?`, highest forecast ${top.toFixed(1)} feet`:''}${was?`, December 2023 peak ${was} feet`:''}. Flood stage is ${g.st.minor} feet.">${s}</svg>`;
 }
 function gauge(g){
+ const was=$('cmpriver').checked?PAST.peak[g.id]:null,hi=was&&highest(g,flood);
  const n=g.now,p=g.top&&g.pk&&g.top[1]>g.pk[1]?g.top:g.pk,past=n&&p&&p[0]<=n[0],pc=p&&S.cat(g,p[1]),old=n&&g.age>S.LIMIT.reading;
  const arrow={rising:'M8 2 14 9H10V14H6V9H2Z',falling:'M8 14 2 7H6V2H10V7H14Z',steady:'M14 8 7 2V6H2V10H7V14Z'}[g.trend];
  const conf=g.fast?['Low',`the river is already ${n[1]>g.fast[1]+.02?'above':'close to'} the ${ft(g.fast[1])} ft forecast for ${when(g.fast[0])}, and still rising`]:g.issued&&Date.now()-g.issued>12*H?['Low',`the forecast is ${span(Date.now()-g.issued)} old`]:['Medium','the river is tracking the forecast, but more rain would change it'];
  const flags=[old?`This reading is ${span(g.age)} old.`:'',S.jumpNote(g.jumps),g.fast?`Running ahead of the forecast: ${ft(n[1])} ft at ${when(n[0])}, against ${ft(g.fast[1])} ft forecast for ${when(g.fast[0])}.`:g.over&&g.trend==='rising'?'Above its forecast peak and still rising.':'',g.again?`Forecast to rise again after ${when(g.again.from[0])}, to ${g.again.to[1].toFixed(1)} ft at ${when(g.again.to[0])}${g.again.open?', and still rising when the forecast ends':''}.`:'',g.issued&&Date.now()-g.issued>S.LIMIT.forecast?`The forecast is ${span(Date.now()-g.issued)} old.`:''].filter(Boolean);
- return `<article class="g">${post(g)}<div><h3>${esc(g.river)} <span>${esc(g.place)}</span></h3>
+ return `<article class="g">${post(g,was?.[1])}<div><h3>${esc(g.river)} <span>${esc(g.place)}</span></h3>
  <p class="lvl"><b>${n?n[1].toFixed(2):'No data'}</b>${n?' ft':''}</p>
  ${n?`<p class="trend"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="${arrow}" fill="currentColor"/></svg>${g.trend==='steady'?'Steady':`${g.trend==='rising'?'Rising':'Falling'} ${Math.abs(g.rate).toFixed(2)} ft/hr`}</p>${pill(TONE[g.nc],WORD[g.nc])}<p class="soft small">${tag('Observed')} ${when(n[0])}</p>`:'<p class="soft small">No reading doesn\'t mean no risk.</p>'}
- <p class="pk">${p?`<b>${past?'Forecast peak was':n&&n[1]>p[1]+.02&&g.trend!=='rising'?'Highest forecast ahead':g.held||g.open?'Forecast to reach':'Forecast peak'} ${p[1].toFixed(1)}&nbsp;ft</b>, ${when(p[0]).replaceAll(' ','&nbsp;')}${past||p!==g.pk?'':g.open?', still rising when the forecast ends':g.held?', and still that high when the forecast ends':''}<br><span class="soft small">${tag('Forecast')} ${WORD[pc]}</span>`:'<b>No current forecast</b>'}</p></div>
+ <p class="pk">${p?`<b>${past?'Forecast peak was':n&&n[1]>p[1]+.02&&g.trend!=='rising'?'Highest forecast ahead':g.held||g.open?'Forecast to reach':'Forecast peak'} ${p[1].toFixed(1)}&nbsp;ft</b>, ${when(p[0]).replaceAll(' ','&nbsp;')}${past||p!==g.pk?'':g.open?', still rising when the forecast ends':g.held?', and still that high when the forecast ends':''}<br><span class="soft small">${tag('Forecast')} ${WORD[pc]}</span>`:'<b>No current forecast</b>'}</p>${was?`<p class="pk was"><svg width="24" height="8" aria-hidden="true"><path d="M0 4h24" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 3"/></svg> <b>December 2023 peak ${was[1].toFixed(1)}&nbsp;ft</b><br>${hi?`${flood?'Highest this flood':'Highest, past 3 days or forecast'}: ${hi.v.toFixed(1)}&nbsp;ft, ${against(hi.v,was[1]).toLowerCase()} ${tag(hi.tag)}`:'No current level to compare.'}</p>`:''}</div>
  ${flags.map(f=>`<div class="flag">${esc(f)}</div>`).join('')}
  <details id="t${g.id}"><summary>Forecast and stages</summary>${p?`<p class="small"><b>Forecast confidence: ${conf[0]}.</b> This page's judgment, because ${esc(conf[1])}. Issued ${full(g.issued)}.</p>`:''}
  <table><tr><th>Time</th><th>Level</th><th>Category</th></tr>${g.ahead.map(x=>`<tr><td>${when(x[0])}</td><td>${x[1].toFixed(1)} ft</td><td>${WORD[S.cat(g,x[1])]}</td></tr>`).join('')}</table>
@@ -105,15 +108,15 @@ function sources(d,M,W){
  $('sources').innerHTML=`<table><tr><th>Source</th><th>Latest</th><th>Status</th></tr>${Object.values(M).map(g=>row(`${u}${g.usgs}/`,`USGS level, ${g.at}`,g.now?.[0],S.LIMIT.reading)+row(official(g),`NWS river forecast, ${g.at}`,g.issued,S.LIMIT.forecast,'Issued ')).join('')}${row('https://www.weather.gov/phi','NWS warnings',d.alerts?.checkedAt,S.LIMIT.warnings,'Checked ')}${W?row(`${u}405529074180901/`,'USGS rain gauge, Lincoln Park',W.rain?.last,3*H)+row('https://forecast.weather.gov/MapClick.php?lat=40.9243&lon=-74.3021','NWS weather forecast',W.forecast?.updated,24*H,'Updated ')+row('https://www.weather.gov/wrh/timeseries?site=KCDW','NWS weather station, Caldwell airport',W.now?.at,3*H)+row(`${u}01382385/`,'USGS flow below Charlotteburg Reservoir',W.dam?.last,3*H):''}</table>`;
 }
 
-let D=null,M=null,W=null,broke=0;
+let D=null,M=null,W=null,broke=0,flood=null,memory;   // memory: this flood's start and highest levels, from the saved copy.
 function render(){
- M=S.build(D);
+ M=S.build(D);flood=track(D.gauges,memory||SEED);
  const open=[...document.querySelectorAll('details[id][open]')].map(e=>e.id);
  // Each part is drawn on its own, so a fault in one can't blank the rest. The yellow bar says when a part is missing.
  broke=0;const part=f=>{try{return f()}catch(e){broke++;console.error(e)}};
  part(()=>status(D,M));part(()=>warnings(D));part(()=>{$('riverlist').innerHTML=Object.values(M).map(gauge).join('')});
  const rows=part(()=>roads(M))||[];
- part(()=>next(M,W,rows));part(()=>MAP.update(M,rows));part(()=>OUT.update({M,W,rows}));part(()=>CHART.update({M,W}));part(()=>sources(D,M,W));part(()=>fresh(D,M));
+ part(()=>next(M,W,rows));part(()=>MAP.update(M,rows));part(()=>OUT.update({M,W,rows}));part(()=>CHART.update({M,W,flood}));part(()=>sources(D,M,W));part(()=>fresh(D,M));
  open.forEach(i=>$(i)&&($(i).open=true));
 }
 // The saved copy fills gaps on the first load only. It keeps its old times, so the page marks it as old.
@@ -132,6 +135,8 @@ async function weather(){
  if(!W&&w.errors.length){const s=(await saved()).weather||{};for(const k of ['rain','dam','upstream','forecast','now'])w[k]??=s[k]||null}
  W=w;if(D)render();
 }
+// The December 2023 comparison. The saved copy is read once, the first time either switch is turned on.
+for(const b of document.querySelectorAll('[data-compare]'))b.onchange=async()=>{if(D)render();if(memory===undefined){memory=null;memory=(await saved()).flood||null;if(D)render()}};
 const clock=()=>{$('clock').textContent=F(Date.now(),{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})};
 $('riverlist').onclick=e=>{const b=e.target.closest('[data-spot]'),c=e.target.closest('[data-cam]');if(b)MAP.show(M[b.dataset.spot].spot);if(c)MAP.look(c.dataset.cam)};
 // The three levels in the phone's status box open that river's card.

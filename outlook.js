@@ -1,7 +1,7 @@
 // Rain, the next three days, radar and the If/Then table.
 import {leaflet} from './map.js';
 import {RANK,TONE,WORD} from './gauges.js';
-import {cat} from './status.js';
+import {blip,cat} from './status.js';
 import {$,H,esc,when,tag,icon} from './util.js';
 import {phone} from './views.js';
 export const BIN=6*H,PAST=72*H;
@@ -46,13 +46,13 @@ export function whatIfs({M,W,rows,now}){
  const out=[],R=rainfall(W,now),P=M.PPPN4,S=M.SIGN4,B=M.PINN4;
  const top=g=>g.now||g.pk?Math.max(g.now?.[1]??-99,g.pk?.[1]??-99):null;
  const all=[P,S,B].filter(g=>g.pk),list=a=>a.length?`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
- const high=all.filter(g=>top(g)>=g.st.minor),rising=g=>g.pk&&g.now&&g.pk[0]>now&&g.pk[1]>g.now[1]+.05;
+ const high=all.filter(g=>top(g)>=g.st.minor),rising=g=>g.pk&&g.now&&g.pk[0]>now&&g.pk[1]>g.now[1]+.05&&!blip(g);
  const R3=rainfall(W,now,72*H),more=R3.next==null?'':R3.next<.05?'No real rain is forecast for the next 72 hours':`about ${inch(R3.next)} in more in the next 72 hours${R3.ends?`, mostly by ${when(R3.ends)}`:''}`;
 
  if(all.length){
   const next=rows.filter(q=>q.k===1&&!q.early).map(q=>q.name),done=rows.filter(q=>q.k===0).length;
   out.push({c:'The rain falls as forecast',d:more&&(R3.next<.05?more+'.':`That's ${more}.`),
-   t:high.length?all.map(g=>`<b>${esc(g.at)}:</b> ${rising(g)?`${g.pk[1].toFixed(1)} ft at ${when(g.pk[0])}${g.open?', and still rising when the forecast ends':''}`:g.now&&g.rate>.02?`already at ${g.now[1].toFixed(1)} ft and still rising. The forecast peak ${g.top[0]>now?'is':'was'} ${g.top[1].toFixed(1)} ft at ${when(g.top[0])}`:`near or past its peak, ${top(g).toFixed(1)} ft`} (${word(g,top(g)).toLowerCase()})${g.again?`. Then forecast to rise again, to ${g.again.to[1].toFixed(1)} ft at ${when(g.again.to[0])}${g.again.open?', and still rising when the forecast ends':''}`:''}`).join('<br>')+(next.length?`<p>Likely to flood next:</p>${list(next)}`:done?`<p>No further roads on the list are expected${all.some(g=>g.open&&rising(g)||g.again?.open)?' before the forecast ends':''}.</p>`:''):'Neither river is forecast to reach flood stage.',
+   t:high.length?all.map(g=>`<b>${esc(g.at)}:</b> ${rising(g)?`${g.pk[1].toFixed(1)} ft at ${when(g.pk[0])}${g.open?', and still rising when the forecast ends':''}`:g.now&&g.rate>.02?`already at ${g.now[1].toFixed(1)} ft and still rising. The forecast peak ${g.top[0]>now?'is':'was'} ${g.top[1].toFixed(1)} ft at ${when(g.top[0])}`:g.trend==='falling'?`falling, now ${g.now[1].toFixed(1)} ft`:`near or past its peak, ${top(g).toFixed(1)} ft`} (${word(g,top(g)).toLowerCase()})${g.again?`. Then forecast to rise again, to ${g.again.to[1].toFixed(1)} ft at ${when(g.again.to[0])}${g.again.open?', and still rising when the forecast ends':''}`:''}`).join('<br>')+(next.length?`<p>Likely to flood next:</p>${list(next)}`:done?`<p>No further roads on the list are expected${all.some(g=>g.open&&rising(g)||g.again?.open)?' before the forecast ends':''}.</p>`:''):'Neither river is forecast to reach flood stage.',
    w:'These are the official river forecasts. The river forecast center already counts the next 72 hours of expected rain in them.',s:'Official forecast',x:'Forecast'});
  }
  const gaps=[P,S,B].map(g=>{const v=top(g);if(v==null)return null;const q=rows.filter(x=>x.at===g.at&&x.lv>v+.001).sort((a,b)=>a.lv-b.lv)[0];return q&&{g,v,q,m:q.lv-v}}).filter(x=>x&&x.m<=1.5).sort((a,b)=>a.m-b.m),near=gaps[0];
