@@ -135,9 +135,10 @@ function list(){
 export function update(gauges,rows){M=gauges;roads=rows;draw();list()}
 // Moves the map to a river camera and opens its photo.
 export function look(id){
- const c=CAMS.find(x=>x.id===id);show(c.spot);if(!map)return;
+ const c=CAMS.find(x=>x.id===id);go('map');if(!map)return;map.invalidateSize();
  const box=document.querySelector('[data-layer=cameras]');if(!box.checked){box.checked=true;box.onchange()}
- map.setView(c.spot,15,{animate:false});map.panBy([!phone.matches&&$('panel').open?110:0,-110],{animate:false});   // Leaves room for the photo above the pin, clear of the layers panel.
+ // One move without animation, leaving room for the photo above the pin and clear of the layers panel. Two moves at once would draw the gauges off their spots.
+ map.setView(map.unproject(map.project(c.spot,15).add([!phone.matches&&$('panel').open?110:0,-110]),15),15,{animate:false});
  pins[id].openPopup();if(!phone.matches)setTimeout(()=>pins[id].getPopup().getElement()?.scrollIntoView({block:'center',behavior:'smooth'}),600);   // Once the photo has a size.
 }
 // Moves the map to a gauge or a listed road.
