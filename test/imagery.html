@@ -1,0 +1,34 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Free aerial photos compared</title>
+<style>body{font:15px system-ui;margin:12px;background:#fff;color:#111}#g{display:grid;grid-template-columns:1fr 1fr;gap:8px}figure{margin:0}canvas{width:100%;display:block;background:#ddd}figcaption{padding:4px 0;font-weight:600}pre{white-space:pre-wrap;font-size:12px}</style>
+<div id="g"></div><pre id="log"></pre>
+<script type="module">
+const q=new URLSearchParams(location.search),lat=+(q.get('lat')||40.9215),lon=+(q.get('lon')||-74.2985),M=+(q.get('m')||100),W=760,H=520,log=s=>document.querySelector('#log').textContent+=s+'\n';
+const S=20037508.342789244,mx=lon/180*S,my=Math.log(Math.tan((90+lat)*Math.PI/360))/Math.PI*S,k=Math.cos(lat*Math.PI/180);
+function panel(t){const f=document.createElement('figure'),c=document.createElement('canvas');c.width=W;c.height=H;f.innerHTML=`<figcaption>${t}</figcaption>`;f.prepend(c);document.querySelector('#g').append(f);return c.getContext('2d')}
+function tiles(t,url,z){const x=panel(t),n=2**z,w=2*S/n,mpp=M/k/W,x0=mx-W/2*mpp,y0=my+H/2*mpp;x.imageSmoothingQuality='high';
+ for(let i=Math.floor((x0+S)/w);i*w-S<x0+W*mpp;i++)for(let j=Math.floor((S-y0)/w);S-j*w>y0-H*mpp;j++){const m=new Image;m.onload=()=>x.drawImage(m,(i*w-S-x0)/mpp,(y0-(S-j*w))/mpp,w/mpp,w/mpp);m.onerror=()=>log(t+' tile failed');m.src=url.replace('{z}',z).replace('{x}',i).replace('{y}',j)}}
+tiles('On the page now: USGS','https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}',16);
+tiles('Esri satellite, May 2025','https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',19);
+tiles('State of New Jersey, 2020, 1 foot','https://maps.nj.gov/arcgis/rest/services/Basemap/Orthos_Natural_2020_NJ_WM/MapServer/tile/{z}/{y}/{x}',20);
+// lat/lon to New Jersey State Plane, US survey feet
+function sp(la,lo){const a=6378137,f=1/298.257222101,e2=f*(2-f),ep=e2/(1-e2),k0=.9999,r=Math.PI/180,p=la*r,p0=(38+50/60)*r,arc=p=>a*((1-e2/4-3*e2**2/64-5*e2**3/256)*p-(3*e2/8+3*e2**2/32+45*e2**3/1024)*Math.sin(2*p)+(15*e2**2/256+45*e2**3/1024)*Math.sin(4*p)-(35*e2**3/3072)*Math.sin(6*p)),N=a/Math.sqrt(1-e2*Math.sin(p)**2),T=Math.tan(p)**2,C=ep*Math.cos(p)**2,A=(lo+74.5)*r*Math.cos(p),u=3937/1200;
+ return[(150000+k0*N*(A+(1-T+C)*A**3/6+(5-18*T+T*T+72*C-58*ep)*A**5/120))*u,k0*(arc(p)-arc(p0)+N*Math.tan(p)*(A*A/2+(5-T+9*C+4*C*C)*A**4/24+(61-58*T+T*T+600*C-330*ep)*A**6/720))*u]}
+try{
+ const G='https://services2.arcgis.com/XVOqAjTOJ5P6ngMu/arcgis/rest/services/Grid_2025_ortho/FeatureServer/0/query?f=json&where=1%3D1&inSR=4326&geometryType=',
+ a=await(await fetch(G+`esriGeometryPoint&geometry=${lon},${lat}&outFields=*&returnGeometry=false`)).json();log(JSON.stringify(a.features?.[0]?.attributes||a));
+ const b=await(await fetch(G+'esriGeometryEnvelope&geometry=-74.3365,40.9005,-74.2735,40.9465&returnCountOnly=true')).json();log('files covering the borough box: '+JSON.stringify(b));
+ const at=a.features[0].attributes,name=q.get('tile')||Object.values(at).find(v=>/^[A-Z]\d+[A-Z]\d+_(NE|NW|SE|SW)$/.test(v));log('file '+name);
+ const U=`https://njogis-imagery.s3.amazonaws.com/2025/cog/${name}.tif`,get=async(o,n)=>{const r=await fetch(U,{headers:{Range:`bytes=${o}-${o+n-1}`}});if(r.status!==206)throw Error('status '+r.status);return r.arrayBuffer()};
+ const d=new DataView(await get(0,65536)),le=d.getUint16(0)===0x4949,big=d.getUint16(2,le)===43;log(`header ok, little ${le}, big ${big}`);
+ const num=(o,t)=>t===3?d.getUint16(o,le):t===4?d.getUint32(o,le):t===16?Number(d.getBigUint64(o,le)):t===12?d.getFloat64(o,le):d.getUint8(o),sz={1:1,2:1,3:2,4:4,5:8,12:8,16:8};
+ let o=big?Number(d.getBigUint64(8,le)):d.getUint32(4,le);const dirs=[];
+ while(o&&o<60000){const n=big?Number(d.getBigUint64(o,le)):d.getUint16(o,le),D={};let p=o+(big?8:2);for(let i=0;i<n;i++,p+=big?20:12){const g=d.getUint16(p,le),t=d.getUint16(p+2,le),c=big?Number(d.getBigUint64(p+4,le)):d.getUint32(p+4,le),vp=p+(big?12:8),off=c*(sz[t]||1)<=(big?8:4)?vp:big?Number(d.getBigUint64(vp,le)):d.getUint32(vp,le);if(off+c*(sz[t]||1)<=65536)D[g]=Array.from({length:c},(_,i)=>num(off+i*(sz[t]||1),t))}dirs.push(D);o=big?Number(d.getBigUint64(p,le)):d.getUint32(p,le)}
+ for(const D of dirs)log(`size ${D[256]}x${D[257]} bits ${D[258]} compression ${D[259]} samples ${D[277]} planar ${D[284]} tile ${D[322]}x${D[323]} pixel ${D[33550]} origin ${D[33922]} first tile bytes ${D[325]?.[0]}`);
+ const D=dirs[0],[X,Y]=sp(lat,lon),px=D[33550][0],cx=(X-D[33922][3])/px,cy=(D[33922][4]-Y)/px,tw=D[322][0],s=D[277][0],by=D[258][0]/8,across=Math.ceil(D[256][0]/tw),span=M*3937/1200/px;
+ const ctx=panel('State of New Jersey, 2025, 6 inch'),sc=W/span,x0=cx-span/2,y0=cy-span*H/W/2;log(`center pixel ${cx.toFixed(0)}, ${cy.toFixed(0)}`);let sum=0;
+ for(let i=Math.floor(x0/tw);i*tw<x0+span;i++)for(let j=Math.floor(y0/tw);j*tw<y0+span*H/W;j++){if(i<0||j<0||i>=across)continue;const t=j*across+i,buf=await get(D[324][t],D[325][t]);sum+=buf.byteLength;let bmp;
+  if(D[259][0]===1){const v=by===2?new Uint16Array(buf):new Uint8Array(buf),im=new ImageData(tw,tw);for(let n=0;n<tw*tw;n++){for(let c=0;c<3;c++)im.data[n*4+c]=by===2?v[n*s+c]/256:v[n*s+c];im.data[n*4+3]=255}bmp=await createImageBitmap(im)}else throw Error('compression '+D[259]);
+  ctx.drawImage(bmp,(i*tw-x0)*sc,(j*tw-y0)*sc,tw*sc,tw*sc)}
+ log('drawn, '+(sum/1e6).toFixed(1)+' MB read');
+}catch(e){log('2025: '+e.message)}
+</script>
