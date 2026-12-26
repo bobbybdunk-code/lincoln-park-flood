@@ -38,7 +38,9 @@ Unofficial flood dashboard for Lincoln Park, NJ (07035). Shows official NWS warn
 | Radar | NOAA/NWS |
 | Flow below Charlotteburg Reservoir | USGS 01382385, Pequannock River at Green Pond Junction |
 | Flood shading | NWS flood inundation maps for the three gauges |
-| Aerial photos and street map | USGS The National Map |
+| Aerial photos | State of New Jersey, Office of GIS: 2020 (1 foot to a pixel), and 2025 (6 inches) at the two closest zooms. USGS photos if those fail |
+| Street map | USGS The National Map |
+| River cameras | USGS, six cameras, one photo an hour |
 | Road names and lines | US Census TIGERweb |
 | Official closures and local reports | Your own Google Sheet, once [set up](backend/SETUP.md) |
 
@@ -83,7 +85,9 @@ Every value says what kind it is: **Observed** (measured), **Forecast** (NWS), *
 - **Dashed orange:** the river has reached the level where NWS lists the road as closed or flooding. Nobody has confirmed it.
 - **Purple:** reported by a neighbor. Not confirmed. Clears after 6 hours.
 
-The aerial photos are the State of New Jersey's, from 2020, at 1 foot to a pixel. If they don't load, the coarser USGS photos take over. They show the ground before the flood, not the flood.
+The aerial photos are the State of New Jersey's and show the ground before the flood, not the flood. The 2020 set (1 foot to a pixel) comes as ready-made map tiles. The 2025 set (6 inches) is only offered as large uncompressed files, so `aerial.js` reads small pieces of them, and only at the two closest zooms. Each piece is half a megabyte: about 3 to 6 MB for a phone screen. The "2025 photo up close" switch turns that off, and it starts off when the browser asks to save data. If the state's 2020 photos don't load, the coarser USGS ones take over.
+
+**River cameras** are white camera pins at the cameras' real positions. A photo loads only when someone opens a pin. Its time comes from USGS, and a photo older than 2.5 hours is marked as old.
 
 ## Welcome box
 
@@ -119,6 +123,8 @@ A row disappears when its data is missing or old.
 - `gauges.js`: gauge IDs, locations and official stages
 - `feeds.js`: reads the three agencies
 - `map.js`: the flood map and report box
+- `aerial.js`: the 2025 close-up photos
+- `cameras.js`: the river cameras
 - `outlook.js`: rain, the three-day cards, radar and the If/Then table
 - `chart.js`: the rain and river timeline
 - `views.js`: the four phone views and the bar at the bottom

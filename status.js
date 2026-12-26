@@ -5,7 +5,7 @@ import {ROADS} from './roads.js';
 import {H,when,part,listed,quarter} from './util.js';
 
 // A value older than this is treated as missing. River forecasts come out at least daily.
-export const LIMIT={reading:1.5*H,warnings:1.5*H,forecast:30*H};
+export const LIMIT={reading:1.5*H,warnings:1.5*H,forecast:30*H,camera:2.5*H};
 export const MOVING=.02;   // Feet an hour. Slower than this counts as steady.
 export const cat=(g,v)=>RANK.slice(1).reverse().find(c=>v>=g.st[c])||'none';
 const max=(...a)=>a.reduce((x,y)=>RANK.indexOf(y)>RANK.indexOf(x)?y:x,'none');

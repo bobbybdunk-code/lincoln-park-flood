@@ -1,5 +1,7 @@
 // The flood map: shading, gauges, roads, reports, and the report form.
 import {REPORTS_URL} from './config.js';
+import {closeup} from './aerial.js';
+import {CAMS,photo as camPhoto,taken} from './cameras.js';
 import {TONE,WORD} from './gauges.js';
 import {LIMIT} from './status.js';
 import {$,el,senderCode,when} from './util.js';
@@ -100,6 +102,23 @@ function draw(){
   L.marker([r.lat,r.lon],{icon:L.divIcon({className:'pin',html:`<svg viewBox="0 0 26 26" width="26" height="26" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="${PURPLE}" stroke="${DARK}" stroke-width="2.5"/><path d="M13 7v7.5M13 17.6v1.8" stroke="${DARK}" stroke-width="2.8" stroke-linecap="round"/></svg>`,iconSize:[26,26],iconAnchor:[13,13]}),alt:`Community report: ${r.road}`}).addTo(group).bindPopup(h);
  }});
 }
+// River cameras. The photo and its time load only when someone opens one.
+const pins={};
+function camera(c){
+ const time=el('p',{textContent:'Checking when this was taken\u2026'}),img=el('img',{alt:`Latest camera photo of the ${c.name}`}),full=el('a',{textContent:'Open the full-size photo',href:camPhoto(c,0,'overlay'),target:'_blank',rel:'noopener'});
+ const box=el('div',{className:'cam'},el('strong',{textContent:c.name}),img,time,el('p',{},full)),fit=()=>pins[c.id].getPopup()?.update();
+ img.onload=fit;img.onerror=()=>{img.remove();time.textContent='The camera photo isn\'t loading. That doesn\'t mean the river is safe.';fit()};
+ taken(c).then(t=>{
+  img.src=camPhoto(c,t||Date.now());if(t)full.href=camPhoto(c,t,'overlay');if(!img.isConnected)return;
+  time.textContent=!t?'We couldn\'t confirm when this was taken. Check the time printed on the photo.':Date.now()-t>LIMIT.camera?`This photo is old, from ${when(t)}. The river may look different now.`:`Taken ${when(t)}, ${ago(t)}. USGS takes a new one about every hour.`;
+  time.className=t&&Date.now()-t<=LIMIT.camera?'':'old';fit();
+ });
+ return box;
+}
+function cameras(){
+ for(const c of CAMS)pins[c.id]=L.marker(c.spot,{icon:L.divIcon({className:'campin',html:'<svg viewBox="0 0 36 42" width="36" height="42" aria-hidden="true"><path d="M5 1.5h26a3.5 3.5 0 0 1 3.5 3.5v22a3.5 3.5 0 0 1-3.5 3.5h-8.5L18 40l-4.5-9.5H5A3.5 3.5 0 0 1 1.5 27V5A3.5 3.5 0 0 1 5 1.5Z" fill="#fff" stroke="#0A1420" stroke-width="2"/><path d="M8 11.5h4.5l2-3h7l2 3H28v12.5H8Z" fill="#0A1420"/><circle cx="18" cy="17.3" r="3.8" fill="#fff"/></svg>',iconSize:[36,42],iconAnchor:[18,40],popupAnchor:[0,-38]}),alt:`River camera: ${c.name}`,title:c.name})
+  .bindPopup('',{minWidth:Math.min(300,innerWidth-70),maxWidth:Math.min(300,innerWidth-70)}).on('popupopen',e=>e.popup.setContent(camera(c))).addTo(layers.cameras);   // Set once per opening, so resizing the popup doesn't ask for the photo again.
+}
 function list(){
  const box=$('closures');box.replaceChildren();
  const item=(c,t,s,l)=>el('li',{className:c},el('b',{textContent:t}),el('span',{textContent:s}),...(l?[l]:[]));
@@ -109,6 +128,12 @@ function list(){
  $('noclose').textContent=REPORTS_ON?'No official closures or community reports are listed right now. That doesn\'t mean roads are clear.':'This page doesn\'t receive official closures or community reports yet, so none are listed. That doesn\'t mean roads are clear.';
 }
 export function update(gauges,rows){M=gauges;roads=rows;draw();list()}
+// Moves the map to a river camera and opens its photo.
+export function look(id){
+ const c=CAMS.find(x=>x.id===id);show(c.spot);if(!map)return;
+ const box=document.querySelector('[data-layer=cameras]');if(!box.checked){box.checked=true;box.onchange()}
+ pins[id].openPopup();
+}
 // Moves the map to a gauge or a listed road.
 export function show(at){
  go('map');if(!phone.matches)$('map-card').scrollIntoView({block:'nearest',behavior:'smooth'});if(!map)return;map.invalidateSize();
@@ -191,21 +216,25 @@ export async function start(){
  for(const b of document.querySelectorAll('[data-flood]'))b.onclick=()=>{mode=b.dataset.flood;document.querySelectorAll('[data-flood]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()};
  $('panel').open=innerWidth>=1180;
  try{
-  L=await leaflet();map=L.map('map',{scrollWheelZoom:false,minZoom:11,maxZoom:19,zoomSnap:.25,zoomControl:false,maxBounds:[[40.80,-74.46],[41.03,-74.13]]});
+  L=await leaflet();map=L.map('map',{scrollWheelZoom:false,minZoom:11,maxZoom:20,zoomSnap:.25,zoomControl:false,maxBounds:[[40.80,-74.46],[41.03,-74.13]]});
   L.Popup.mergeOptions({autoPanPaddingTopLeft:[12,62],autoPanPaddingBottomRight:[innerWidth>819?272:12,12]});   // Keeps popups clear of the buttons and the layers panel.
   const fit=()=>$('map').clientWidth<600?map.setView([40.9145,-74.2815],13):map.fitBounds([[40.862,-74.325],[40.972,-74.255]],{paddingTopLeft:[8,64],paddingBottomRight:[8,14]});fit();
   L.control.zoom({position:'bottomleft'}).addTo(map);L.control.scale({position:'bottomleft',metric:false}).addTo(map);
   const A='<a href="https://www.usgs.gov/programs/national-geospatial-program/national-map">USGS</a>, <a href="https://tigerweb.geo.census.gov/">US Census</a>, <a href="https://water.noaa.gov/">NOAA/NWS</a>';
   map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+  const near25=map.createPane('close');near25.style.zIndex=210;near25.style.pointerEvents='none';
   map.createPane('flood').style.zIndex=250;map.createPane('names').style.zIndex=300;map.getPane('names').style.pointerEvents='none';map.createPane('marks').style.zIndex=620;
-  // New Jersey's own aerial photos, 1 foot to a pixel, from 2020. High-resolution screens get the next sharper set. If they don't load, the coarser USGS ones take over.
-  const photo=L.layerGroup().addTo(map),nj=L.tileLayer('https://maps.nj.gov/arcgis/rest/services/Basemap/Orthos_Natural_2020_NJ_WM/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:19,maxZoom:20,detectRetina:true,attribution:`<a href="https://www.nj.gov/njgin/edata/imagery/">NJ Office of GIS</a>, ${A}`}).addTo(photo);
-  let missed=0;nj.on('tileerror',()=>{if(++missed===4){photo.removeLayer(nj);L.tileLayer('https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:16,maxZoom:19,attribution:A}).addTo(photo)}});
-  const topo=L.tileLayer('https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:16,maxZoom:19,attribution:A});
-  const names=L.tileLayer(`${TIGER}/tile/{z}/{y}/{x}`,{pane:'names',maxNativeZoom:18,maxZoom:19}).addTo(map);
-  for(const b of document.querySelectorAll('[data-base]'))b.onclick=()=>{const p=b.dataset.base==='photo';map.removeLayer(p?topo:photo);(p?photo:topo).addTo(map);p?names.addTo(map):map.removeLayer(names);document.querySelectorAll('[data-base]').forEach(x=>x.setAttribute('aria-pressed',x===b))};
-  for(const n of ['flood','gauges','roads','closures','reports','me'])layers[n]=L.layerGroup().addTo(map);pick=L.layerGroup().addTo(map);
+  // New Jersey's own aerial photos, 1 foot to a pixel, from 2020. High-resolution screens get the next sharper set, which Leaflet counts as one zoom level, so the limit is 21. If they don't load, the coarser USGS ones take over.
+  const photo=L.layerGroup().addTo(map),nj=L.tileLayer('https://maps.nj.gov/arcgis/rest/services/Basemap/Orthos_Natural_2020_NJ_WM/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:19,maxZoom:21,detectRetina:true,attribution:`<a href="https://www.nj.gov/njgin/edata/imagery/">NJ Office of GIS</a>, ${A}`}).addTo(photo);
+  let base='State of New Jersey, 2020';const told=n=>$('photodate').textContent=n===1?'State of New Jersey, 2025':n?`State of New Jersey, 2025, over ${base.replace('State of New Jersey, ','')}`:base;
+  const close=closeup(L,map,'close',()=>$('sharp').checked&&map.hasLayer(photo),told);$('sharp').checked=!navigator.connection?.saveData;$('sharp').onchange=close;
+  let missed=0;nj.on('tileerror',()=>{if(++missed===4){base='USGS';told(0);photo.removeLayer(nj);L.tileLayer('https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:16,maxZoom:20,attribution:A}).addTo(photo)}});
+  const topo=L.tileLayer('https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:16,maxZoom:20,attribution:A});
+  const names=L.tileLayer(`${TIGER}/tile/{z}/{y}/{x}`,{pane:'names',maxNativeZoom:18,maxZoom:20}).addTo(map);
+  for(const b of document.querySelectorAll('[data-base]'))b.onclick=()=>{const p=b.dataset.base==='photo';map.removeLayer(p?topo:photo);(p?photo:topo).addTo(map);p?names.addTo(map):map.removeLayer(names);close();document.querySelectorAll('[data-base]').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+  for(const n of ['flood','gauges','cameras','roads','closures','reports','me'])layers[n]=L.layerGroup().addTo(map);pick=L.layerGroup().addTo(map);
   for(const c of document.querySelectorAll('[data-layer]'))c.onchange=()=>c.checked?layers[c.dataset.layer].addTo(map):map.removeLayer(layers[c.dataset.layer]);
+  cameras();
   $('locate').onclick=locate;$('reset').onclick=()=>map.fitBounds([[40.862,-74.325],[40.972,-74.255]],{paddingTopLeft:[8,64],paddingBottomRight:[8,14]});
   addEventListener('hashchange',()=>{if(phone.matches&&document.body.dataset.view!=='map')map.closePopup()});
   map.on('click',choose);new ResizeObserver(()=>map.invalidateSize()).observe($('map'));

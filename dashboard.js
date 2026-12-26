@@ -75,7 +75,7 @@ function gauge(g){
  ${flags.map(f=>`<div class="flag">${esc(f)}</div>`).join('')}
  <details id="t${g.id}"><summary>Forecast and stages</summary>${p?`<p class="small"><b>Forecast confidence: ${conf[0]}.</b> This page's judgment, because ${esc(conf[1])}. Issued ${full(g.issued)}.</p>`:''}
  <table><tr><th>Time</th><th>Level</th><th>Category</th></tr>${g.ahead.map(x=>`<tr><td>${when(x[0])}</td><td>${x[1].toFixed(1)} ft</td><td>${WORD[S.cat(g,x[1])]}</td></tr>`).join('')}</table>
- <p class="small soft">Near flood stage ${g.st.action} ft, minor ${g.st.minor}, moderate ${g.st.moderate}, major ${g.st.major}. NOAA gauge ${g.id}, USGS ${g.usgs}. <a href="${official(g)}">Official gauge page</a></p><button type="button" class="link" data-spot="${g.id}">Show on the map</button></details></article>`;
+ <p class="small soft">Near flood stage ${g.st.action} ft, minor ${g.st.minor}, moderate ${g.st.moderate}, major ${g.st.major}. NOAA gauge ${g.id}, USGS ${g.usgs}. <a href="${official(g)}">Official gauge page</a></p><button type="button" class="link" data-spot="${g.id}">Show on the map</button>${g.cam?`<br><button type="button" class="link" data-cam="${g.cam}">See the river camera</button>`:''}</details></article>`;
 }
 
 function roads(M){
@@ -133,7 +133,7 @@ async function weather(){
  W=w;if(D)render();
 }
 const clock=()=>{$('clock').textContent=F(Date.now(),{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})};
-$('riverlist').onclick=e=>{const b=e.target.closest('[data-spot]');if(b)MAP.show(M[b.dataset.spot].spot)};
+$('riverlist').onclick=e=>{const b=e.target.closest('[data-spot]'),c=e.target.closest('[data-cam]');if(b)MAP.show(M[b.dataset.spot].spot);if(c)MAP.look(c.dataset.cam)};
 // The three levels in the phone's status box open that river's card.
 $('strip').onclick=e=>{const a=e.target.closest('[data-jump]');if(!a)return;e.preventDefault();$(`t${a.dataset.jump}`).closest('.g').scrollIntoView({block:'start',behavior:'smooth'})};
 // The welcome box opens by itself once per browser. "About this page" opens it again. The current status stays at its top.
