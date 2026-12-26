@@ -29,7 +29,7 @@ function draw(){
  const peak=a=>{const b=a.reduce((m,q)=>!m||q[1]>m[1]?q:m,null);if(b&&b[1]>=.05)s+=`<text class="v" x="${Math.min(w-r-10,Math.max(L+12,X(b[0]+BIN/2)))}" y="${ry(b[1])-5}" text-anchor="middle">${b[1].toFixed(1)}</text>`};
  peak(past.filter(([k])=>!(R.nextBins.get(k)>.004)));peak(next.filter(([k])=>k>now));
  if(R.past==null)s+=`<text x="${X(now-PAST/2)}" y="${RB-28}" text-anchor="middle">No rain readings</text>`;
- if(R.next==null)s+=`<text x="${X(now+NEXT/2)}" y="${RB-28}" text-anchor="middle">No rain forecast</text>`;
+ if(R.next==null&&!R.nextBins.size)s+=`<text x="${X(now+NEXT/2)}" y="${RB-28}" text-anchor="middle">Rain forecast missing</text>`;
 
  // Rivers: solid lines are measured, dashed lines are forecast.
  const D=Object.values(M).filter(g=>!one||g===one).map(g=>{
