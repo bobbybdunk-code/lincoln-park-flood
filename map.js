@@ -1,9 +1,10 @@
 // The flood map: shading, gauges, roads, reports, and the report form.
 import {REPORTS_URL} from './config.js';
 import {TONE,WORD} from './gauges.js';
-import {LIMIT} from './status.js';
-import {$,el,senderCode,when} from './util.js';
+import {LIMIT,cat,levelAt} from './status.js';
+import {$,H,el,ft as feet,senderCode,when} from './util.js';
 import {go,phone} from './views.js';
+import {paint,sheets} from './water.js';
 const LEAFLET='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/';
 const TIGER='https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Transportation/MapServer';
 const FIM='https://mapservices.weather.noaa.gov/static/rest/services/NWS_FIM/FIM_';
@@ -50,7 +51,7 @@ async function roadAt(lat,lon){
  return best;
 }
 
-let L,map,layers={},pick,mode='now',M=null,roads=[],reports=[],official=[],picking=false,chosen=null,sending=false,failed=false;
+let L,map,layers={},pick,mode='now',T=null,diff=0,over=null,M=null,roads=[],reports=[],official=[],picking=false,chosen=null,sending=false,failed=false;
 let ready;
 export const leaflet=()=>ready||=new Promise((ok,no)=>{
   document.head.append(el('link',{rel:'stylesheet',href:LEAFLET+'leaflet.min.css'}));
@@ -69,32 +70,47 @@ function line(group,parts,kind,html){
 const drawn={};
 function layer(name,key,fill){const k=JSON.stringify(key);if(drawn[name]===k)return;drawn[name]=k;layers[name].clearLayers();fill(layers[name])}
 
+// The three river levels at a time, or the latest ones. T is the slider's time, null for now.
+const levels=t=>Object.values(M||{}).map(g=>({g,v:t==null?g.now?.[1]??null:levelAt(g,t)}));
+const spread=[-8278600,4989200,-8262800,5010200];
+const picture=(id,n,w=1580,h=2100)=>`${FIM}${id.toLowerCase()}/MapServer/export?bbox=${spread}&bboxSR=3857&imageSR=3857&size=${w},${h}&layers=show:${n}&format=png32&transparent=true&f=image`;
+const pictures=(t,ok=()=>true)=>levels(t).filter(({g})=>ok(g.id)).map(({g,v})=>[g.id,step(g.id,v??NaN,g.st.action)]).filter(x=>x[1]).map(([id,s])=>picture(id,s.layer,1185,1575));
+// Maps for two times, only for gauges with a level at both, so a missing reading never shows as new water.
+const pair=(t,b)=>{const known=new Set(levels(t).filter((x,i)=>x.v!=null&&levels(b)[i].v!=null).map(x=>x.g.id)),ok=id=>known.has(id);return [pictures(t,ok),pictures(b,ok)]};
+const reached=(r,t)=>{const x=levels(t).find(l=>l.g.at===r.at);return x?.v==null?null:x.v>=r.lv};   // Null when there's no level for that time.
+
 function draw(){
  const notes=[],shapes=[],aged=M?Object.values(M).filter(g=>g.now&&g.age>LIMIT.reading).map(g=>g.at):[],quiet=M?Object.values(M).filter(g=>!g.now).map(g=>g.at):[];
  if(M&&mode!=='off')for(const id in MAPS){
-  const g=M[id],ft=mode==='peak'?Math.max(g.pk?.[1]??-1,g.now?.[1]??-1):g.now?.[1],s=step(id,ft,g.st.action);if(!s)continue;
+  const g=M[id],ft=mode==='peak'?Math.max(g.pk?.[1]??-1,g.now?.[1]??-1):mode==='time'?levelAt(g,T)??NaN:g.now?.[1],s=step(id,ft,g.st.action);if(!s)continue;
   shapes.push([id,s.layer]);notes.push(`${g.at} ${s.ft.toFixed(1)} ft${s.over?' (its highest map)':''}`);
  }
- $('floodnote').textContent=!M?'Loading river levels.':mode==='off'?'Flood shading is off.':notes.length?`Blue is the National Weather Service flood map for ${mode==='peak'?'the forecast peak':'the latest river levels'}: ${notes.join(', ')}. These maps are made ahead of time. They aren't live flooding. Each is the next step up from the river level, so it can look a little larger than the flooding.${aged.length?` Readings at ${aged.join(' and ')} are old, so this may be out of date.`:''}${quiet.length?` No reading from ${quiet.join(' and ')}, so its area isn't shaded.`:''}`:quiet.length?`No flood shading, because ${quiet.join(' and ')} ${quiet.length>1?'aren\'t':'isn\'t'} reporting. That doesn't mean there is no flooding.`:'No river is high enough for a flood map right now. Streets can still flood.';
+ $('floodnote').textContent=!M?'Loading river levels.':mode==='off'?'Flood shading is off.':notes.length?`Blue is the National Weather Service flood map for ${mode==='peak'?'the forecast peak':mode==='time'?`${when(T)}, from ${T>Date.now()?'forecast':'measured'} river levels`:'the latest river levels'}: ${notes.join(', ')}. These maps are made ahead of time. They aren't live flooding. Each is the next step up from the river level, so it can look a little larger than the flooding.${aged.length?` Readings at ${aged.join(' and ')} are old, so this may be out of date.`:''}${quiet.length?` No reading from ${quiet.join(' and ')}, so its area isn't shaded.`:''}`:quiet.length?`No flood shading, because ${quiet.join(' and ')} ${quiet.length>1?'aren\'t':'isn\'t'} reporting. That doesn't mean there is no flooding.`:'No river is high enough for a flood map right now. Streets can still flood.';
  $('floodshort').textContent=M&&mode!=='off'&&notes.length?`Blue is a National Weather Service flood model, not live flooding.${aged.length||quiet.length?' Some gauge readings are missing or old.':''}`:$('floodnote').textContent;
  if(!map)return;
- layer('flood',shapes,group=>{
-  const b=[-8278600,4989200,-8262800,5010200],P=L.CRS.EPSG3857,sw=P.unproject(L.point(b[0],b[1])),ne=P.unproject(L.point(b[2],b[3]));
-  for(const [id,n] of shapes)L.imageOverlay(`${FIM}${id.toLowerCase()}/MapServer/export?bbox=${b}&bboxSR=3857&imageSR=3857&size=1580,2100&layers=show:${n}&format=png32&transparent=true&f=image`,[sw,ne],{pane:'flood',alt:''}).on('error',()=>{$('floodbad').hidden=false}).addTo(group);
+ const live=mode==='time'||diff>0;
+ if(live){
+  layer('flood','canvas',group=>{over.forEach(o=>o.addTo(group))});
+  const t=mode==='time'?T:null,b=diff?(t??Date.now())-diff*H:null;
+  paint(pictures(t),diff?pair(t,b):null).then(ok=>{if(ok!=null)$('floodbad').hidden=ok});
+ }else layer('flood',shapes,group=>{
+  const b=spread,P=L.CRS.EPSG3857,sw=P.unproject(L.point(b[0],b[1])),ne=P.unproject(L.point(b[2],b[3]));
+  for(const [id,n] of shapes)L.imageOverlay(picture(id,n),[sw,ne],{pane:'flood',alt:''}).on('error',()=>{$('floodbad').hidden=false}).addTo(group);
   $('floodbad').hidden=true;
  });
- layer('gauges',M&&Object.values(M).map(g=>[g.now,g.pk,g.age>LIMIT.reading]),group=>{
-  for(const g of M?Object.values(M):[]){
-   const old=!g.now||g.age>LIMIT.reading,tone=old?'gray':TONE[g.nc];
+ layer('gauges',M&&[levels(T).map(x=>x.v),Object.values(M).map(g=>[g.now,g.pk,g.age>LIMIT.reading])],group=>{
+  for(const {g,v} of levels(T)){
+   const old=T==null?!g.now||g.age>LIMIT.reading:v==null,tone=old?'gray':TONE[cat(g,v)];
    L.circleMarker(g.spot,{radius:9,color:'#fff',weight:3,fillColor:HEX[tone],fillOpacity:1,pane:'marks'}).addTo(group)
-    .bindTooltip(`${g.at} ${g.now?g.now[1].toFixed(1)+' ft':'no data'}`,{permanent:true,direction:g.id==='PINN4'?'right':'left',offset:[g.id==='PINN4'?10:-10,0],className:'glabel'})
+    .bindTooltip(`${g.at} ${v!=null?v.toFixed(1)+' ft':'no data'}`,{permanent:true,direction:g.id==='PINN4'?'right':'left',offset:[g.id==='PINN4'?10:-10,0],className:'glabel'})
     .bindPopup(pop(`${g.river} ${g.place}`,...(g.now?[`${g.now[1].toFixed(2)} ft at ${when(g.now[0])}, ${g.trend}. ${WORD[g.nc]}.`]:['No current reading.']),...(g.pk?[`${g.open?'Forecast':'Forecast peak'}: ${g.pk[1].toFixed(1)} ft at ${when(g.pk[0])}${g.open?', still rising when the forecast ends':''}.`]:[]),el('p',{},el('a',{href:`https://water.noaa.gov/gauges/${g.id.toLowerCase()}`,textContent:'Official gauge page'}))));
   }
  });
- const show=roads.filter(r=>r.lines&&(r.k===0||mode==='peak'&&r.k===1));
- layer('roads',show.map(r=>[r.name,r.t]),group=>{for(const r of show)line(group,r.lines,'likely',pop(r.name,`National Weather Service: ${r.what}.`,`${r.at} gauge at ${r.lv} ft. ${r.t}.`,'Calculated from river levels. Nobody has confirmed it here.'))});
+ const show=roads.filter(r=>r.lines&&(mode==='time'?reached(r,T):r.k===0||mode==='peak'&&r.k===1));
+ layer('roads',show.map(r=>[r.name,r.t,T]),group=>{for(const r of show)line(group,r.lines,'likely',pop(r.name,`National Weather Service: ${r.what}.`,`${r.at} gauge at ${r.lv} ft. ${r.t}.`,'Calculated from river levels. Nobody has confirmed it here.'))});
  layer('closures',official,group=>{for(const o of official)if(o.lines?.length)line(group,o.lines,'official',pop(o.road,`${o.status}. Announced ${when(o.t)}.`,el('p',{},'Source: ',o.link?el('a',{href:o.link,textContent:o.source}):o.source)))});
- layer('reports',reports,group=>{for(const r of reports){
+ const seen=reports.filter(r=>T==null||r.t<=T);
+ layer('reports',seen,group=>{for(const r of seen){
   const h=()=>pop(r.road,`${KINDS[r.kind]}. Reported ${when(r.t)}, ${ago(r.t)}.`,r.sample?'Sample report, not real.':'Reported by a neighbor. Not confirmed.');
   if(r.line?.length>1)line(group,[r.line],'report',h);
   L.marker([r.lat,r.lon],{icon:L.divIcon({className:'pin',html:`<svg viewBox="0 0 26 26" width="26" height="26" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="${PURPLE}" stroke="${DARK}" stroke-width="2.5"/><path d="M13 7v7.5M13 17.6v1.8" stroke="${DARK}" stroke-width="2.8" stroke-linecap="round"/></svg>`,iconSize:[26,26],iconAnchor:[13,13]}),alt:`Community report: ${r.road}`}).addTo(group).bindPopup(h);
@@ -108,7 +124,34 @@ function list(){
  $('noclose').hidden=!!box.children.length;
  $('noclose').textContent=REPORTS_ON?'No official closures or community reports are listed right now. That doesn\'t mean roads are clear.':'This page doesn\'t receive official closures or community reports yet, so none are listed. That doesn\'t mean roads are clear.';
 }
-export function update(gauges,rows){M=gauges;roads=rows;draw();list()}
+export function update(gauges,rows){M=gauges;roads=rows;limits();draw();changes();list()}
+// The slider. Hour 0 is now, and the ends are the oldest reading and the last forecast point.
+let playing=0;
+function changes(){
+ const t=mode==='time'?T:null,b=diff?(t??Date.now())-diff*H:null,ahead=t!=null&&t>Date.now();
+ $('tnow').textContent=t==null?mode==='peak'?'Forecast peak':'Now':`${when(t)}, ${ahead?'forecast':'measured'}`;
+ $('tslide').setAttribute('aria-valuetext',$('tnow').textContent);$('tkey').hidden=!diff;$('tnote').hidden=!diff;$('tback').hidden=t==null;
+ if(!diff)return;
+ const now=levels(t),was=levels(b),move=now.map((x,i)=>{const w=was[i].v;if(x.v==null||w==null)return `${x.g.at}: no level to compare`;const n=x.v-w;return Math.abs(n)<.05?`${x.g.at} about the same`:`${x.g.at} ${n>0?'up':'down'} ${feet(Math.round(Math.abs(n)*10)/10)} ft`});
+ const hit=roads.filter(r=>reached(r,t)&&reached(r,b)===false),left=roads.filter(r=>reached(r,t)===false&&reached(r,b));
+ const list=(t,a)=>a.length?[el('p',{textContent:t}),el('ul',{},...a.map(r=>el('li',{textContent:r.name})))]:[];
+ $('tnote').replaceChildren(el('p',{},el('b',{textContent:`Since ${when(b)}: `}),was.every(x=>x.v==null)?'there are no readings that far back.':`${move.join(', ')}.`),...list('Newly at the flood level NWS lists for them:',hit),...list('Back below it, but they can still be flooded or closed:',left));
+}
+const base=()=>Math.floor(Date.now()/H)*H;
+function limits(){
+ const a=Object.values(M||{}),lo=Math.min(...a.map(g=>g.o[0]?.[0]??Infinity)),hi=Math.max(...a.map(g=>g.ahead.at(-1)?.[0]??-Infinity)),s=$('tslide');
+ s.min=Number.isFinite(lo)?Math.max(-72,Math.ceil((lo-base())/H)):0;s.max=Number.isFinite(hi)?Math.max(0,Math.floor((hi-base())/H)):0;s.disabled=s.min===s.max;$('tplay').disabled=s.disabled||!map;
+}
+function press(){for(const x of document.querySelectorAll('[data-flood]'))x.setAttribute('aria-pressed',x.dataset.flood===mode)}
+function seek(h){$('tslide').value=h;mode=+h?'time':'now';T=+h?base()+h*H:null;press();draw();changes()}
+function stop(){playing=0;$('tplay').textContent='Play'}
+async function play(){
+ if(playing)return stop();const me=playing=Date.now(),s=$('tslide');$('tplay').textContent='Pause';
+ for(let h=+s.value>=+s.max||!+s.value?+s.min:+s.value;h<=+s.max&&playing===me;h+=3){
+  await paint(pictures(base()+h*H),diff?pair(base()+h*H,base()+(h-diff)*H):null);if(playing!==me)return;seek(h);await new Promise(r=>setTimeout(r,420));
+ }
+ if(playing===me)stop();
+}
 // Moves the map to a gauge or a listed road.
 export function show(at){
  go('map');if(!phone.matches)$('map-card').scrollIntoView({block:'nearest',behavior:'smooth'});if(!map)return;map.invalidateSize();
@@ -188,19 +231,24 @@ function locate(){
 }
 export async function start(){
  for(const b of document.querySelectorAll('[data-report]'))b.hidden=!REPORTS_ON;$('repoff').hidden=REPORTS_ON;$('sample').hidden=!PREVIEW;
- for(const b of document.querySelectorAll('[data-flood]'))b.onclick=()=>{mode=b.dataset.flood;document.querySelectorAll('[data-flood]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()};
+ for(const b of document.querySelectorAll('[data-flood]'))b.onclick=()=>{stop();mode=b.dataset.flood;T=null;$('tslide').value=0;if(mode!=='now'){diff=0;$('tdiff').value='0'}press();draw();changes()};
+ $('tslide').oninput=e=>{stop();seek(e.target.value)};$('tplay').onclick=play;$('tback').onclick=()=>{stop();seek(0)};
+ $('tdiff').onchange=e=>{diff=+e.target.value;if(diff&&(mode==='peak'||mode==='off'))seek(0);else{draw();changes()}};
  $('panel').open=innerWidth>=1180;
  try{
-  L=await leaflet();map=L.map('map',{scrollWheelZoom:false,minZoom:11,maxZoom:18,zoomSnap:.25,zoomControl:false,maxBounds:[[40.80,-74.46],[41.03,-74.13]]});
+  L=await leaflet();map=L.map('map',{scrollWheelZoom:false,minZoom:11,maxZoom:19,zoomSnap:.25,zoomControl:false,maxBounds:[[40.80,-74.46],[41.03,-74.13]]});
   L.Popup.mergeOptions({autoPanPaddingTopLeft:[12,62],autoPanPaddingBottomRight:[innerWidth>819?272:12,12]});   // Keeps popups clear of the buttons and the layers panel.
   const fit=()=>$('map').clientWidth<600?map.setView([40.9145,-74.2815],13):map.fitBounds([[40.862,-74.325],[40.972,-74.255]],{paddingTopLeft:[8,64],paddingBottomRight:[8,14]});fit();
   L.control.zoom({position:'bottomleft'}).addTo(map);L.control.scale({position:'bottomleft',metric:false}).addTo(map);
   const A='<a href="https://www.usgs.gov/programs/national-geospatial-program/national-map">USGS</a>, <a href="https://tigerweb.geo.census.gov/">US Census</a>, <a href="https://water.noaa.gov/">NOAA/NWS</a>';
   map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
-  map.createPane('flood').style.zIndex=250;map.createPane('names').style.zIndex=300;map.getPane('names').style.pointerEvents='none';map.createPane('marks').style.zIndex=620;
-  const photo=L.tileLayer('https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:16,maxZoom:18,attribution:A}).addTo(map);
-  const topo=L.tileLayer('https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:16,maxZoom:18,attribution:A});
-  const names=L.tileLayer(`${TIGER}/tile/{z}/{y}/{x}`,{pane:'names',maxZoom:18}).addTo(map);
+  map.createPane('flood').style.zIndex=250;map.createPane('change').style.zIndex=260;map.createPane('names').style.zIndex=300;map.getPane('names').style.pointerEvents='none';map.createPane('marks').style.zIndex=620;
+  // New Jersey's own aerial photos, 1 foot to a pixel, taken in spring 2020. If they don't load, the coarser USGS ones take over.
+  const photo=L.layerGroup().addTo(map),nj=L.tileLayer('https://maps.nj.gov/arcgis/rest/services/Basemap/Orthos_Natural_2020_NJ_WM/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:19,maxZoom:20,detectRetina:true,attribution:`<a href="https://www.nj.gov/njgin/edata/imagery/">NJ Office of GIS</a>, ${A}`}).addTo(photo);
+  let missed=0;nj.on('tileerror',()=>{if(++missed===4){photo.removeLayer(nj);L.tileLayer('https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:16,maxZoom:19,attribution:A}).addTo(photo)}});
+  const P=L.CRS.EPSG3857,corner=(x,y)=>P.unproject(L.point(x,y)),ground=[corner(spread[0],spread[1]),corner(spread[2],spread[3])];over=sheets().map((c,i)=>L.svgOverlay(c,ground,{pane:i?'change':'flood'}));
+  const topo=L.tileLayer('https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:16,maxZoom:19,attribution:A});
+  const names=L.tileLayer(`${TIGER}/tile/{z}/{y}/{x}`,{pane:'names',maxNativeZoom:18,maxZoom:19}).addTo(map);
   for(const b of document.querySelectorAll('[data-base]'))b.onclick=()=>{const p=b.dataset.base==='photo';map.removeLayer(p?topo:photo);(p?photo:topo).addTo(map);p?names.addTo(map):map.removeLayer(names);document.querySelectorAll('[data-base]').forEach(x=>x.setAttribute('aria-pressed',x===b))};
   for(const n of ['flood','gauges','roads','closures','reports','me'])layers[n]=L.layerGroup().addTo(map);pick=L.layerGroup().addTo(map);
   for(const c of document.querySelectorAll('[data-layer]'))c.onchange=()=>c.checked?layers[c.dataset.layer].addTo(map):map.removeLayer(layers[c.dataset.layer]);
@@ -208,7 +256,8 @@ export async function start(){
   addEventListener('hashchange',()=>{if(phone.matches&&document.body.dataset.view!=='map')map.closePopup()});
   map.on('click',choose);new ResizeObserver(()=>map.invalidateSize()).observe($('map'));
  }catch{map=null;$('map').replaceChildren(el('p',{className:'mapfail',textContent:'The map couldn\'t load. The road and closure lists have the same information.'}));for(const b of document.querySelectorAll('[data-report]'))b.hidden=true}
- for(const b of document.querySelectorAll('[data-report]'))b.onclick=()=>{$('repform').hidden=true;chosen=null;pick.clearLayers();setPicking(true);say('');go('map');if(!phone.matches)$('map').scrollIntoView({block:'center',behavior:'smooth'})};
+ for(const b of document.querySelectorAll('[data-report]'))b.onclick=()=>{stop();if(mode==='time')seek(0);$('repform').hidden=true;chosen=null;pick.clearLayers();setPicking(true);say('');go('map');if(!phone.matches)$('map').scrollIntoView({block:'center',behavior:'smooth'})};
+ limits();
  $('taphere').onclick=here;$('tapcancel').onclick=()=>{setPicking(false);say('')};
  $('repform').onsubmit=e=>e.preventDefault();for(const b of $('kinds').querySelectorAll('button'))b.onclick=()=>send(b.value);$('repcancel').onclick=()=>{$('repform').hidden=true;chosen=null;pick?.clearLayers();setPicking(false);say('')};
  await refresh();setInterval(()=>document.hidden||refresh(),12e4);
