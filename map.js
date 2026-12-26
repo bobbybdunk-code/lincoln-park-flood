@@ -191,16 +191,18 @@ export async function start(){
  for(const b of document.querySelectorAll('[data-flood]'))b.onclick=()=>{mode=b.dataset.flood;document.querySelectorAll('[data-flood]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()};
  $('panel').open=innerWidth>=1180;
  try{
-  L=await leaflet();map=L.map('map',{scrollWheelZoom:false,minZoom:11,maxZoom:18,zoomSnap:.25,zoomControl:false,maxBounds:[[40.80,-74.46],[41.03,-74.13]]});
+  L=await leaflet();map=L.map('map',{scrollWheelZoom:false,minZoom:11,maxZoom:19,zoomSnap:.25,zoomControl:false,maxBounds:[[40.80,-74.46],[41.03,-74.13]]});
   L.Popup.mergeOptions({autoPanPaddingTopLeft:[12,62],autoPanPaddingBottomRight:[innerWidth>819?272:12,12]});   // Keeps popups clear of the buttons and the layers panel.
   const fit=()=>$('map').clientWidth<600?map.setView([40.9145,-74.2815],13):map.fitBounds([[40.862,-74.325],[40.972,-74.255]],{paddingTopLeft:[8,64],paddingBottomRight:[8,14]});fit();
   L.control.zoom({position:'bottomleft'}).addTo(map);L.control.scale({position:'bottomleft',metric:false}).addTo(map);
   const A='<a href="https://www.usgs.gov/programs/national-geospatial-program/national-map">USGS</a>, <a href="https://tigerweb.geo.census.gov/">US Census</a>, <a href="https://water.noaa.gov/">NOAA/NWS</a>';
   map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
   map.createPane('flood').style.zIndex=250;map.createPane('names').style.zIndex=300;map.getPane('names').style.pointerEvents='none';map.createPane('marks').style.zIndex=620;
-  const photo=L.tileLayer('https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:16,maxZoom:18,attribution:A}).addTo(map);
-  const topo=L.tileLayer('https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:16,maxZoom:18,attribution:A});
-  const names=L.tileLayer(`${TIGER}/tile/{z}/{y}/{x}`,{pane:'names',maxZoom:18}).addTo(map);
+  // New Jersey's own aerial photos, 1 foot to a pixel, from 2020. High-resolution screens get the next sharper set. If they don't load, the coarser USGS ones take over.
+  const photo=L.layerGroup().addTo(map),nj=L.tileLayer('https://maps.nj.gov/arcgis/rest/services/Basemap/Orthos_Natural_2020_NJ_WM/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:19,maxZoom:20,detectRetina:true,attribution:`<a href="https://www.nj.gov/njgin/edata/imagery/">NJ Office of GIS</a>, ${A}`}).addTo(photo);
+  let missed=0;nj.on('tileerror',()=>{if(++missed===4){photo.removeLayer(nj);L.tileLayer('https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:16,maxZoom:19,attribution:A}).addTo(photo)}});
+  const topo=L.tileLayer('https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:16,maxZoom:19,attribution:A});
+  const names=L.tileLayer(`${TIGER}/tile/{z}/{y}/{x}`,{pane:'names',maxNativeZoom:18,maxZoom:19}).addTo(map);
   for(const b of document.querySelectorAll('[data-base]'))b.onclick=()=>{const p=b.dataset.base==='photo';map.removeLayer(p?topo:photo);(p?photo:topo).addTo(map);p?names.addTo(map):map.removeLayer(names);document.querySelectorAll('[data-base]').forEach(x=>x.setAttribute('aria-pressed',x===b))};
   for(const n of ['flood','gauges','roads','closures','reports','me'])layers[n]=L.layerGroup().addTo(map);pick=L.layerGroup().addTo(map);
   for(const c of document.querySelectorAll('[data-layer]'))c.onchange=()=>c.checked?layers[c.dataset.layer].addTo(map):map.removeLayer(layers[c.dataset.layer]);

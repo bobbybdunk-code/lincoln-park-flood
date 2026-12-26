@@ -83,6 +83,8 @@ Every value says what kind it is: **Observed** (measured), **Forecast** (NWS), *
 - **Dashed orange:** the river has reached the level where NWS lists the road as closed or flooding. Nobody has confirmed it.
 - **Purple:** reported by a neighbor. Not confirmed. Clears after 6 hours.
 
+The aerial photos are the State of New Jersey's, from 2020, at 1 foot to a pixel. If they don't load, the coarser USGS photos take over. They show the ground before the flood, not the flood.
+
 ## Welcome box
 
 The page opens with a short introduction the first time someone visits in a browser. It's the `<dialog id="about">` block in `index.html`. The current flood status is always its top bar. **About this page**, at the bottom of every view, opens it again.
