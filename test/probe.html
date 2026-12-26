@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><title>Probe</title><pre id="log" style="white-space:pre-wrap;font:12px monospace"></pre>
+<script type="module">
+const log=s=>document.querySelector('#log').textContent+=s+'\n';
+try{const r=await fetch('https://api.waterdata.usgs.gov/nims/v0/cameras?enabled=true');log('cameras status '+r.status+' left '+r.headers.get('x-ratelimit-remaining'));const t=await r.text();log('bytes '+t.length);
+ const a=JSON.parse(t).filter(c=>c.stateAbrv==='NJ'&&+c.lat>40.68&&+c.lat<41.12&&+c.lng>-74.6&&+c.lng<-74.15);for(const c of a)log([c.camId,c.nwisId,c.lat,c.lng,c.newestImageDT,c.ingest?.period,c.ingest?.intr,c.hideCam].join(' | '))}catch(e){log('cameras: '+e.message)}
+try{const r=await fetch('https://api.waterdata.usgs.gov/nims/v0/cameras?siteId=01388500&returnFields=camId,newestImageDT');log('one: '+r.status+' '+await r.text())}catch(e){log('one: '+e.message)}
+try{const a=await(await fetch('https://services2.arcgis.com/XVOqAjTOJ5P6ngMu/arcgis/rest/services/Grid_2025_ortho/FeatureServer/0/query?f=json&where=1%3D1&inSR=4326&geometryType=esriGeometryEnvelope&geometry=-74.345,40.885,-74.245,40.975&outFields=Tile_Name_&outSR=102711&geometryPrecision=0')).json();
+ const g=a.features.map(f=>{const x=f.geometry.rings[0].map(p=>p[0]),y=f.geometry.rings[0].map(p=>p[1]);return[Math.round(Math.min(...x)/2500),Math.round(Math.min(...y)/2500),f.attributes.Tile_Name_]}).sort((p,q)=>q[1]-p[1]||p[0]-q[0]);log('grid '+g.length+' '+JSON.stringify(g.map(x=>x.join(' '))));
+ for(const [x,y,n] of [g[0],g[60],g.at(-1)]){const b=await(await fetch(`https://njogis-imagery.s3-us-west-2.amazonaws.com/2025/cog/${n}.tif`,{headers:{Range:'bytes=0-8191'}})).arrayBuffer(),d=new DataView(b);let p=d.getUint32(4,true),N=d.getUint16(p,true),o='';p+=2;for(let i=0;i<N;i++,p+=12){const t=d.getUint16(p,true),c=d.getUint32(p+4,true),v=d.getUint32(p+8,true);o+=`${t}:${c}@${v} `;if(t===324)o+=`[${[0,1,2,20,399].map(k=>d.getUint32(v+4*k,true))}] `;if(t===306||t===42112)o+=new TextDecoder().decode(new Uint8Array(b,v,Math.min(c,600)))}log(n+' '+x+','+y+' '+o)}
+}catch(e){log('grid: '+e.message)}
+log('done');
+</script>
