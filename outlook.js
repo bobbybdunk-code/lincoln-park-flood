@@ -32,6 +32,7 @@ export function rainfall(W,now,NEXT=48*H){
    const a=Date.parse(s),b=a+h*H;reach=Math.max(reach,b);
    for(let t=Math.max(a,now);t<Math.min(b,now+NEXT);){const e=Math.min(b,now+NEXT,(Math.floor(t/BIN)+1)*BIN),q=v*(e-t)/(b-a);r.next=(r.next||0)+q;add(r.nextBins,t,q);if(v/h>=.05/6){r.starts??=t;r.ends=e}t=e}
   }
+  r.reach=reach;r.known=r.next||0;   // The rain forecast can stop short of the window. `known` is the rain up to where it stops.
   if(reach<now+NEXT-6*H)r.next=null;else r.next??=0;
   if(r.ends>=Math.min(now+NEXT,reach)-H)r.ends=null;   // Still raining when the window or the forecast stops, so there's no end time to give.
   const cold=[];for(const [s,h,f] of W.forecast.temp){const a=Math.max(now,Date.parse(s)),b=Math.min(now+NEXT,Date.parse(s)+h*H);if(f<=32&&b>a){if(cold.length&&a-cold.at(-1)[1]<2*H)cold.at(-1)[1]=b;else cold.push([a,b])}}

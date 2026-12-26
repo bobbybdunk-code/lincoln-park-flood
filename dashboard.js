@@ -19,7 +19,8 @@ function fresh(d,M){
   :snap?`<b>Not live.</b> This is a saved copy. Its oldest river reading is from ${full(worst)}, ${span(age)} ago. Official gauges: ${links}`
   :t.length<3?`<b>${3-t.length} of 3 gauges ${t.length===2?'isn\'t':'aren\'t'} reporting.</b> Missing data doesn't mean there is no risk. Official gauges: ${links}`
   :age>S.LIMIT.reading?`<b>River readings are ${span(age)} old.</b> Conditions may have changed. Official gauges: ${links}`
-  :miss.length?`<b>Missing ${esc(listed(miss))}.</b> That doesn't mean there is no risk. Official gauges: ${links}`:'';
+  :miss.length?`<b>Missing ${esc(listed(miss))}.</b> That doesn't mean there is no risk. Official gauges: ${links}`
+  :broke?`<b>Part of this page couldn't load.</b> That doesn't mean there is no risk. Official gauges: ${links}`:'';
  $('fresh').hidden=!text;$('fresh').firstElementChild.innerHTML=text;
  $('live').innerHTML=text?`${icon('gray',12)}Not fully up to date`:`${icon('green',12)}Live. Levels from ${hm(worst)}`;
 }
@@ -104,13 +105,15 @@ function sources(d,M,W){
  $('sources').innerHTML=`<table><tr><th>Source</th><th>Latest</th><th>Status</th></tr>${Object.values(M).map(g=>row(`${u}${g.usgs}/`,`USGS level, ${g.at}`,g.now?.[0],S.LIMIT.reading)+row(official(g),`NWS river forecast, ${g.at}`,g.issued,S.LIMIT.forecast,'Issued ')).join('')}${row('https://www.weather.gov/phi','NWS warnings',d.alerts?.checkedAt,S.LIMIT.warnings,'Checked ')}${W?row(`${u}405529074180901/`,'USGS rain gauge, Lincoln Park',W.rain?.last,3*H)+row('https://forecast.weather.gov/MapClick.php?lat=40.9243&lon=-74.3021','NWS weather forecast',W.forecast?.updated,24*H,'Updated ')+row('https://www.weather.gov/wrh/timeseries?site=KCDW','NWS weather station, Caldwell airport',W.now?.at,3*H)+row(`${u}01382385/`,'USGS flow below Charlotteburg Reservoir',W.dam?.last,3*H):''}</table>`;
 }
 
-let D=null,M=null,W=null;
+let D=null,M=null,W=null,broke=0;
 function render(){
  M=S.build(D);
  const open=[...document.querySelectorAll('details[id][open]')].map(e=>e.id);
- fresh(D,M);status(D,M);warnings(D);
- $('riverlist').innerHTML=Object.values(M).map(gauge).join('');
- const rows=roads(M);next(M,W,rows);MAP.update(M,rows);OUT.update({M,W,rows});CHART.update({M,W});sources(D,M,W);
+ // Each part is drawn on its own, so a fault in one can't blank the rest. The yellow bar says when a part is missing.
+ broke=0;const part=f=>{try{return f()}catch(e){broke++;console.error(e)}};
+ part(()=>status(D,M));part(()=>warnings(D));part(()=>{$('riverlist').innerHTML=Object.values(M).map(gauge).join('')});
+ const rows=part(()=>roads(M))||[];
+ part(()=>next(M,W,rows));part(()=>MAP.update(M,rows));part(()=>OUT.update({M,W,rows}));part(()=>CHART.update({M,W}));part(()=>sources(D,M,W));part(()=>fresh(D,M));
  open.forEach(i=>$(i)&&($(i).open=true));
 }
 // The saved copy fills gaps on the first load only. It keeps its old times, so the page marks it as old.

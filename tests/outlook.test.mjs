@@ -29,3 +29,13 @@ test('day three shows the part a river forecast covers and says where it stops',
  assert.equal(days({M:build(f,NOW),W,rows,now:NOW})[2].rivers[0].v,null);
 });
 test('a freeze that ends within the hour gives way to the next one',()=>{const c=structuredClone(W);c.forecast.temp=[[z(NOW-3*H),3.5,30],[z(NOW+.5*H),10,40],[z(NOW+10.5*H),8,29]];assert.ok(rainfall(c,NOW).cold[0]>NOW+10*H)});
+
+test('a rain forecast that stops short of 72 hours still lists the rain, and says where it stops',async()=>{
+ const {upcoming}=await import('../status.js');
+ const W=(...rain)=>({forecast:{updated:z(NOW),rain:rain.map(([a,h,v])=>[z(NOW+a*H),h,v]),temp:[],chance:[],gust:[]}});
+ const see=w=>{const r=rainfall(w,NOW,72*H);return [r.next,upcoming(M,rows,r,NOW).find(x=>x.what==='Rain starts')?.note]};
+ const [a,ends]=see(W([0,30,0],[30,12,1],[42,18,0]));assert.equal(a,null);assert.match(ends,/^About 1\.0 in by /);
+ const [b,open]=see(W([0,30,0],[30,24,2]));assert.equal(b,null);assert.match(open,/^About 2\.0 in by .*, when the rain forecast ends$/);
+ const [c,full]=see(W([0,30,0],[30,42,2]));assert.equal(+c.toFixed(1),2);assert.match(full,/within 72 hours/);
+ assert.equal(see({forecast:null})[1],undefined);
+});
