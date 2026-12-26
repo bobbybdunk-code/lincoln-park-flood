@@ -8,6 +8,9 @@ export const hm=t=>F(t,{hour:'numeric',minute:'2-digit'}).replace(':00','');
 export const when=t=>`${hm(t)} ${F(t,{weekday:'short'})}`;
 export const full=t=>`${hm(t)} ${F(t,{weekday:'short',month:'short',day:'numeric'})}`;
 export const hourOf=t=>+F(t,{hour:'numeric',hourCycle:'h23'});
+// The report script allows five reports for each sender code. This adds a number that changes every 30 seconds, so one person can report many roads in a row.
+// The script's own limit of 60 reports in 10 minutes from everyone still applies.
+export const senderCode=(id,now=Date.now())=>`${id||'none'}-${Math.floor(now/3e4)%1000}`;
 export const quarter=t=>Math.round(t/9e5)*9e5;
 export const part=t=>{const h=hourOf(t);return `${h<5?'early ':''}${F(t,{weekday:'long'})}${h<12?' morning':h<18?' afternoon':' evening'}`};
 export const ft=v=>(Math.round(v*100)/100).toString();

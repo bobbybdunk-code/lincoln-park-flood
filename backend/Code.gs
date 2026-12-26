@@ -4,7 +4,7 @@
  * Setup steps: see SETUP.md.
  */
 const SHOW_HOURS = 6;            // How long a neighbor's report stays on the map.
-const MAX_PER_PERSON_HOUR = 5;
+const MAX_PER_PERSON_HOUR = 40;
 const MAX_TOTAL_10_MIN = 60;     // Stops a flood of fake reports.
 const BOX = {s: 40.885, n: 40.975, w: -74.345, e: -74.245};
 const KINDS = {water: 'Water on the road', deep: 'Too deep to drive', blocked: 'Barricaded or blocked'};
@@ -89,11 +89,13 @@ function doPost(e) {
   const lat = Number(b.lat), lon = Number(b.lon), kind = String(b.kind);
   if (!(lat > BOX.s && lat < BOX.n && lon > BOX.w && lon < BOX.e)) return json_({ok: false, error: 'That spot is outside the area this map covers.'});
   if (!Object.prototype.hasOwnProperty.call(KINDS, kind)) return json_({ok: false, error: 'Choose what you can see.'});
-  const who = String(b.who || 'none').replace(/[^a-z0-9-]/gi, '').slice(0, 40) || 'none';
-  const cache = CacheService.getScriptCache();
+  const who = String(b.who || 'none').replace(/[^a-z0-9-]/gi, '').slice(0, 36) || 'none';   // 36 keeps the browser's code and drops the number the page adds.
+  const cache = CacheService.getScriptCache(), now = Date.now();
+  // The names include the hour and the 10 minutes they count, so a steady run of reports can't keep a limit from resetting.
+  const mine = 'w_' + who + '_' + Math.floor(now / 36e5), all = 'all_' + Math.floor(now / 6e5);
   let road;
-  if (Number(cache.get('all')) >= MAX_TOTAL_10_MIN) return json_({ok: false, error: 'Too many reports at once. Try again in 10 minutes.'});
-  if (Number(cache.get('w_' + who)) >= MAX_PER_PERSON_HOUR) return json_({ok: false, error: 'You have sent several reports. Try again in an hour.'});
+  if (Number(cache.get(all)) >= MAX_TOTAL_10_MIN) return json_({ok: false, error: 'Too many reports at once. Try again in 10 minutes.'});
+  if (Number(cache.get(mine)) >= MAX_PER_PERSON_HOUR) return json_({ok: false, error: 'You have sent several reports. Try again in an hour.'});
   try { road = roadAt_(lat, lon); } catch (x) { return json_({ok: false, error: 'The road lookup is down. Try again in a minute.'}); }
   if (!road) return json_({ok: false, error: 'Tap closer to a road.'});
   book_();   // Makes the sheet if needed, before taking the lock below.
@@ -104,8 +106,8 @@ function doPost(e) {
     const s = book_().getSheetByName(REPORTS);
     s.appendRow([false, new Date(t), road.name, kind, lat, lon, JSON.stringify(road.line), who]);
     s.getRange(s.getLastRow(), 1).insertCheckboxes();   // One at a time: a whole column of checkboxes counts as filled rows.
-    cache.put('all', String(Number(cache.get('all') || 0) + 1), 600);
-    cache.put('w_' + who, String(Number(cache.get('w_' + who) || 0) + 1), 3600);
+    cache.put(all, String(Number(cache.get(all) || 0) + 1), 600);
+    cache.put(mine, String(Number(cache.get(mine) || 0) + 1), 3600);
     cache.remove('feed');
     return json_({ok: true, report: {t: t, road: road.name, kind: kind, lat: lat, lon: lon, line: road.line}});
   } finally { lock.releaseLock(); }

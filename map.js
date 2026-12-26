@@ -2,7 +2,7 @@
 import {REPORTS_URL} from './config.js';
 import {TONE,WORD} from './gauges.js';
 import {LIMIT} from './status.js';
-import {$,el,when} from './util.js';
+import {$,el,senderCode,when} from './util.js';
 import {go,phone} from './views.js';
 const LEAFLET='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/';
 const TIGER='https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Transportation/MapServer';
@@ -165,7 +165,7 @@ async function send(kind){
   if(PREVIEW)reports=[{t:Date.now(),road:chosen.road||'Selected spot',kind,lat:chosen.lat,lon:chosen.lon,line:chosen.line,sample:1},...reports];
   else{
    let who='';try{who=localStorage.getItem('reporter')||'';if(!who){who=crypto.randomUUID();localStorage.setItem('reporter',who)}}catch{}
-   const r=await(await fetch(REPORTS_URL,{method:'POST',body:JSON.stringify({lat:chosen.lat,lon:chosen.lon,kind,who})})).json();
+   const r=await(await fetch(REPORTS_URL,{method:'POST',body:JSON.stringify({lat:chosen.lat,lon:chosen.lon,kind,who:senderCode(who)})})).json();
    if(!r.ok)throw new Error(r.error||'');
    if(r.report)reports=[r.report,...reports];
   }
