@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><title>History</title><pre id="log" style="white-space:pre-wrap;font:12px monospace"></pre>
+<script type="module">
+const log=s=>document.querySelector('#log').textContent+=s+'\n',H=36e5,A=Date.parse('2023-12-17T12:00:00-05:00'),B=Date.parse('2023-12-26T00:00:00-05:00');
+const hash=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h.toString(16)};
+const P=new URLSearchParams(location.search).get('part');
+if(P!=='rain')for(const s of ['01388500','01389010','01381900'])try{
+ const j=await(await fetch(`https://api.waterdata.usgs.gov/ogcapi/v1/collections/continuous/items?f=json&monitoring_location_id=USGS-${s}&parameter_code=00065&time=${new Date(A).toISOString()}/${new Date(B).toISOString()}&properties=time,value,approval_status&skipGeometry=true&limit=5000`)).json();
+ const m=new Map(),st={};let top=[0,0];for(const f of j.features){const t=Date.parse(f.properties.time),v=+f.properties.value;m.set(t,v);st[f.properties.approval_status]=(st[f.properties.approval_status]||0)+1;if(v>top[1])top=[t,v]}
+ const a=[];for(let t=A;t<=B;t+=H)a.push(m.has(t)?m.get(t):null);const txt=a.map(v=>v==null?'x':Math.round(v*100)).join(' ');
+ log(`${s} n=${j.features.length} ${JSON.stringify(st)} top ${new Date(top[0]).toISOString()} ${top[1]} count ${a.length} missing ${a.filter(v=>v==null).length} hash ${hash(txt)}\n${txt}\n`);
+}catch(e){log(s+' '+e.message)}
+if(P!=='river'){
+ try{const j=await(await fetch('https://waterservices.usgs.gov/nwis/iv/?format=json&bBox=-74.55,40.75,-74.05,41.15&parameterCd=00045&startDT=2023-12-17T12:00-0500&endDT=2023-12-19T12:00-0500')).json();
+ for(const s of j.value.timeSeries){const v=s.values[0].value;log(['USGS rain',s.sourceInfo.siteName,s.sourceInfo.siteCode[0].value,s.sourceInfo.geoLocation.geogLocation.latitude,s.sourceInfo.geoLocation.geogLocation.longitude,'n',v.length,'sum',v.reduce((a,x)=>a+Math.max(0,+x.value),0).toFixed(2),s.variable.variableDescription].join(' | '))}}catch(e){log('usgs rain '+e.message)}
+ for(const st of ['CDW'])try{const r=await fetch(`https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=${st}&data=p01i&year1=2023&month1=12&day1=17&hour1=17&year2=2023&month2=12&day2=26&hour2=5&tz=Etc/UTC&format=onlycomma&latlon=no&missing=M&trace=T&report_type=3`),t=await r.text(),L=t.trim().split('\n');log(`IEM ${st} ${r.status} rows ${L.length}\n`+L.filter((l,i)=>!i||!/,(0\.00|M)$/.test(l)).map(l=>l.replace(/^CDW,2023-/,'')).join(' ; ')+`\nmissing ${L.filter(l=>/,M$/.test(l)).length}`)}catch(e){log('iem '+e.message)}
+}
+log('done');
+</script>
