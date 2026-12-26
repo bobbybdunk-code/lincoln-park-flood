@@ -3,7 +3,7 @@ name: Save river data
 # so it doesn't matter if GitHub starts a run late or skips one.
 on:
   schedule:
-    - cron: '23 * * * *'
+    - cron: '41 * * * *'
   workflow_dispatch:
 permissions:
   contents: write

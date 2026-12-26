@@ -1,8 +1,7 @@
 // Reads river levels, forecasts and warnings straight from USGS, NOAA and the National Weather Service.
 // readFeeds covers the rivers and warnings; readWeather covers rain. Used by the page in the browser and by scripts/update-data.mjs. If one source fails, its last good
 // values from `old` stay, with their old timestamps, so the page can flag them as old.
-export const GAUGES={PPPN4:'01388500',SIGN4:'01389010',PINN4:'01381900'};
-const PLACE={PPPN4:/Pompton River at Pompton Plains/i,SIGN4:/Passaic River above Singac/i,PINN4:/Passaic River at Pine Brook/i};
+import {GAUGES} from './gauges.js';
 const LIVE={noaa:'https://api.water.noaa.gov/nwps/v1',usgs:'https://api.waterdata.usgs.gov/ogcapi/v1',nws:'https://api.weather.gov'};
 const HOURS=72;   // how much history to read
 const iso=t=>new Date(t).toISOString().replace(/\.\d+Z/,'Z');
@@ -28,11 +27,14 @@ async function usgs(get,base,sites,codes,from,to){
   return out;
 }
 
+// One part of a National Weather Service statement, such as WHAT, WHERE or WHEN, on a single line.
+export const said=(text,part)=>new RegExp(`\\* ${part}\\.\\.\\.(.*?)(?= \\* [A-Z ]+\\.\\.\\.|$)`).exec(String(text||'').replace(/\s+/g,' '))?.[1]||'';
+
 export async function readFeeds({old={},base=LIVE,...net}={}){
   const now=Date.now(),errors=[],gauges={},get=getter(net);
   const attempt=async(name,fn,last)=>{try{return await fn()}catch(e){errors.push(`${name}: ${e.message}`);return last}};
-  const levels=usgs(get,base,Object.values(GAUGES),'00065',now-HOURS*36e5,now+36e5);levels.catch(()=>{});
-  const rivers=Object.entries(GAUGES).map(async([id,site])=>{
+  const levels=usgs(get,base,Object.values(GAUGES).map(g=>g.usgs),'00065',now-HOURS*36e5,now+36e5);levels.catch(()=>{});
+  const rivers=Object.entries(GAUGES).map(async([id,{usgs:site}])=>{
     const last=old.gauges?.[id]||{};
     const [observed,forecast]=await Promise.all([
       attempt(`USGS ${id}`,async()=>{const a=(await levels)[site];if(!a.length)throw new Error('no readings');return a},last.observed||[]),
@@ -49,12 +51,11 @@ export async function readFeeds({old={},base=LIVE,...net}={}){
     const all=[...seen.values()];
     const items=all.map(p=>{
       // One statement can cover several rivers and names them all at the top, so only its WHERE line says which one a warning is for.
-      const text=(p.description||'').trim(),flat=text.replace(/\s+/g,' '),part=k=>new RegExp(`\\* ${k}\\.\\.\\.(.*?)(?= \\* [A-Z ]+\\.\\.\\.|$)`).exec(flat)?.[1]||'';
-      const where=part('WHERE')||flat,named=Object.keys(PLACE).filter(k=>PLACE[k].test(where)),gauge=named.length===1?named[0]:null;
+      const text=(p.description||'').trim(),where=said(text,'WHERE')||text.replace(/\s+/g,' '),named=Object.keys(GAUGES).filter(k=>GAUGES[k].nws.test(where)),gauge=named.length===1?named[0]:null;
       const area=(p.parameters?.VTEC||[]).some(v=>/\.F[AF]\.[WAY]\./.test(v));   // Flood notices for an area, not one river gauge.
-      return {event:p.event,gauge,area,what:part('WHAT'),issued:p.sent,ends:p.ends||null,nextBy:gauge?p.expires||null:null,headline:p.parameters?.NWSheadline?.[0]||p.headline||'',text};
+      return {event:p.event,gauge,area,issued:p.sent,ends:p.ends||null,nextBy:gauge?p.expires||null:null,headline:p.parameters?.NWSheadline?.[0]||p.headline||'',text};
     }).filter(x=>x.gauge||x.area||/watch|flash/i.test(x.event));
-    const rank=x=>/^flash flood warning/i.test(x.event)?0:/major flooding/i.test(x.what)?1:x.gauge?2:3;
+    const rank=x=>/^flash flood warning/i.test(x.event)?0:/major flooding/i.test(said(x.text,'WHAT'))?1:x.gauge?2:3;
     return {checkedAt:iso(now),total:all.length,items:items.sort((a,b)=>rank(a)-rank(b))};
   },old.alerts||null);
   const [alerts]=await Promise.all([warnings,...rivers]);
@@ -91,8 +92,13 @@ export async function readWeather({old={},base=LIVE,...net}={}){
     }),
     attempt('forecast',async()=>{   // NWS forecast for the grid square that covers Lincoln Park
       const p=(await get(`${base.nws}/gridpoints/PHI/73,127`)).properties,end=now+84*36e5;
-      const take=(k,f)=>p[k].values.map(x=>[...span(x.validTime),f(x.value)]).filter(x=>x[0]<end&&x[0]+x[1]>now-6*36e5&&Number.isFinite(x[2])).map(x=>[iso(x[0]),x[1]/36e5,x[2]]);
-      return {updated:iso(p.updateTime),rain:take('quantitativePrecipitation',v=>+(v/25.4).toFixed(3)),temp:take('temperature',v=>Math.round(v*9/5+32))};
+      const take=(k,f)=>(p[k]?.values||[]).map(x=>[...span(x.validTime),f(x.value)]).filter(x=>x[0]<end&&x[0]+x[1]>now-6*36e5&&Number.isFinite(x[2])).map(x=>[iso(x[0]),x[1]/36e5,x[2]]);
+      return {updated:iso(p.updateTime),rain:take('quantitativePrecipitation',v=>+(v/25.4).toFixed(3)),temp:take('temperature',v=>Math.round(v*9/5+32)),chance:take('probabilityOfPrecipitation',v=>v),gust:take('windGust',v=>Math.round(v/1.609))};
+    }),
+    attempt('now',async()=>{   // the airport weather station in Caldwell, about 3.5 miles away
+      const p=(await get(`${base.nws}/stations/KCDW/observations/latest`)).properties,mph=v=>Number.isFinite(v)?Math.round(v/1.609):null;
+      if(!Number.isFinite(p.temperature?.value))throw new Error('no reading');
+      return {at:iso(p.timestamp),temp:Math.round(p.temperature.value*9/5+32),wind:mph(p.windSpeed?.value),from:p.windDirection?.value??null,gust:mph(p.windGust?.value),text:p.textDescription||''};
     })]);
   return out;
 }

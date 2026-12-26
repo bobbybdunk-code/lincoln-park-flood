@@ -1,0 +1,21 @@
+// Small helpers shared by every module.
+export const H=36e5,TZ='America/New_York';
+export const $=i=>document.getElementById(i);
+export const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+export const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+export const F=(t,o)=>new Intl.DateTimeFormat('en-US',{timeZone:TZ,...o}).format(t);
+export const hm=t=>F(t,{hour:'numeric',minute:'2-digit'}).replace(':00','');
+export const when=t=>`${hm(t)} ${F(t,{weekday:'short'})}`;
+export const full=t=>`${hm(t)} ${F(t,{weekday:'short',month:'short',day:'numeric'})}`;
+export const hourOf=t=>+F(t,{hour:'numeric',hourCycle:'h23'});
+export const quarter=t=>Math.round(t/9e5)*9e5;
+export const part=t=>{const h=hourOf(t);return `${h<5?'early ':''}${F(t,{weekday:'long'})}${h<12?' morning':h<18?' afternoon':' evening'}`};
+export const ft=v=>(Math.round(v*100)/100).toString();
+export const span=ms=>ms<H?`${Math.max(1,Math.round(ms/6e4))} min`:ms<48*H?`${(ms/H).toFixed(ms<10*H?1:0).replace('.0','')} hours`:`${Math.round(ms/864e5)} days`;
+export const listed=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
+// A small label that says where a value comes from: Observed, Forecast, Calculated, Modeled, Official, Community or Experimental.
+export const tag=t=>`<span class="tag ${t.toLowerCase()}">${t}</span>`;
+const SHAPE={gray:'<path d="M1 6h14v4H1Z"/>',green:'<circle cx="8" cy="8" r="7"/>',yellow:'<path d="M8 1 15.5 15H.5Z"/>',orange:'<path d="M8 0 16 8 8 16 0 8Z"/>',red:'<path d="M5 0h6l5 5v6l-5 5H5l-5-5V5Z"/>'};
+// Status colors always come with a shape and a word.
+export const icon=(tone,size=16)=>`<svg class="t-${tone}" width="${size}" height="${size}" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">${SHAPE[tone]}</svg>`;
+export const pill=(tone,text)=>`<span class="pill">${icon(tone)}${esc(text)}</span>`;
