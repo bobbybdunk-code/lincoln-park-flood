@@ -88,7 +88,7 @@ function draw(){
    const old=!g.now||g.age>LIMIT.reading,tone=old?'gray':TONE[g.nc];
    L.circleMarker(g.spot,{radius:9,color:'#fff',weight:3,fillColor:HEX[tone],fillOpacity:1,pane:'marks'}).addTo(group)
     .bindTooltip(`${g.at} ${g.now?g.now[1].toFixed(1)+' ft':'no data'}`,{permanent:true,direction:g.id==='PINN4'?'right':'left',offset:[g.id==='PINN4'?10:-10,0],className:'glabel'})
-    .bindPopup(pop(`${g.river} ${g.place}`,...(g.now?[`${g.now[1].toFixed(2)} ft at ${when(g.now[0])}, ${g.trend}. ${WORD[g.nc]}.`]:['No current reading.']),...(g.pk?[`Forecast peak: ${g.pk[1].toFixed(1)} ft at ${when(g.pk[0])}.`]:[]),el('p',{},el('a',{href:`https://water.noaa.gov/gauges/${g.id.toLowerCase()}`,textContent:'Official gauge page'}))));
+    .bindPopup(pop(`${g.river} ${g.place}`,...(g.now?[`${g.now[1].toFixed(2)} ft at ${when(g.now[0])}, ${g.trend}. ${WORD[g.nc]}.`]:['No current reading.']),...(g.pk?[`${g.open?'Forecast':'Forecast peak'}: ${g.pk[1].toFixed(1)} ft at ${when(g.pk[0])}${g.open?', still rising when the forecast ends':''}.`]:[]),el('p',{},el('a',{href:`https://water.noaa.gov/gauges/${g.id.toLowerCase()}`,textContent:'Official gauge page'}))));
   }
  });
  const show=roads.filter(r=>r.lines&&(r.k===0||mode==='peak'&&r.k===1));
