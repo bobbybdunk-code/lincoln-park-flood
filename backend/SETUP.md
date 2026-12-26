@@ -1,5 +1,7 @@
 # Turn on local reports
 
+**Reports were turned on December 26, 2026.** The address is in `config.js`. To turn them off, make `REPORTS_URL` empty again.
+
 Use a web browser on a computer, signed in to Google. The Google Sheets phone app can't do this part. The script makes a private Google Sheet to store the reports.
 
 1. Open [`Code.gs`](Code.gs) and press the copy icon at the top right of the code box.
@@ -23,7 +25,7 @@ If you edit `Code.gs` later, use **Deploy > Manage deployments > Edit > New vers
 
 ## Limits built in
 
-- Senders can't type anything. They pick a spot and one of three choices, and the road name comes from the Census.
+- Senders can't type anything. They tap a road, or use their location, and pick one of three choices, and the road name comes from the Census.
 - Five reports an hour from one browser, and 60 every 10 minutes in all.
 - No names or contact details are collected. The sheet keeps a random code for each browser.
 - Nobody can report a road as open.
