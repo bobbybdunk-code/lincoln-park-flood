@@ -33,7 +33,7 @@ export function rainfall(W,now,NEXT=48*H){
    for(let t=Math.max(a,now);t<Math.min(b,now+NEXT);){const e=Math.min(b,now+NEXT,(Math.floor(t/BIN)+1)*BIN),q=v*(e-t)/(b-a);r.next=(r.next||0)+q;add(r.nextBins,t,q);if(v/h>=.05/6){r.starts??=t;r.ends=e}t=e}
   }
   if(reach<now+NEXT-6*H)r.next=null;else r.next??=0;
-  if(r.ends>=now+NEXT-H)r.ends=null;   // Still raining when the window closes, so there's no end time to give.
+  if(r.ends>=Math.min(now+NEXT,reach)-H)r.ends=null;   // Still raining when the window or the forecast stops, so there's no end time to give.
   const cold=[];for(const [s,h,f] of W.forecast.temp){const a=Math.max(now,Date.parse(s)),b=Math.min(now+NEXT,Date.parse(s)+h*H);if(f<=32&&b>a){if(cold.length&&a-cold.at(-1)[1]<2*H)cold.at(-1)[1]=b;else cold.push([a,b])}}
   r.cold=cold[0];
  }
@@ -91,7 +91,7 @@ export function whatIfs({M,W,rows,now}){
 export function days({M,W,rows,now}){
  const ok=W?.forecast&&now-Date.parse(W.forecast.updated)<24*H?W.forecast:null;
  const inside=(list,a,b)=>(list||[]).filter(([s,h])=>{const t=Date.parse(s);return t<b&&t+h*H>a}).map(x=>x[2]);
- const covered=(list,b)=>(list||[]).some(([s,h])=>Date.parse(s)+h*H>=b-3*H);
+ const covered=(list,b)=>(list||[]).some(([s,h])=>Date.parse(s)+h*H>=b-6*H);
  return [0,1,2].map(i=>{
   const a=now+i*24*H,b=a+24*H,d={a,b,rain:null,lo:null,hi:null,gust:null,chance:null,roads:rows.filter(r=>r.k===1&&r.o>=a&&r.o<b).length};
   if(ok&&covered(ok.rain,b)){d.rain=0;for(const [s,h,v] of ok.rain){const t=Date.parse(s),e=t+h*H;d.rain+=v*Math.max(0,Math.min(e,b)-Math.max(t,a))/(e-t)}}

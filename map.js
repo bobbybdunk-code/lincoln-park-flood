@@ -191,7 +191,8 @@ export async function start(){
   for(const b of document.querySelectorAll('[data-base]'))b.onclick=()=>{const p=b.dataset.base==='photo';map.removeLayer(p?topo:photo);(p?photo:topo).addTo(map);p?names.addTo(map):map.removeLayer(names);document.querySelectorAll('[data-base]').forEach(x=>x.setAttribute('aria-pressed',x===b))};
   for(const n of ['flood','gauges','roads','closures','reports','me'])layers[n]=L.layerGroup().addTo(map);pick=L.layerGroup().addTo(map);
   for(const c of document.querySelectorAll('[data-layer]'))c.onchange=()=>c.checked?layers[c.dataset.layer].addTo(map):map.removeLayer(layers[c.dataset.layer]);
-  $('locate').onclick=locate;$('reset').onclick=fit;
+  $('locate').onclick=locate;$('reset').onclick=()=>map.fitBounds([[40.862,-74.325],[40.972,-74.255]],{paddingTopLeft:[8,64],paddingBottomRight:[8,14]});
+  addEventListener('hashchange',()=>{if(phone.matches&&document.body.dataset.view!=='map')map.closePopup()});
   map.on('click',choose);new ResizeObserver(()=>map.invalidateSize()).observe($('map'));
  }catch{map=null;$('map').replaceChildren(el('p',{className:'mapfail',textContent:'The map couldn\'t load. The road and closure lists have the same information.'}));$('start').hidden=true}
  $('start').onclick=()=>{setPicking(!picking);say('');if(!picking)return;go('map');if(!phone.matches)$('map').scrollIntoView({block:'center',behavior:'smooth'})};$('tapcancel').onclick=()=>{setPicking(false);say('')};
