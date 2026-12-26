@@ -6,7 +6,7 @@ import {readFileSync} from 'node:fs';
 import {GAUGES} from '../gauges.js';
 import {ROADS} from '../roads.js';
 import {readFeeds,said} from '../feeds.js';
-import {active,blind,build,cat,gaps,jumpNote,jumps,overall,roadRows,upcoming} from '../status.js';
+import {active,blind,build,cat,gaps,jumpNote,jumps,levelAt,overall,roadRows,upcoming} from '../status.js';
 
 const flood=JSON.parse(readFileSync(new URL('./flood-dec-25.json',import.meta.url)));
 const NOW=Date.parse(flood.checkedAt),copy=()=>structuredClone(flood),H=36e5;
@@ -78,3 +78,12 @@ test('a second rise is flagged while the river is still falling',()=>{
  assert.ok(upcoming(M,rows,null,NOW).some(x=>/Pompton Plains back up near 15\.3 ft and still rising/.test(x.what)));assert.equal(M.SIGN4.again,null);assert.equal(M.PINN4.again,null);
 });
 test('a forecast that peaks and then falls keeps its peak wording',()=>{const d=ends();d.gauges.PINN4.forecast.points.at(-1)[1]=21.2;const{M,rows}=see(d);assert.equal(M.PINN4.open,false);assert.match(upcoming(M,rows,null,NOW).find(x=>/Pine Brook/.test(x.what)).what,/peaks near 21\.4 ft/)});
+
+test('the slider reads a measured level up to now and a forecast level after, and never guesses',()=>{
+ const g=build(copy(),NOW).PPPN4,[t,v]=g.now,[t1,v1]=g.ahead[0];
+ assert.equal(levelAt(g,t),v);assert.equal(levelAt(g,g.o[5][0]+6e4),g.o[5][1]);
+ assert.ok(Math.abs(levelAt(g,(t+t1)/2)-(v+v1)/2)<1e-9);assert.equal(levelAt(g,t1),v1);
+ assert.equal(levelAt(g,g.o[0][0]-1),null);assert.equal(levelAt(g,g.ahead.at(-1)[0]+1),null);
+ const gap={...g,o:g.o.filter(p=>p[0]<t-10*H||p[0]>t-6*H)};assert.equal(levelAt(gap,t-7*H),null);
+ assert.equal(levelAt({...g,now:null,o:[]},t),null);
+});
