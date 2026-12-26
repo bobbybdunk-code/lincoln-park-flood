@@ -13,15 +13,32 @@ const good=p=>Array.isArray(p)&&Number.isFinite(p[1])&&p[1]>-900&&!isNaN(Date.pa
 const pts=a=>(a||[]).filter(good).map(p=>[Date.parse(p[0]),p[1]]).sort((a,b)=>a[0]-b[0]);
 const highest=a=>a.length?a.reduce((m,p)=>p[1]>m[1]?p:m):null;
 
+// Sudden steps in the readings that the readings around them don't share. They can be a gauge problem or correction, not the river.
+// A drop is flagged at once. A rise is flagged only after later readings settle, so a real fast rise is never played down.
+export function jumps(o){
+ const mid=a=>a.length?a.map(Math.abs).sort((x,y)=>x-y)[a.length>>1]:0,step=o.slice(1).map((p,i)=>p[1]-o[i][1]),out=[];
+ step.forEach((s,i)=>{
+  const before=step.slice(Math.max(0,i-4),i),after=step.slice(i+1,i+5);
+  if(Math.abs(s)<.25||o[i+1][0]-o[i][0]>.75*H||o.at(-1)[0]-o[i+1][0]>12*H||before.length<3||s>0&&after.length<2)return;
+  if(Math.abs(s)>=5*Math.max(mid(before),mid(after),.03))out.push({from:o[i][0],to:o[i+1][0],s});
+ });
+ return out;
+}
+// Says so when the level shifted and stayed shifted. A bad reading that came straight back needs no note.
+export function jumpNote(a){
+ const net=a.reduce((n,j)=>n+j.s,0),j=a.at(-1);if(Math.abs(net)<.2)return'';
+ return `Sudden ${Math.abs(net).toFixed(2)} ft ${net<0?'drop':'rise'} at ${when(j.to)}. The readings around it changed slowly, so it may be a gauge problem, not the river. The trend here leaves it out, and the true level is uncertain.`;
+}
+
 // One object for each gauge: readings, forecast, trend, peaks and categories.
 export function build(d,now=Date.now()){
  const out={};
  for(const id in GAUGES){
   const r=d.gauges?.[id]||{},g={id,...GAUGES[id],o:pts(r.observed),f:pts(r.forecast?.points),issued:Date.parse(r.forecast?.issued)||null};
-  g.now=g.o.at(-1)||null;g.rate=0;
+  g.now=g.o.at(-1)||null;g.rate=0;g.jumps=jumps(g.o);
   if(g.now){
    const b=g.o.filter(p=>p[0]<=g.now[0]-H).at(-1);
-   if(b)g.rate=(g.now[1]-b[1])/((g.now[0]-b[0])/H);
+   if(b)g.rate=(g.now[1]-b[1]-g.jumps.reduce((n,j)=>n+(j.to>b[0]?j.s:0),0))/((g.now[0]-b[0])/H);
    g.nc=cat(g,g.now[1]);g.age=now-g.now[0];
   }
   g.trend=g.rate>MOVING?'rising':g.rate<-MOVING?'falling':'steady';
@@ -109,7 +126,7 @@ export function roadRows(M,now=Date.now()){
   else if(e){k=1;o=e;t=`About ${when(quarter(e))} if it keeps rising`;note=`The official forecast stops short of this, at ${g.top[1].toFixed(1)} ft.`}
   else if(!g.ahead.length){k=2;o=lv;t='No forecast';note=`The river was at ${g.now[1].toFixed(2)} ft at ${when(g.now[0])}.`}   // Missing isn't the same as not expected.
   else{k=3;o=lv;t='Not in the forecast';note=g.top?`The forecast peaks at ${g.top[1].toFixed(1)} ft.${g.fast?' The river is running ahead of it.':''}`:''}
-  return{k,o,t,note,name,what,lines,lv,id,at:g.at,early:e&&!c.at?e:null};
+  return{k,o,t,note,was:k===0&&!c.hit,name,what,lines,lv,id,at:g.at,early:e&&!c.at?e:null};
  }).sort((a,b)=>a.k-b.k||a.o-b.o);
 }
 // Gauges with no forecast ahead. Lists built from forecasts must say so instead of looking empty.

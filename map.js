@@ -3,6 +3,7 @@ import {REPORTS_URL} from './config.js';
 import {TONE,WORD} from './gauges.js';
 import {LIMIT} from './status.js';
 import {$,el,when} from './util.js';
+import {go,phone} from './views.js';
 const LEAFLET='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/';
 const TIGER='https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Transportation/MapServer';
 const FIM='https://mapservices.weather.noaa.gov/static/rest/services/NWS_FIM/FIM_';
@@ -75,6 +76,7 @@ function draw(){
   shapes.push([id,s.layer]);notes.push(`${g.at} ${s.ft.toFixed(1)} ft${s.over?' (its highest map)':''}`);
  }
  $('floodnote').textContent=!M?'Loading river levels.':mode==='off'?'Flood shading is off.':notes.length?`Blue is the National Weather Service flood map for ${mode==='peak'?'the forecast peak':'the latest river levels'}: ${notes.join(', ')}. These maps are made ahead of time. They aren't live flooding. Each is the next step up from the river level, so it can look a little larger than the flooding.${aged.length?` Readings at ${aged.join(' and ')} are old, so this may be out of date.`:''}${quiet.length?` No reading from ${quiet.join(' and ')}, so its area isn't shaded.`:''}`:quiet.length?`No flood shading, because ${quiet.join(' and ')} ${quiet.length>1?'aren\'t':'isn\'t'} reporting. That doesn't mean there is no flooding.`:'No river is high enough for a flood map right now. Streets can still flood.';
+ $('floodshort').textContent=M&&mode!=='off'&&notes.length?`Blue is a National Weather Service flood model, not live flooding.${aged.length||quiet.length?' Some gauge readings are missing or old.':''}`:$('floodnote').textContent;
  if(!map)return;
  layer('flood',shapes,group=>{
   const b=[-8278600,4989200,-8262800,5010200],P=L.CRS.EPSG3857,sw=P.unproject(L.point(b[0],b[1])),ne=P.unproject(L.point(b[2],b[3]));
@@ -109,7 +111,7 @@ function list(){
 export function update(gauges,rows){M=gauges;roads=rows;draw();list()}
 // Moves the map to a gauge or a listed road.
 export function show(at){
- $('map-card').scrollIntoView({block:'nearest',behavior:'smooth'});if(!map)return;
+ go('map');if(!phone.matches)$('map-card').scrollIntoView({block:'nearest',behavior:'smooth'});if(!map)return;map.invalidateSize();
  if(Array.isArray(at[0]))map.fitBounds(L.latLngBounds(at.flat()),{maxZoom:15,padding:[50,50]});else map.setView(at,15);
 }
 
@@ -134,7 +136,7 @@ async function choose(e){
  if(lat<BOX.s||lat>BOX.n||lng<BOX.w||lng>BOX.e){say('That spot is outside the area this map covers.','bad');return}
  setPicking(false);chosen={lat:+lat.toFixed(5),lon:+lng.toFixed(5)};const mine=chosen;
  pick.clearLayers();L.circleMarker([lat,lng],{radius:9,color:DARK,weight:3,fillColor:PURPLE,fillOpacity:1,pane:'marks'}).addTo(pick);
- $('repform').hidden=false;$('reproad').textContent='Finding the road…';say('');$('repform').scrollIntoView({block:'nearest',behavior:'smooth'});
+ $('repform').hidden=false;$('reproad').textContent='Finding the road…';say('');if(!phone.matches)$('repform').scrollIntoView({block:'nearest',behavior:'smooth'});
  let r=null,down=false;try{r=await roadAt(chosen.lat,chosen.lon)}catch{down=true}
  if(mine!==chosen)return;
  if(r){chosen.road=r.name;chosen.line=r.part;$('reproad').textContent=r.name;L.polyline(r.part,{color:PURPLE,weight:7}).addTo(pick)}
@@ -191,7 +193,7 @@ export async function start(){
   $('locate').onclick=locate;$('reset').onclick=fit;
   map.on('click',choose);new ResizeObserver(()=>map.invalidateSize()).observe($('map'));
  }catch{map=null;$('map').replaceChildren(el('p',{className:'mapfail',textContent:'The map couldn\'t load. The road and closure lists have the same information.'}));$('start').hidden=true}
- $('start').onclick=()=>{setPicking(!picking);say('');if(picking)$('map').scrollIntoView({block:'center',behavior:'smooth'})};
+ $('start').onclick=()=>{setPicking(!picking);say('');if(!picking)return;go('map');if(!phone.matches)$('map').scrollIntoView({block:'center',behavior:'smooth'})};$('tapcancel').onclick=()=>{setPicking(false);say('')};
  $('repform').onsubmit=send;$('repcancel').onclick=()=>{$('repform').hidden=true;chosen=null;pick?.clearLayers();say('')};
  await refresh();setInterval(()=>document.hidden||refresh(),12e4);
 }

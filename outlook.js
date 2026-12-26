@@ -3,6 +3,7 @@ import {leaflet} from './map.js';
 import {RANK,TONE,WORD} from './gauges.js';
 import {cat} from './status.js';
 import {$,H,esc,when,tag,icon} from './util.js';
+import {phone} from './views.js';
 export const BIN=6*H,PAST=72*H;
 const word=(g,v)=>WORD[cat(g,v)];
 
@@ -112,7 +113,7 @@ const WMS='https://opengeo.ncep.noaa.gov/geoserver/conus/conus_bref_qcd/ows?serv
 const shot=t=>{const P=Lf.CRS.EPSG3857,a=P.project(Lf.latLng(BOX[0])),b=P.project(Lf.latLng(BOX[1]));return `${WMS}&request=GetMap&layers=conus_bref_qcd&styles=&format=image/png&transparent=true&srs=EPSG:3857&width=980&height=${Math.round(980*(b.y-a.y)/(b.x-a.x))}&bbox=${[a.x,a.y,b.x,b.y].map(Math.round)}${t?`&time=${t}`:`&_=${Math.floor(Date.now()/3e5)}`}`};
 // NOAA's newest picture comes back when no time is given. It doesn't say when it was taken, so the label only says when it was loaded.
 function radar(){
- if(!rmap||playing)return;
+ if(!rmap||playing||!$('radar').clientWidth)return;   // On phones the radar loads when its view opens.
  const o=Lf.imageOverlay(shot(),BOX,{opacity:.75,alt:'National Weather Service radar'});
  o.on('load',()=>{shots.forEach(s=>s.remove());shots=[o];$('rtime').textContent=`Newest radar picture, loaded ${when(Date.now())}.`;$('rplay').hidden=false});
  o.on('error',()=>{o.remove();if(!shots.length)$('rtime').textContent='Radar couldn\'t load. That doesn\'t mean it\'s dry.'});
@@ -134,7 +135,7 @@ export async function start(){
   rmap.attributionControl.setPrefix('');
   Lf.tileLayer('https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}',{className:'rbase',attribution:'<a href="https://www.usgs.gov/programs/national-geospatial-program/national-map">USGS</a>, <a href="https://radar.weather.gov/">NOAA/NWS radar</a>'}).addTo(rmap);
   Lf.circleMarker([40.924,-74.302],{radius:7,color:'#fff',weight:3,fillColor:'#0A1420',fillOpacity:1}).addTo(rmap).bindTooltip('Lincoln Park',{permanent:true,direction:'right',offset:[8,0],className:'rlabel'});
-  new ResizeObserver(()=>rmap.invalidateSize()).observe($('radar'));
+  new ResizeObserver(()=>{rmap.invalidateSize();if(!shots.length)radar()}).observe($('radar'));
   radar();setInterval(()=>document.hidden||radar(),3e5);
  }catch{$('radar').replaceChildren();$('rtime').textContent='Radar couldn\'t load. That doesn\'t mean it\'s dry.'}
 }
@@ -159,5 +160,5 @@ export function update({M,W,rows}){
   <div><dt>Road levels due</dt><dd>${d.rivers.some(r=>r.v==null)?(d.roads?`${d.roads} or more`:'Unknown'):d.roads||'None forecast'}</dd></div></dl></article>`}).join('');
  // If and Then.
  const ifs=whatIfs({M,W,rows,now}),aged=Object.values(M).filter(g=>g.now&&now-g.now[0]>1.5*H);
- $('ifs').innerHTML=(aged.length?`<div class="flag">These use old readings from ${aged.map(g=>`${esc(g.at)} (${when(g.now[0])})`).join(', ')}. Conditions may have changed.</div>`:'')+(ifs.length?`<table class="ifs"><thead><tr><th>If</th><th>Then</th><th>Why</th></tr></thead><tbody>${ifs.map(q=>`<tr><td data-l="If"><b>${esc(q.c)}</b>${q.d?`<p>${esc(q.d)}</p>`:''}</td><td data-l="Then">${q.t}</td><td data-l="Why">${tag(q.x)} ${esc(q.w)}<p class="sure">${esc(q.s)}</p></td></tr>`).join('')}</tbody></table>`:'<p>Not enough data to work these out right now. That doesn\'t mean there is no risk.</p>');
+ $('ifs').innerHTML=(aged.length?`<div class="flag">These use old readings from ${aged.map(g=>`${esc(g.at)} (${when(g.now[0])})`).join(', ')}. Conditions may have changed.</div>`:'')+(ifs.length?`<table class="ifs"><thead><tr><th>If</th><th>Then</th><th>Why</th></tr></thead><tbody>${ifs.map((q,i)=>`<tr><td data-l="If"><b>${esc(q.c)}</b>${q.d?`<p>${esc(q.d)}</p>`:''}</td><td data-l="Then">${q.t}</td><td data-l="Why">${phone.matches?`${tag(q.x)}<details id="why${i}"><summary>Show the logic</summary>`:`${tag(q.x)} `}${esc(q.w)}<p class="sure">${esc(q.s)}</p>${phone.matches?'</details>':''}</td></tr>`).join('')}</tbody></table>`:'<p>Not enough data to work these out right now. That doesn\'t mean there is no risk.</p>');
 }

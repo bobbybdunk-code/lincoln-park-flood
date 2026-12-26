@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Lincoln Park flood dashboard</title>
 <meta name="description" content="Unofficial flood dashboard for Lincoln Park, NJ: official warnings, Pompton and Passaic river levels and forecasts, a flood map, rain, and when nearby roads may flood.">
 <meta name="theme-color" content="#0A1420">
@@ -12,16 +12,16 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="./styles.css?v=20261225g">
+<link rel="stylesheet" href="./styles.css?v=20261226a">
 <!-- Every ?v= tag on this page sets a file's version. Change them all together so browsers fetch new copies. -->
-<script type="importmap">{"imports":{"./feeds.js":"./feeds.js?v=20261225g","./gauges.js":"./gauges.js?v=20261225g","./util.js":"./util.js?v=20261225g","./status.js":"./status.js?v=20261225g","./roads.js":"./roads.js?v=20261225g","./config.js":"./config.js?v=20261225g","./map.js":"./map.js?v=20261225g","./outlook.js":"./outlook.js?v=20261225g","./chart.js":"./chart.js?v=20261225g"}}</script>
-<link rel="modulepreload" href="./dashboard.js?v=20261225g"><link rel="modulepreload" href="./feeds.js?v=20261225g"><link rel="modulepreload" href="./gauges.js?v=20261225g"><link rel="modulepreload" href="./util.js?v=20261225g"><link rel="modulepreload" href="./status.js?v=20261225g"><link rel="modulepreload" href="./roads.js?v=20261225g"><link rel="modulepreload" href="./config.js?v=20261225g"><link rel="modulepreload" href="./map.js?v=20261225g"><link rel="modulepreload" href="./outlook.js?v=20261225g"><link rel="modulepreload" href="./chart.js?v=20261225g">
+<script type="importmap">{"imports":{"./feeds.js":"./feeds.js?v=20261226a","./gauges.js":"./gauges.js?v=20261226a","./util.js":"./util.js?v=20261226a","./status.js":"./status.js?v=20261226a","./roads.js":"./roads.js?v=20261226a","./config.js":"./config.js?v=20261226a","./map.js":"./map.js?v=20261226a","./outlook.js":"./outlook.js?v=20261226a","./chart.js":"./chart.js?v=20261226a","./views.js":"./views.js?v=20261226a"}}</script>
+<link rel="modulepreload" href="./dashboard.js?v=20261226a"><link rel="modulepreload" href="./feeds.js?v=20261226a"><link rel="modulepreload" href="./gauges.js?v=20261226a"><link rel="modulepreload" href="./util.js?v=20261226a"><link rel="modulepreload" href="./status.js?v=20261226a"><link rel="modulepreload" href="./roads.js?v=20261226a"><link rel="modulepreload" href="./config.js?v=20261226a"><link rel="modulepreload" href="./map.js?v=20261226a"><link rel="modulepreload" href="./outlook.js?v=20261226a"><link rel="modulepreload" href="./chart.js?v=20261226a"><link rel="modulepreload" href="./views.js?v=20261226a">
 </head>
-<body id="top">
+<body id="top" data-view="dash">
 <a class="skip" href="#main">Skip to the dashboard</a>
 <header class="top"><div class="w">
   <a class="brand" href="#top"><img src="icon.svg" width="40" height="40" alt=""><span><b>Lincoln Park flood dashboard</b><small>Unofficial. Made by a resident.</small></span></a>
-  <nav aria-label="Main"><a href="#top">Dashboard</a><a href="#map-card">Flood map</a><a href="#outlook">Outlook</a><a href="#reports">Reports</a></nav>
+  <nav aria-label="Main"><a href="#top"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d='M3 11 12 4l9 7v9h-6v-6H9v6H3Z'/></svg>Dashboard</a><a href="#map-card"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d='M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2ZM9 4v14M15 6v14'/></svg>Flood map</a><a href="#outlook"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d='M3 4v16h18M6 15l4-5 4 3 6-7'/></svg>Outlook</a><a href="#reports"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d='M4 5h16v11H11l-5 4v-4H4ZM12 8v3M12 13.4v.1'/></svg>Reports</a></nav>
   <div class="clock"><b id="clock"></b><span id="live">Loading</span></div>
 </div></header>
 <div id="fresh" role="status" hidden><div class="w"></div></div>
@@ -31,28 +31,30 @@
     <div id="flag"><b>Loading</b></div>
     <div class="say"><h1 id="head">Checking both rivers</h1>
       <p id="sub">If this message stays, the page couldn't load. Missing data doesn't mean there is no risk.</p></div>
+    <div id="strip" aria-label="River levels now"></div>
     <div class="do"><p id="act">Check the official warnings below.</p>
-      <p>Never drive through water or around barricades. Borough, police and National Weather Service instructions come before this page.</p>
+      <p>Never drive through water or around barricades. <span class="wide">Borough, police and National Weather Service</span><span class="ph">Official</span> instructions come before this page.</p>
       <p class="calls"><a href="tel:911"><b>911</b>Life in danger</a><a href="tel:+19736945533"><b>973-694-5533</b>Emergency line</a><a href="tel:+19736940401"><b>973-694-0401</b>Non-emergency</a></p></div>
   </section>
 
-  <section id="warnings" class="card"><div class="hd"><h2>Official warnings</h2><p class="soft small" id="alnote">Loading warnings.</p></div>
+  <section id="warnings" class="card" data-in="dash"><div class="hd"><h2>Official warnings</h2><p class="soft small" id="alnote">Loading warnings.</p></div>
     <div class="flag" id="alold" hidden></div><div class="als" id="alerts"></div></section>
 
   <div class="deck">
-    <section id="rivers" class="card"><h2>River levels</h2>
+    <section id="rivers" class="card" data-in="dash"><h2>River levels</h2>
       <p class="soft small">Two rivers, two peaks. One falling doesn't mean it's over.</p>
       <div id="riverlist"><p>Loading river levels.</p></div>
     </section>
 
-    <div class="mid"><section id="map-card" class="card"><div class="hd"><h2>Flood map</h2>
+    <div class="mid"><section id="map-card" class="card" data-in="dash map"><div class="hd"><h2>Flood map</h2>
         <div class="seg" role="group" aria-label="Flood shading"><button type="button" data-flood="now" aria-pressed="true">Now</button><button type="button" data-flood="peak" aria-pressed="false">Forecast peak</button><button type="button" data-flood="off" aria-pressed="false">No shading</button></div>
         <div class="seg" role="group" aria-label="Map background"><button type="button" data-base="photo" aria-pressed="true">Aerial</button><button type="button" data-base="topo" aria-pressed="false">Street map</button></div></div>
       <div id="sample" class="flag" hidden>Preview with sample reports. They aren't real.</div>
-      <div id="tapmsg" class="flag" role="status" hidden>Tap the flooded road on the map.</div>
+      <div id="tapmsg" class="flag" hidden><span role="status">Tap the flooded road on the map.</span><button type="button" id="tapcancel">Cancel</button></div>
       <div id="mapmsg" class="flag" role="status" hidden></div><p id="repmsg" role="status"></p>
       <div class="mapbox"><div id="map" role="application" aria-label="Map of flood shading, river gauges, roads and reports around Lincoln Park"></div>
         <div class="tools"><button type="button" id="locate">My location</button><button type="button" id="reset">Whole area</button></div>
+        <a id="openmap" href="#map-card"><span>Open the full map</span></a>
         <details id="panel"><summary>Layers and legend</summary><ul>
           <li><label><input type="checkbox" data-layer="flood" checked><i class="k flood"></i><span>NWS flood map<small>Modeled, not live flooding</small></span></label></li>
           <li><label><input type="checkbox" data-layer="gauges" checked><i class="k gauge"></i><span>River gauges<small>Observed</small></span></label></li>
@@ -68,39 +70,40 @@
           <p id="formmsg" role="status"></p><div class="acts"><button class="btn" id="send">Send report</button><button class="btn quiet" type="button" id="repcancel">Cancel</button></div>
           <p class="small soft">We don't ask your name. The spot you tap is public for 6 hours.</p>
         </form></div>
-      <p class="soft small" id="floodnote"></p><p class="small" id="floodbad" hidden>The flood map couldn't load. That doesn't mean there is no flooding.</p>
+      <p class="soft small" id="floodnote"></p><p class="soft small" id="floodshort"></p><p class="small" id="floodbad" hidden>The flood map couldn't load. That doesn't mean there is no flooding.</p>
     </section>
-      <section id="whatsnext" class="card"><h2>What's next</h2><ol id="next" class="next"></ol><p id="nonext" hidden>No river peaks or listed road levels are ahead in the forecast.</p>
+      <section id="whatsnext" class="card" data-in="outlook"><h2>What's next</h2><ol id="next" class="next"></ol><p id="nonext" hidden>No river peaks or listed road levels are ahead in the forecast.</p>
         <details id="nextmore" hidden><summary>Later</summary><ol id="nextrest" class="next"></ol></details></section>
     </div>
 
-    <section id="weather" class="card side"><h2>Weather and rain</h2>
-        <p id="wxnow">Loading weather.</p>
+    <section id="weather" class="card side" data-in="dash outlook"><h2><span class="t1">Weather and rain</span><span class="t2">Radar</span></h2>
+        <div class="wxa"><p id="wxnow">Loading weather.</p>
         <h3>Rain in Lincoln Park <span class="tag observed">Observed</span></h3><dl class="nums" id="fell"></dl>
         <h3>Rain coming <span class="tag forecast">Forecast</span></h3><dl class="nums" id="coming"></dl>
-        <p class="small" id="wxsub"></p><p id="cold" hidden></p>
-        <div id="radar"></div>
+        <p class="small" id="wxsub"></p><p id="cold" hidden></p></div>
+        <div class="wxb"><div id="radar"></div>
         <div class="rrow"><button class="btn quiet" type="button" id="rplay" hidden>Play the past hour</button><span class="small soft" id="rtime">Loading radar.</span></div>
         <p class="soft small">Blue and green are lighter rain, yellow is heavy, red is very heavy. <a href="https://radar.weather.gov/station/kdix/standard">Full radar</a></p>
-        <p class="soft small" id="rsrc"></p>
+        </div><p class="soft small" id="rsrc"></p>
     </section>
   </div>
 
   <div class="pair" id="outlook">
-    <section class="card"><div class="hd"><h2>Rain and river levels</h2>
+    <section class="card" id="chart-card" data-in="outlook"><div class="hd"><h2>Rain and river levels</h2>
         <div class="seg" role="group" aria-label="Rivers to show"><button type="button" data-view="all" aria-pressed="true">All</button><button type="button" data-view="PPPN4" aria-pressed="false">Pompton</button><button type="button" data-view="SIGN4" aria-pressed="false">Singac</button><button type="button" data-view="PINN4" aria-pressed="false">Pine Brook</button></div></div>
       <div class="key" id="bigkey"></div>
       <div class="ch"><svg id="big" role="img" aria-label="Rain and river levels from 72 hours ago to 72 hours ahead. The same numbers are in the table below."></svg><div class="tip"></div></div>
       <details id="bigd"><summary>See the numbers</summary><div class="scroll" id="bigtable"></div></details></section>
-    <section class="card"><h2>Next three days</h2><p class="soft small"><span class="tag forecast">Forecast</span> Highest river levels in each period. More rain than forecast would raise them.</p>
+    <section class="card" id="days-card" data-in="outlook"><h2>Next three days</h2><p class="soft small"><span class="tag forecast">Forecast</span> Highest river levels in each period. More rain than forecast would raise them.</p>
       <div id="days" class="days"></div></section>
   </div>
 
   <div class="pair" id="impacts">
-    <section class="card" id="road-list"><h2>Road impacts</h2>
+    <section class="card" id="avoid-card" data-in="dash"><h2>Roads to avoid</h2><p class="soft small"><span class="tag calculated">Calculated</span> From river levels. Not confirmed closures.</p><div id="avoid"></div><a class="more" href="#road-list" id="avoidall">Road times and trigger levels</a></section>
+    <section class="card" id="road-list" data-in="outlook"><h2>Road impacts</h2>
       <p class="soft small"><span class="tag calculated">Calculated</span> The trigger levels are the National Weather Service's. The times are this page's estimates, read between the forecast's six-hour steps. These aren't confirmed closures, and roads can close earlier.</p>
       <div id="roads"></div></section>
-    <div class="stack"><section class="card" id="reports"><h2>Closures and reports</h2>
+    <div class="stack"><section class="card" id="reports" data-in="reports"><h2>Closures and reports</h2>
       <p class="soft small"><span class="tag official">Official</span> closures name their source. <span class="tag community">Community</span> reports come from neighbors and aren't confirmed.</p>
       <ul id="closures"></ul><p id="noclose"></p>
       <p id="reperr" class="flag" hidden>Reports couldn't be loaded. Some may be missing.</p>
@@ -108,21 +111,21 @@
         <p id="repoff" hidden>Community reports aren't switched on yet. For now, call Lincoln Park's non-emergency line at <a href="tel:+19736940401">973-694-0401</a>.</p>
         <button class="btn" id="start" type="button" aria-pressed="false" hidden>Report flooding</button>
         <p class="small soft">Report only from somewhere safe, and don't go out to check. Emergency services don't see these reports. If someone is in danger, call 911.</p></div></section>
-    <section class="card"><h2>What this page can't tell you</h2><ul class="limits">
+    <section class="card" id="limits" data-in="reports"><h2>What this page can't tell you</h2><ul class="limits">
       <li>Beaver Dam Brook, storm drains and street flooding have no official forecast. They can flood before either river does.</li>
       <li>Flood shading comes from NWS maps made ahead of time for set river levels. It isn't a live picture.</li>
       <li>It doesn't get dam release notices. It can only show the flow just below Charlotteburg Reservoir.</li>
       <li>It adds to official warnings and doesn't replace them.</li></ul></section></div>
   </div>
 
-  <section class="card" id="future"><h2>Future assumptions</h2>
+  <section class="card" id="future" data-in="outlook"><h2>Future assumptions</h2>
     <p class="soft">If one thing changes, this is what it would likely mean. It doesn't say how likely each "if" is. Rows marked <span class="tag experimental">Experimental</span> are this page's own rough math.</p>
     <div id="ifs"><p>Loading.</p></div></section>
 
-  <section class="card" id="src"><h2>Sources and system status</h2><div class="scroll" id="sources"></div>
+  <section class="card" id="src" data-in="reports"><h2>Sources and system status</h2><div class="scroll" id="sources"></div>
       <p class="small soft">USGS readings are provisional and can be corrected later. Background: <a href="https://apps.dtic.mil/sti/pdfs/ADA058155.pdf">1978 Charlotteburg Dam inspection</a>, <a href="https://nj.gov/dep/njgs/pricelst/tmemo/tm18-1.pdf">state report on 2012 reservoir releases</a>, <a href="https://rstudio-pubs-static.s3.amazonaws.com/809195_d98adbf3c1df44eaa5e3113d3f4f83db.html">Newark's August 2021 releases</a>, <a href="https://lincolnpark.org/244/Flood-Gauge-Sites">Lincoln Park flood information</a>.</p></section>
 </main>
 <noscript><p class="w">This page needs JavaScript. Check <a href="https://water.noaa.gov/gauges/pppn4">the Pompton River</a> and <a href="https://water.noaa.gov/gauges/sign4">the Passaic River</a> on the National Weather Service site.</p></noscript>
-<script type="module" src="./dashboard.js?v=20261225g"></script>
+<script type="module" src="./dashboard.js?v=20261226a"></script>
 </body>
 </html>

@@ -5,6 +5,7 @@ import * as S from './status.js';
 import * as MAP from './map.js';
 import * as OUT from './outlook.js';
 import * as CHART from './chart.js';
+import {phone} from './views.js';
 import {$,F,H,esc,ft,full,hm,icon,listed,pill,quarter,span,tag,when} from './util.js';
 
 const NOTICES='https://forecast.weather.gov/showsigwx.php?warnzone=NJZ008&warncounty=NJC027&firewxzone=NJZ008&local_place1=Lincoln+Park+NJ&product1=Flood+Warning&lat=40.9243&lon=-74.3021';
@@ -28,6 +29,8 @@ function status(d,M){
  $('status').className=`status is-${o.tone}`;
  $('flag').innerHTML=`${icon(o.tone,34)}<b>${esc(o.label)}</b>`;
  $('head').textContent=o.head;$('sub').textContent=o.sub;$('act').textContent=o.act;
+ const arrow={rising:'\u2191',falling:'\u2193',steady:'\u2192'};
+ $('strip').innerHTML=Object.values(M).map(g=>{const old=!g.now||g.age>S.LIMIT.reading;return `<a href="#t${g.id}" data-jump="${g.id}"><span>${esc(g.at)}</span><b>${icon(old?'gray':TONE[g.nc],12)}${g.now?`${g.now[1].toFixed(1)} ft`:'No data'}</b><small>${old?g.now?'Old reading':'':`${arrow[g.trend]} ${g.trend}`}</small></a>`}).join('');
 }
 
 function warnings(d){
@@ -35,20 +38,20 @@ function warnings(d){
  // Newer statements for the same river come first. Earlier ones stay available below them.
  for(const x of [...it].sort((p,q)=>Date.parse(q.issued)-Date.parse(p.issued))){const k=x.gauge?x.event+x.gauge:x.event+said(x.text,'WHERE');groups.set(k,[...(groups.get(k)||[]),x])}
  const order=it.map(x=>[...groups.values()].find(g=>g.includes(x))).filter((g,i,l)=>l.indexOf(g)===i);
- $('alnote').innerHTML=at?`${tag('Official')} The wording is the National Weather Service's. Checked ${full(at)}.${a.total>it.length?` It listed ${+a.total} flood notices for the county; the ${it.length} for this area are here.`:''} <a href="${NOTICES}">See all current notices</a>`
+ $('alnote').innerHTML=at?`${tag('Official')} <span class="wide">The wording is the National Weather Service's. </span>Checked ${full(at)}.<span class="wide">${a.total>it.length?` It listed ${+a.total} flood notices for the county; the ${it.length} for this area are here.`:''}</span> <a href="${NOTICES}">See all ${a.total>1?`${+a.total} `:''}current notices</a>`
   :`Warnings couldn't be loaded. <a href="https://www.weather.gov/phi">Check the National Weather Service</a>.`;
  $('alold').hidden=!(at&&now-at>S.LIMIT.warnings);$('alold').textContent=at?`This list is ${span(now-at)} old. Check for newer warnings.`:'';
  const body=x=>`<pre>${esc(x.headline)}\n\n${esc(x.text.replace(/([^\n])\n(?=[^\n*-])/g,'$1 '))}</pre>`;
  $('alerts').innerHTML=order.map((g,i)=>{
   const x=g[0],G=GAUGES[x.gauge],what=said(x.text,'WHAT'),where=said(x.text,'WHERE'),end=Date.parse(x.ends),due=Date.parse(x.nextBy);
   const tone=/watch|advisory/i.test(x.event)?'yellow':'red',late=end&&end<now?'This notice has expired. Check for a newer one.':due&&due<now?'A newer statement was due by now. Check for it.':'';
-  return `<article class="al"><h3>${pill(tone,`${x.event}: ${G?`${G.river} ${G.place}`:'Morris County area'}`)}</h3><p>${esc(what||x.headline)}</p>${G||!where?'':`<p class="small">Where: ${esc(where)}</p>`}<p class="soft small">Issued ${full(Date.parse(x.issued))}. ${end?`Ends ${full(end)}.`:'Until further notice.'}</p>${late?`<div class="flag">${late}</div>`:''}
-  <details id="al${i}"><summary>Read the full text</summary>${body(x)}${g.slice(1).map(y=>`<p class="soft small">Earlier statement, issued ${full(Date.parse(y.issued))}</p>${body(y)}`).join('')}</details></article>`}).join('')||(at?'<p>No active flood notices were listed at that time.</p>':'');
+  return `<article class="al"><h3>${pill(tone,`${x.event}: ${G?`${G.river} ${G.place}`:'Morris County area'}`)}</h3><p>${esc(what||x.headline)}</p>${G||!where?'':`<p class="small">Where: ${esc(where)}</p>`}<p class="soft small wide">Issued ${full(Date.parse(x.issued))}. ${end?`Ends ${full(end)}.`:'Until further notice.'}</p>${late?`<div class="flag">${late}</div>`:''}
+  <details id="al${i}"><summary><span class="wide">Read the full text</span><span class="ph">Full text. Issued ${(now-Date.parse(x.issued)<12*H?hm:when)(Date.parse(x.issued))}${end?`, ends ${when(end)}`:''}</span></summary>${body(x)}${g.slice(1).map(y=>`<p class="soft small">Earlier statement, issued ${full(Date.parse(y.issued))}</p>${body(y)}`).join('')}</details></article>`}).join('')||(at?'<p>No active flood notices were listed at that time.</p>':'');
 }
 
 // A drawing of the gauge post: foot marks, the official stages, the water now and the forecast peak.
 function post(g){
- const top=g.top?.[1],now=g.now?.[1],v=[now,top].filter(Number.isFinite),lo=Math.floor(Math.min(g.st.action-1,...v)-.5),hi=Math.ceil(Math.max(g.st.major+.5,...v)+.3),Hh=176,Y=x=>8+(hi-x)/(hi-lo)*(Hh-16),step=hi-lo>14?2:1;
+ const top=g.top?.[1],now=g.now?.[1],v=[now,top].filter(Number.isFinite),lo=Math.floor(Math.min(g.st.action-1,...v)-.5),hi=Math.ceil(Math.max(g.st.major+.5,...v)+.3),Hh=phone.matches?138:176,Y=x=>8+(hi-x)/(hi-lo)*(Hh-16),step=hi-lo>14?2:1;
  let s='';
  if(now!=null)s+=`<rect x="0" y="${Y(now)}" width="26" height="${Hh-Y(now)}" fill="var(--accent)" opacity=".3"/>`;
  s+=`<rect x="12" y="8" width="14" height="${Hh-16}" fill="#EEF4F8"/>`;
@@ -62,10 +65,10 @@ function gauge(g){
  const n=g.now,p=g.top&&g.pk&&g.top[1]>g.pk[1]?g.top:g.pk,past=n&&p&&p[0]<=n[0],pc=p&&S.cat(g,p[1]),old=n&&g.age>S.LIMIT.reading;
  const arrow={rising:'M8 2 14 9H10V14H6V9H2Z',falling:'M8 14 2 7H6V2H10V7H14Z',steady:'M14 8 7 2V6H2V10H7V14Z'}[g.trend];
  const conf=g.fast?['Low',`the river is already ${n[1]>g.fast[1]+.02?'above':'close to'} the ${ft(g.fast[1])} ft forecast for ${when(g.fast[0])}, and still rising`]:g.issued&&Date.now()-g.issued>12*H?['Low',`the forecast is ${span(Date.now()-g.issued)} old`]:['Medium','the river is tracking the forecast, but more rain would change it'];
- const flags=[old?`This reading is ${span(g.age)} old.`:'',g.fast?`Running ahead of the forecast: ${ft(n[1])} ft at ${when(n[0])}, against ${ft(g.fast[1])} ft forecast for ${when(g.fast[0])}.`:g.over&&g.trend==='rising'?'Above its forecast peak and still rising.':'',g.issued&&Date.now()-g.issued>S.LIMIT.forecast?`The forecast is ${span(Date.now()-g.issued)} old.`:''].filter(Boolean);
+ const flags=[old?`This reading is ${span(g.age)} old.`:'',S.jumpNote(g.jumps),g.fast?`Running ahead of the forecast: ${ft(n[1])} ft at ${when(n[0])}, against ${ft(g.fast[1])} ft forecast for ${when(g.fast[0])}.`:g.over&&g.trend==='rising'?'Above its forecast peak and still rising.':'',g.issued&&Date.now()-g.issued>S.LIMIT.forecast?`The forecast is ${span(Date.now()-g.issued)} old.`:''].filter(Boolean);
  return `<article class="g">${post(g)}<div><h3>${esc(g.river)} <span>${esc(g.place)}</span></h3>
  <p class="lvl"><b>${n?n[1].toFixed(2):'No data'}</b>${n?' ft':''}</p>
- ${n?`<p class="trend"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="${arrow}" fill="currentColor"/></svg>${g.trend==='steady'?'Steady':`${g.trend==='rising'?'Rising':'Falling'} ${Math.abs(g.rate).toFixed(2)} ft an hour`}</p>${pill(TONE[g.nc],WORD[g.nc])}<p class="soft small">${tag('Observed')} ${when(n[0])}</p>`:'<p class="soft small">No reading doesn\'t mean no risk.</p>'}
+ ${n?`<p class="trend"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="${arrow}" fill="currentColor"/></svg>${g.trend==='steady'?'Steady':`${g.trend==='rising'?'Rising':'Falling'} ${Math.abs(g.rate).toFixed(2)} ft/hr`}</p>${pill(TONE[g.nc],WORD[g.nc])}<p class="soft small">${tag('Observed')} ${when(n[0])}</p>`:'<p class="soft small">No reading doesn\'t mean no risk.</p>'}
  <p class="pk">${p?`<b>${past?'Forecast peak was':n&&n[1]>p[1]+.02&&g.trend!=='rising'?'Highest forecast ahead':g.held?'Forecast to reach':'Forecast peak'} ${p[1].toFixed(1)}&nbsp;ft</b>, ${when(p[0]).replaceAll(' ','&nbsp;')}${g.held&&!past?', and stay there':''}<br><span class="soft small">${tag('Forecast')} ${WORD[pc]}</span>`:'<b>No current forecast</b>'}</p></div>
  ${flags.map(f=>`<div class="flag">${esc(f)}</div>`).join('')}
  <details id="t${g.id}"><summary>Forecast and stages</summary>${p?`<p class="small"><b>Forecast confidence: ${conf[0]}.</b> This page's judgment, because ${esc(conf[1])}. Issued ${full(g.issued)}.</p>`:''}
@@ -79,6 +82,10 @@ function roads(M){
  const table=a=>`<table class="rows"><thead><tr><th>Estimated time</th><th>Road or area</th><th>What NWS lists</th><th>Gauge level</th></tr></thead><tbody>${a.map(tr).join('')}</tbody></table>`;
  const main=rows.filter(r=>r.k!==3),rest=rows.filter(r=>r.k===3);
  $('roads').innerHTML=(main.length?table(main):'<p>No listed road level is reached or forecast. Streets can still flood.</p>')+(rest.length?`<details id="rest"><summary>${rest.length} more that the forecast doesn't reach</summary>${table(rest)}</details>`:'');
+ // The phone dashboard shows a short list first: Lincoln Park, then levels reached now, then ones the river has dropped below, then what's next.
+ const near=[...main].filter(r=>r.k<2).sort((a,b)=>/Lincoln Park/.test(b.name+b.what)-/Lincoln Park/.test(a.name+a.what)||a.k-b.k||a.was-b.was||(a.k?a.o-b.o:b.o-a.o));
+ $('avoid').innerHTML=near.length?`<ul>${near.slice(0,6).map(r=>`<li>${icon(tone[r.k],14)}<div><b>${esc(r.name)}</b><span>${esc(r.what)}. ${esc(r.t)}.</span></div></li>`).join('')}</ul>`:main.length?'<p>River data is missing, so road times can\'t be worked out. That doesn\'t mean roads are clear.</p>':'<p>No listed road level is reached or forecast. Streets can still flood.</p>';
+ $('avoidall').textContent=near.length>6?`All ${near.length} roads, with times`:'Road times and trigger levels';
  $('roads').onclick=e=>{const b=e.target.closest('[data-road]');if(b)MAP.show(rows[b.dataset.road].lines)};
  return rows;
 }
@@ -123,9 +130,12 @@ async function weather(){
 }
 const clock=()=>{$('clock').textContent=F(Date.now(),{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})};
 $('riverlist').onclick=e=>{const b=e.target.closest('[data-spot]');if(b)MAP.show(M[b.dataset.spot].spot)};
+// The three levels in the phone's status box open that river's card.
+$('strip').onclick=e=>{const a=e.target.closest('[data-jump]');if(!a)return;e.preventDefault();$(`t${a.dataset.jump}`).closest('.g').scrollIntoView({block:'start',behavior:'smooth'})};
 clock();setInterval(clock,1e4);
 MAP.start();OUT.start();CHART.start();load();weather();
 // Rivers and warnings every 5 minutes, weather every 15, and nothing while the page is in the background.
 setInterval(()=>document.hidden||load(),3e5);setInterval(()=>document.hidden||weather(),9e5);
 setInterval(()=>{if(D){M=S.build(D);fresh(D,M);status(D,M)}},6e4);
+phone.addEventListener('change',()=>{if(D)render()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;clock();if(Date.now()-last>12e4)load();if(!W||Date.now()-Date.parse(W.checkedAt)>9e5)weather()});

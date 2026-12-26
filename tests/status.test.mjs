@@ -6,7 +6,7 @@ import {readFileSync} from 'node:fs';
 import {GAUGES} from '../gauges.js';
 import {ROADS} from '../roads.js';
 import {readFeeds,said} from '../feeds.js';
-import {active,blind,build,cat,gaps,overall,roadRows,upcoming} from '../status.js';
+import {active,blind,build,cat,gaps,jumpNote,jumps,overall,roadRows,upcoming} from '../status.js';
 
 const flood=JSON.parse(readFileSync(new URL('./flood-dec-25.json',import.meta.url)));
 const NOW=Date.parse(flood.checkedAt),copy=()=>structuredClone(flood),H=36e5;
@@ -52,3 +52,16 @@ test('each warning goes to the river in its own WHERE line',async()=>{
  const real=globalThis.fetch;globalThis.fetch=async u=>({ok:true,json:async()=>/alerts/.test(u)?{features}:{features:[],data:[]}});
  try{const {alerts}=await readFeeds({tries:1});assert.deepEqual(alerts.items.map(x=>[x.event,x.gauge]),[['Flood Warning','PINN4'],['Flood Warning','SIGN4'],['Flood Advisory',null]]);assert.equal(alerts.total,4);assert.equal(said(alerts.items[0].text,'WHERE'),'Passaic River at Pine Brook.')}finally{globalThis.fetch=real}
 });
+
+// The Pine Brook gauge on Dec 25, 2026: a steady rise, a 0.50 ft drop in 15 minutes, then the same steady rise.
+const Q=9e5,series=a=>a.map((v,i)=>[NOW-(a.length-1-i)*Q,v]),RISE=[21.38,21.4,21.42,21.44,21.45,21.47,21.48,21.49,21.51,21.52];
+const withPine=a=>{const d=copy();d.gauges.PINN4.observed=series(a).map(([t,v])=>[new Date(t).toISOString(),v]);return build(d,NOW).PINN4};
+test('a sudden drop is flagged at once and left out of the trend',()=>{
+ for(const tail of [[21.02],[21.02,21.03,21.05]]){const g=withPine([...RISE,...tail]);assert.equal(g.jumps.length,1);assert.ok(Math.abs(g.jumps[0].s+.5)<.001);assert.equal(g.trend,'rising');assert.ok(g.rate<.1);assert.match(jumpNote(g.jumps),/^Sudden 0\.50 ft drop/)}
+});
+test('a fast real rise is never flagged or slowed down',()=>{
+ const start=withPine([15,15.02,15.04,15.06,15.08,15.4]);assert.equal(start.jumps.length,0);assert.ok(start.rate>.3);
+ assert.equal(withPine([12,12.1,12.25,12.6,12.99,13.39,13.77,14.12]).jumps.length,0);
+ for(const id in flood.gauges)assert.equal(jumps(build(flood,NOW)[id].o).length,0,id);
+});
+test('one bad reading that comes straight back gets no note',()=>{const g=withPine([...RISE,19,21.55,21.57,21.58]);assert.equal(jumpNote(g.jumps),'');assert.equal(g.trend,'rising')});

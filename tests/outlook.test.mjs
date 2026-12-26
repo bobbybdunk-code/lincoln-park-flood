@@ -2,7 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-globalThis.location={search:''};
+globalThis.location={search:'',hash:''};
+globalThis.matchMedia=()=>({matches:false,addEventListener(){}});globalThis.addEventListener=()=>{};
+globalThis.document={querySelectorAll:()=>[],addEventListener(){},body:{dataset:{}}};
 const {days,fallen,flow,level,rainfall,whatIfs}=await import('../outlook.js');
 const {build,roadRows}=await import('../status.js');
 const {step}=await import('../map.js');

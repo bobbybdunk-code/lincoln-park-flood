@@ -69,6 +69,10 @@ The first rule that applies wins.
 | Gray | A river level, river forecast or warning list is missing or old |
 | Green | Everything loaded, everything current, and no flooding forecast |
 
+## Sudden gauge jumps
+
+When a reading steps by 0.25 ft or more in one interval and the readings around it barely move, the page flags it, leaves it out of the trend, and says the true level is uncertain. A rise is flagged only once later readings settle, so a real fast rise is never played down.
+
 ## Labels
 
 Every value says what kind it is: **Observed** (measured), **Forecast** (NWS), **Official** (announced by an agency), **Modeled** (NWS flood maps), **Calculated** (this page's road times), **Experimental** (this page's rough what-ifs) or **Community** (a neighbor's report).
@@ -111,6 +115,7 @@ A row disappears when its data is missing or old.
 - `map.js`: the flood map and report box
 - `outlook.js`: rain, the three-day cards, radar and the If/Then table
 - `chart.js`: the rain and river timeline
+- `views.js`: the four phone views and the bar at the bottom
 - `util.js`: dates, icons and labels
 - `roads.js`: road triggers and road lines
 - `config.js`: the address of the report storage
