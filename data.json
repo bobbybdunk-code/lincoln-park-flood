@@ -1,82 +1,10 @@
 {
  "mode": "live",
- "checkedAt": "2026-12-25T21:58:27Z",
+ "checkedAt": "2026-12-26T02:24:00Z",
  "errors": [],
  "gauges": {
   "PPPN4": {
    "observed": [
-    [
-     "2026-12-22T22:00:00Z",
-     9.35
-    ],
-    [
-     "2026-12-22T22:15:00Z",
-     9.35
-    ],
-    [
-     "2026-12-22T22:30:00Z",
-     9.35
-    ],
-    [
-     "2026-12-22T22:45:00Z",
-     9.35
-    ],
-    [
-     "2026-12-22T23:00:00Z",
-     9.35
-    ],
-    [
-     "2026-12-22T23:15:00Z",
-     9.35
-    ],
-    [
-     "2026-12-22T23:30:00Z",
-     9.34
-    ],
-    [
-     "2026-12-22T23:45:00Z",
-     9.34
-    ],
-    [
-     "2026-12-23T00:00:00Z",
-     9.33
-    ],
-    [
-     "2026-12-23T00:15:00Z",
-     9.32
-    ],
-    [
-     "2026-12-23T00:30:00Z",
-     9.32
-    ],
-    [
-     "2026-12-23T00:45:00Z",
-     9.31
-    ],
-    [
-     "2026-12-23T01:00:00Z",
-     9.31
-    ],
-    [
-     "2026-12-23T01:15:00Z",
-     9.31
-    ],
-    [
-     "2026-12-23T01:30:00Z",
-     9.3
-    ],
-    [
-     "2026-12-23T01:45:00Z",
-     9.3
-    ],
-    [
-     "2026-12-23T02:00:00Z",
-     9.3
-    ],
-    [
-     "2026-12-23T02:15:00Z",
-     9.3
-    ],
     [
      "2026-12-23T02:30:00Z",
      9.3
@@ -1152,18 +1080,90 @@
     [
      "2026-12-25T21:30:00Z",
      18.42
+    ],
+    [
+     "2026-12-25T21:45:00Z",
+     18.41
+    ],
+    [
+     "2026-12-25T22:00:00Z",
+     18.4
+    ],
+    [
+     "2026-12-25T22:15:00Z",
+     18.4
+    ],
+    [
+     "2026-12-25T22:30:00Z",
+     18.37
+    ],
+    [
+     "2026-12-25T22:45:00Z",
+     18.35
+    ],
+    [
+     "2026-12-25T23:00:00Z",
+     18.33
+    ],
+    [
+     "2026-12-25T23:15:00Z",
+     18.3
+    ],
+    [
+     "2026-12-25T23:30:00Z",
+     18.26
+    ],
+    [
+     "2026-12-25T23:45:00Z",
+     18.22
+    ],
+    [
+     "2026-12-26T00:00:00Z",
+     18.18
+    ],
+    [
+     "2026-12-26T00:15:00Z",
+     18.14
+    ],
+    [
+     "2026-12-26T00:30:00Z",
+     18.09
+    ],
+    [
+     "2026-12-26T00:45:00Z",
+     18.05
+    ],
+    [
+     "2026-12-26T01:00:00Z",
+     18.02
+    ],
+    [
+     "2026-12-26T01:15:00Z",
+     17.99
+    ],
+    [
+     "2026-12-26T01:30:00Z",
+     17.96
+    ],
+    [
+     "2026-12-26T01:45:00Z",
+     17.93
+    ],
+    [
+     "2026-12-26T02:00:00Z",
+     17.92
+    ],
+    [
+     "2026-12-26T02:15:00Z",
+     17.9
     ]
    ],
    "forecast": {
-    "issued": "2026-12-25T19:25:00Z",
+    "issued": "2026-12-26T01:14:00Z",
     "points": [
      [
-      "2026-12-26T00:00:00Z",
-      17.3
-     ],
-     [
       "2026-12-26T06:00:00Z",
-      16
+      16.7
      ],
      [
       "2026-12-26T12:00:00Z",
@@ -1203,85 +1203,17 @@
      ],
      [
       "2026-12-28T18:00:00Z",
-      13.5
+      14
+     ],
+     [
+      "2026-12-29T00:00:00Z",
+      15.3
      ]
     ]
    }
   },
   "SIGN4": {
    "observed": [
-    [
-     "2026-12-22T22:00:00Z",
-     5.03
-    ],
-    [
-     "2026-12-22T22:15:00Z",
-     5.03
-    ],
-    [
-     "2026-12-22T22:30:00Z",
-     5.03
-    ],
-    [
-     "2026-12-22T22:45:00Z",
-     5.02
-    ],
-    [
-     "2026-12-22T23:00:00Z",
-     5.02
-    ],
-    [
-     "2026-12-22T23:15:00Z",
-     5.03
-    ],
-    [
-     "2026-12-22T23:30:00Z",
-     5.02
-    ],
-    [
-     "2026-12-22T23:45:00Z",
-     5.01
-    ],
-    [
-     "2026-12-23T00:00:00Z",
-     5.01
-    ],
-    [
-     "2026-12-23T00:15:00Z",
-     5.01
-    ],
-    [
-     "2026-12-23T00:30:00Z",
-     5.01
-    ],
-    [
-     "2026-12-23T00:45:00Z",
-     5.01
-    ],
-    [
-     "2026-12-23T01:00:00Z",
-     5
-    ],
-    [
-     "2026-12-23T01:15:00Z",
-     5
-    ],
-    [
-     "2026-12-23T01:30:00Z",
-     4.99
-    ],
-    [
-     "2026-12-23T01:45:00Z",
-     5
-    ],
-    [
-     "2026-12-23T02:00:00Z",
-     4.99
-    ],
-    [
-     "2026-12-23T02:15:00Z",
-     4.98
-    ],
     [
      "2026-12-23T02:30:00Z",
      4.98
@@ -2361,34 +2293,98 @@
     [
      "2026-12-25T21:45:00Z",
      10.48
+    ],
+    [
+     "2026-12-25T22:00:00Z",
+     10.52
+    ],
+    [
+     "2026-12-25T22:15:00Z",
+     10.55
+    ],
+    [
+     "2026-12-25T22:30:00Z",
+     10.57
+    ],
+    [
+     "2026-12-25T22:45:00Z",
+     10.58
+    ],
+    [
+     "2026-12-25T23:00:00Z",
+     10.59
+    ],
+    [
+     "2026-12-25T23:15:00Z",
+     10.6
+    ],
+    [
+     "2026-12-25T23:30:00Z",
+     10.67
+    ],
+    [
+     "2026-12-25T23:45:00Z",
+     10.68
+    ],
+    [
+     "2026-12-26T00:00:00Z",
+     10.7
+    ],
+    [
+     "2026-12-26T00:15:00Z",
+     10.7
+    ],
+    [
+     "2026-12-26T00:30:00Z",
+     10.74
+    ],
+    [
+     "2026-12-26T00:45:00Z",
+     10.76
+    ],
+    [
+     "2026-12-26T01:00:00Z",
+     10.78
+    ],
+    [
+     "2026-12-26T01:15:00Z",
+     10.79
+    ],
+    [
+     "2026-12-26T01:30:00Z",
+     10.81
+    ],
+    [
+     "2026-12-26T01:45:00Z",
+     10.81
+    ],
+    [
+     "2026-12-26T02:00:00Z",
+     10.84
     ]
    ],
    "forecast": {
-    "issued": "2026-12-25T19:25:00Z",
+    "issued": "2026-12-26T01:14:00Z",
     "points": [
      [
-      "2026-12-26T00:00:00Z",
-      10.6
-     ],
-     [
       "2026-12-26T06:00:00Z",
-      11
+      11.1
      ],
      [
       "2026-12-26T12:00:00Z",
-      11.1
+      11.3
      ],
      [
       "2026-12-26T18:00:00Z",
-      11.1
+      11.2
      ],
      [
       "2026-12-27T00:00:00Z",
-      11
+      11.2
      ],
      [
       "2026-12-27T06:00:00Z",
-      11
+      11.1
      ],
      [
       "2026-12-27T12:00:00Z",
@@ -2396,101 +2392,33 @@
      ],
      [
       "2026-12-27T18:00:00Z",
-      10.7
+      10.8
      ],
      [
       "2026-12-28T00:00:00Z",
-      10.5
-     ],
-     [
-      "2026-12-28T06:00:00Z",
-      10.4
-     ],
-     [
-      "2026-12-28T12:00:00Z",
       10.6
      ],
      [
+      "2026-12-28T06:00:00Z",
+      10.5
+     ],
+     [
+      "2026-12-28T12:00:00Z",
+      10.7
+     ],
+     [
       "2026-12-28T18:00:00Z",
-      10.9
+      11
+     ],
+     [
+      "2026-12-29T00:00:00Z",
+      11
      ]
     ]
    }
   },
   "PINN4": {
    "observed": [
-    [
-     "2026-12-22T22:00:00Z",
-     17.53
-    ],
-    [
-     "2026-12-22T22:15:00Z",
-     17.53
-    ],
-    [
-     "2026-12-22T22:30:00Z",
-     17.53
-    ],
-    [
-     "2026-12-22T22:45:00Z",
-     17.52
-    ],
-    [
-     "2026-12-22T23:00:00Z",
-     17.52
-    ],
-    [
-     "2026-12-22T23:15:00Z",
-     17.52
-    ],
-    [
-     "2026-12-22T23:30:00Z",
-     17.52
-    ],
-    [
-     "2026-12-22T23:45:00Z",
-     17.51
-    ],
-    [
-     "2026-12-23T00:00:00Z",
-     17.51
-    ],
-    [
-     "2026-12-23T00:15:00Z",
-     17.51
-    ],
-    [
-     "2026-12-23T00:30:00Z",
-     17.51
-    ],
-    [
-     "2026-12-23T00:45:00Z",
-     17.5
-    ],
-    [
-     "2026-12-23T01:00:00Z",
-     17.5
-    ],
-    [
-     "2026-12-23T01:15:00Z",
-     17.5
-    ],
-    [
-     "2026-12-23T01:30:00Z",
-     17.49
-    ],
-    [
-     "2026-12-23T01:45:00Z",
-     17.49
-    ],
-    [
-     "2026-12-23T02:00:00Z",
-     17.49
-    ],
-    [
-     "2026-12-23T02:15:00Z",
-     17.49
-    ],
     [
      "2026-12-23T02:30:00Z",
      17.48
@@ -3562,42 +3490,110 @@
     [
      "2026-12-25T21:30:00Z",
      21.22
+    ],
+    [
+     "2026-12-25T21:45:00Z",
+     21.24
+    ],
+    [
+     "2026-12-25T22:00:00Z",
+     21.26
+    ],
+    [
+     "2026-12-25T22:15:00Z",
+     21.28
+    ],
+    [
+     "2026-12-25T22:30:00Z",
+     21.3
+    ],
+    [
+     "2026-12-25T22:45:00Z",
+     21.32
+    ],
+    [
+     "2026-12-25T23:00:00Z",
+     21.34
+    ],
+    [
+     "2026-12-25T23:15:00Z",
+     21.36
+    ],
+    [
+     "2026-12-25T23:30:00Z",
+     21.38
+    ],
+    [
+     "2026-12-25T23:45:00Z",
+     21.4
+    ],
+    [
+     "2026-12-26T00:00:00Z",
+     21.42
+    ],
+    [
+     "2026-12-26T00:15:00Z",
+     21.44
+    ],
+    [
+     "2026-12-26T00:30:00Z",
+     21.45
+    ],
+    [
+     "2026-12-26T00:45:00Z",
+     21.47
+    ],
+    [
+     "2026-12-26T01:00:00Z",
+     21.48
+    ],
+    [
+     "2026-12-26T01:15:00Z",
+     21.49
+    ],
+    [
+     "2026-12-26T01:30:00Z",
+     21.51
+    ],
+    [
+     "2026-12-26T01:45:00Z",
+     21.52
+    ],
+    [
+     "2026-12-26T02:00:00Z",
+     21.02
     ]
    ],
    "forecast": {
-    "issued": "2026-12-25T19:25:00Z",
+    "issued": "2026-12-26T01:14:00Z",
     "points": [
      [
-      "2026-12-26T00:00:00Z",
-      21.1
-     ],
-     [
       "2026-12-26T06:00:00Z",
-      21.2
+      21.5
      ],
      [
       "2026-12-26T12:00:00Z",
-      21.2
+      21.5
      ],
      [
       "2026-12-26T18:00:00Z",
-      21.2
+      21.4
      ],
      [
       "2026-12-27T00:00:00Z",
-      21.2
+      21.3
      ],
      [
       "2026-12-27T06:00:00Z",
-      21.2
+      21.3
      ],
      [
       "2026-12-27T12:00:00Z",
-      21.1
+      21.2
      ],
      [
       "2026-12-27T18:00:00Z",
-      21.1
+      21.2
      ],
      [
       "2026-12-28T00:00:00Z",
@@ -3613,108 +3609,74 @@
      ],
      [
       "2026-12-28T18:00:00Z",
-      21.2
+      21.3
+     ],
+     [
+      "2026-12-29T00:00:00Z",
+      21.4
      ]
     ]
    }
   }
  },
  "alerts": {
-  "checkedAt": "2026-12-25T21:58:27Z",
+  "checkedAt": "2026-12-26T02:24:00Z",
   "total": 8,
   "items": [
    {
     "event": "Flood Warning",
     "gauge": "SIGN4",
-    "issued": "2026-12-25T05:10:00-05:00",
-    "ends": null,
-    "nextBy": "2026-12-25T17:30:00-05:00",
-    "headline": "FLOOD WARNING REMAINS IN EFFECT UNTIL FURTHER NOTICE",
-    "text": "...The Flood Warning continues for the following rivers in New\nJersey...\n\nPassaic River At Little Falls affecting Essex and Passaic Counties.\n\nPassaic River At Chatham affecting Somerset and Morris Counties.\n\nPassaic River At Pine Brook affecting Essex, Passaic and Morris\nCounties.\n\nPassaic River Above Singac affecting Essex, Passaic and Morris\nCounties.\n\nPassaic River At Millington affecting Somerset and Morris Counties.\n\n.Major flooding impacts are expected along the Passaic River through\nthis weekend.\n\nFor the Passaic River...including Chatham, Little Falls, Millington,\nPine Brook, Singac...Major flooding is forecast.\n\n* WHAT...Minor flooding is forecast.\n\n* WHERE...Passaic River at Chatham.\n\n* WHEN...Until further notice.\n\n* IMPACTS...At 6.5 feet, The Central and Bridge Avenue bridges in\nChatham Township are subject to closures. Edgewood Road is closed.\n\n* ADDITIONAL DETAILS...\n- At 4:15 AM EST Friday the stage was 5.8 feet.\n- Bankfull stage is 6.0 feet.\n- Forecast...The river is expected to rise above flood stage\ntomorrow morning and continue rising to 6.5 feet early Monday\nmorning. Additional rises are possible thereafter.\n- Flood stage is 6.0 feet.\n- Flood History...This crest compares to a previous crest of 6.4\nfeet on 01/13/2024.\n- http://www.weather.gov/safety/flood"
+    "issued": "2026-12-25T21:17:00-05:00",
+    "ends": "2026-12-27T10:00:00-05:00",
+    "nextBy": "2026-12-26T10:00:00-05:00",
+    "headline": "FLOOD WARNING NOW IN EFFECT UNTIL SUNDAY MORNING",
+    "text": "...The Flood Warning continues for the following rivers in New\nJersey...\n\nPassaic River At Millington affecting Somerset and Morris Counties.\n\nPassaic River At Little Falls affecting Passaic and Essex Counties.\n\nPassaic River At Chatham affecting Somerset and Morris Counties.\n\nPassaic River At Pine Brook affecting Passaic, Morris and Essex\nCounties.\n\nPassaic River Above Singac affecting Passaic, Morris and Essex\nCounties.\n\n.Major flooding impacts are expected along portions of the Passaic\nRiver through this weekend and potentially persisting into next week.\n\nFor the Passaic River...including Chatham, Little Falls, Millington,\nPine Brook, Singac...Major flooding is forecast.\n\n* WHAT...Minor flooding is occurring and minor flooding is forecast.\n\n* WHERE...Passaic River at Millington.\n\n* WHEN...Until Sunday morning.\n\n* IMPACTS...At 8.0 feet, Bungalow Terrace in Millington begins to\nflood. Lord Sterling Road in Millington begins to flood. Parking\nlots along Valley Road in Long Hill Township begin to flood.\n\n* ADDITIONAL DETAILS...\n- At 8:30 PM EST Friday the stage was 8.2 feet.\n- Recent Activity...The maximum river stage in the 24 hours ending\nat 8:30 PM EST Friday was 8.2 feet.\n- Forecast...The river is expected to fall below flood stage early\nSunday morning and continue falling to 7.5 feet Sunday evening.\nThe river is then expected to rise again to 7.9 feet by Monday\nevening.\n- Flood stage is 8.0 feet.\n- Flood History...This crest compares to a previous crest of 8.2\nfeet on 12/20/2023.\n- http://www.weather.gov/safety/flood"
    },
    {
     "event": "Flood Warning",
     "gauge": "SIGN4",
-    "issued": "2026-12-25T05:10:00-05:00",
+    "issued": "2026-12-25T21:17:00-05:00",
     "ends": null,
-    "nextBy": "2026-12-25T17:30:00-05:00",
+    "nextBy": "2026-12-26T10:00:00-05:00",
     "headline": "FLOOD WARNING REMAINS IN EFFECT UNTIL FURTHER NOTICE",
-    "text": "...The Flood Warning continues for the following rivers in New\nJersey...\n\nPassaic River At Little Falls affecting Essex and Passaic Counties.\n\nPassaic River At Chatham affecting Somerset and Morris Counties.\n\nPassaic River At Pine Brook affecting Essex, Passaic and Morris\nCounties.\n\nPassaic River Above Singac affecting Essex, Passaic and Morris\nCounties.\n\nPassaic River At Millington affecting Somerset and Morris Counties.\n\n.Major flooding impacts are expected along the Passaic River through\nthis weekend.\n\nFor the Passaic River...including Chatham, Little Falls, Millington,\nPine Brook, Singac...Major flooding is forecast.\n\n* WHAT...Minor flooding is occurring and moderate flooding is\nforecast.\n\n* WHERE...Passaic River above Singac.\n\n* WHEN...Until further notice.\n\n* IMPACTS...At 11.0 feet, Little Falls Road in Fairfield floods.\nFlooding increases across the Singac section of Little Falls.\n\n* ADDITIONAL DETAILS...\n- At 4:45 AM EST Friday the stage was 9.1 feet.\n- Recent Activity...The maximum river stage in the 24 hours ending\nat 4:45 AM EST Friday was 9.1 feet.\n- Forecast...The river is expected to rise to a crest of 11.3 feet\nearly tomorrow afternoon.\n- Flood stage is 8.5 feet.\n- Flood History...This crest compares to a previous crest of 11.5\nfeet on 09/03/2021.\n- http://www.weather.gov/safety/flood"
+    "text": "...The Flood Warning continues for the following rivers in New\nJersey...\n\nPassaic River At Millington affecting Somerset and Morris Counties.\n\nPassaic River At Little Falls affecting Passaic and Essex Counties.\n\nPassaic River At Chatham affecting Somerset and Morris Counties.\n\nPassaic River At Pine Brook affecting Passaic, Morris and Essex\nCounties.\n\nPassaic River Above Singac affecting Passaic, Morris and Essex\nCounties.\n\n.Major flooding impacts are expected along portions of the Passaic\nRiver through this weekend and potentially persisting into next week.\n\nFor the Passaic River...including Chatham, Little Falls, Millington,\nPine Brook, Singac...Major flooding is forecast.\n\n* WHAT...Moderate flooding is occurring and moderate flooding is\nforecast. This approaches the flood of record.\n\n* WHERE...Passaic River above Singac.\n\n* WHEN...Until further notice.\n\n* IMPACTS...At 11.0 feet, Little Falls Road in Fairfield floods.\nFlooding increases across the Singac section of Little Falls.\n\n* ADDITIONAL DETAILS...\n- At 8:45 PM EST Friday the stage was 10.8 feet.\n- Recent Activity...The maximum river stage in the 24 hours ending\nat 8:45 PM EST Friday was 10.8 feet.\n- Forecast...The river is expected to rise to a crest of 11.3 feet\ntomorrow morning, but is expected to remain in moderate flood\nstage through Monday evening.\n- Flood stage is 8.5 feet.\n- Flood History...This crest compares to a previous crest of 11.5\nfeet on 09/03/2021.\n- http://www.weather.gov/safety/flood"
    },
    {
     "event": "Flood Warning",
     "gauge": "SIGN4",
-    "issued": "2026-12-25T05:10:00-05:00",
+    "issued": "2026-12-25T21:17:00-05:00",
     "ends": null,
-    "nextBy": "2026-12-25T17:30:00-05:00",
+    "nextBy": "2026-12-26T10:00:00-05:00",
     "headline": "FLOOD WARNING REMAINS IN EFFECT UNTIL FURTHER NOTICE",
-    "text": "...The Flood Warning continues for the following rivers in New\nJersey...\n\nPassaic River At Little Falls affecting Essex and Passaic Counties.\n\nPassaic River At Chatham affecting Somerset and Morris Counties.\n\nPassaic River At Pine Brook affecting Essex, Passaic and Morris\nCounties.\n\nPassaic River Above Singac affecting Essex, Passaic and Morris\nCounties.\n\nPassaic River At Millington affecting Somerset and Morris Counties.\n\n.Major flooding impacts are expected along the Passaic River through\nthis weekend.\n\nFor the Passaic River...including Chatham, Little Falls, Millington,\nPine Brook, Singac...Major flooding is forecast.\n\n* WHAT...Moderate flooding is occurring and major flooding is\nforecast.\n\n* WHERE...Passaic River at Pine Brook.\n\n* WHEN...Until further notice.\n\n* IMPACTS...At 21.0 feet, Widespread flooding in Fairfield, including\nBloomfield Avenue. Residences between Route 80 and Route 46 flood.\nRoute 46 East in Wayne is shut down. Commercial properties on\nBloomfield Avenue in West Caldwell are flooded.\n\n* ADDITIONAL DETAILS...\n- At 4:30 AM EST Friday the stage was 20.0 feet.\n- Recent Activity...The maximum river stage in the 24 hours ending\nat 4:30 AM EST Friday was 20.0 feet.\n- Forecast...The river is expected to rise to a crest of 21.1 feet\nearly tomorrow afternoon.\n- Flood stage is 19.0 feet.\n- Flood History...This crest compares to a previous crest of 21.1\nfeet on 10/21/1996.\n- http://www.weather.gov/safety/flood"
+    "text": "...The Flood Warning continues for the following rivers in New\nJersey...\n\nPassaic River At Millington affecting Somerset and Morris Counties.\n\nPassaic River At Little Falls affecting Passaic and Essex Counties.\n\nPassaic River At Chatham affecting Somerset and Morris Counties.\n\nPassaic River At Pine Brook affecting Passaic, Morris and Essex\nCounties.\n\nPassaic River Above Singac affecting Passaic, Morris and Essex\nCounties.\n\n.Major flooding impacts are expected along portions of the Passaic\nRiver through this weekend and potentially persisting into next week.\n\nFor the Passaic River...including Chatham, Little Falls, Millington,\nPine Brook, Singac...Major flooding is forecast.\n\n* WHAT...Major flooding is occurring and major flooding is forecast.\n\n* WHERE...Passaic River at Pine Brook.\n\n* WHEN...Until further notice.\n\n* IMPACTS...At 22.0 feet, Flooding stretches up to the southern\nportions on Montville. Lower Hook Mountain Road is subject to\nclosures.\n\n* ADDITIONAL DETAILS...\n- At 8:30 PM EST Friday the stage was 21.5 feet.\n- Recent Activity...The maximum river stage in the 24 hours ending\nat 8:30 PM EST Friday was 21.5 feet.\n- Forecast...The river is expected to crest tonight then fall to\n21.0 feet Sunday evening. The river is then expected to rise\nagain to 21.4 feet by Monday evening.\n- Flood stage is 19.0 feet.\n- Flood History...This crest compares to a previous crest of 21.5\nfeet on 12/20/2023.\n- http://www.weather.gov/safety/flood"
    },
    {
     "event": "Flood Warning",
     "gauge": "SIGN4",
-    "issued": "2026-12-25T05:10:00-05:00",
-    "ends": "2026-12-27T22:00:00-05:00",
-    "nextBy": "2026-12-25T17:30:00-05:00",
-    "headline": "FLOOD WARNING REMAINS IN EFFECT UNTIL SUNDAY EVENING",
-    "text": "...The Flood Warning continues for the following rivers in New\nJersey...\n\nPassaic River At Little Falls affecting Essex and Passaic Counties.\n\nPassaic River At Chatham affecting Somerset and Morris Counties.\n\nPassaic River At Pine Brook affecting Essex, Passaic and Morris\nCounties.\n\nPassaic River Above Singac affecting Essex, Passaic and Morris\nCounties.\n\nPassaic River At Millington affecting Somerset and Morris Counties.\n\n.Major flooding impacts are expected along the Passaic River through\nthis weekend.\n\nFor the Passaic River...including Chatham, Little Falls, Millington,\nPine Brook, Singac...Major flooding is forecast.\n\n* WHAT...Minor flooding is occurring and minor flooding is forecast.\nThis approaches the flood of record.\n\n* WHERE...Passaic River at Millington.\n\n* WHEN...Until Sunday evening.\n\n* IMPACTS...At 8.5 feet, Commercial properties along Valley Road in\nLong Hill Township begin to flood.\n\n* ADDITIONAL DETAILS...\n- At 4:30 AM EST Friday the stage was 8.0 feet.\n- Recent Activity...The maximum river stage in the 24 hours ending\nat 4:30 AM EST Friday was 8.0 feet.\n- Forecast...The river is expected to rise to a crest of 8.6 feet\njust after midnight tonight. It will then fall below flood stage\nSunday evening.\n- Flood stage is 8.0 feet.\n- Flood History...This crest compares to a previous crest of 8.6\nfeet on 08/14/1942.\n- http://www.weather.gov/safety/flood"
+    "issued": "2026-12-25T21:17:00-05:00",
+    "ends": null,
+    "nextBy": "2026-12-26T10:00:00-05:00",
+    "headline": "FLOOD WARNING REMAINS IN EFFECT UNTIL FURTHER NOTICE",
+    "text": "...The Flood Warning continues for the following rivers in New\nJersey...\n\nPassaic River At Millington affecting Somerset and Morris Counties.\n\nPassaic River At Little Falls affecting Passaic and Essex Counties.\n\nPassaic River At Chatham affecting Somerset and Morris Counties.\n\nPassaic River At Pine Brook affecting Passaic, Morris and Essex\nCounties.\n\nPassaic River Above Singac affecting Passaic, Morris and Essex\nCounties.\n\n.Major flooding impacts are expected along portions of the Passaic\nRiver through this weekend and potentially persisting into next week.\n\nFor the Passaic River...including Chatham, Little Falls, Millington,\nPine Brook, Singac...Major flooding is forecast.\n\n* WHAT...Minor flooding is occurring and minor flooding is forecast.\n\n* WHERE...Passaic River at Chatham.\n\n* WHEN...Until further notice.\n\n* IMPACTS...At 6.5 feet, The Central and Bridge Avenue bridges in\nChatham Township are subject to closures. Edgewood Road is closed.\n\n* ADDITIONAL DETAILS...\n- At 8:15 PM EST Friday the stage was 6.0 feet.\n- Bankfull stage is 6.0 feet.\n- Recent Activity...The maximum river stage in the 24 hours ending\nat 8:15 PM EST Friday was 6.0 feet.\n- Forecast...The river will rise to 6.2 feet early Sunday\nafternoon. It will then fall Sunday evening. It will rise to 6.6\nfeet early Monday afternoon. It will then fall again but remain\nabove flood stage.\n- Flood stage is 6.0 feet.\n- Flood History...This crest compares to a previous crest of 6.4\nfeet on 01/13/2024.\n- http://www.weather.gov/safety/flood"
    },
    {
     "event": "Flood Warning",
     "gauge": "PPPN4",
-    "issued": "2026-12-25T16:51:00-05:00",
+    "issued": "2026-12-25T20:57:00-05:00",
     "ends": "2026-12-26T10:00:00-05:00",
-    "nextBy": "2026-12-26T05:00:00-05:00",
+    "nextBy": "2026-12-26T10:00:00-05:00",
     "headline": "FLOOD WARNING REMAINS IN EFFECT UNTIL SATURDAY MORNING",
-    "text": "...The Flood Warning continues for the following rivers in New\nJersey...\n\nPompton River At Pompton Plains affecting Passaic and Morris\nCounties.\n\nRamapo River At Pompton Lakes affecting Bergen, Passaic and Morris\nCounties.\n\nPequannock River Below Macopin Dam affecting Passaic and Morris\nCounties.\n\nWanaque River At Wanaque Dam affecting Passaic County.\n\nFor the Pompton River...including Pompton Plains...Minor flooding is\nforecast.\n\n* WHAT...Moderate flooding is occurring and minor flooding is\nforecast.\n\n* WHERE...Pompton River at Pompton Plains.\n\n* WHEN...Until Saturday morning.\n\n* IMPACTS...At 18.5 feet, Route 23, North and South, is impassable\nand closed.\n\n* ADDITIONAL DETAILS...\n- At 4:15 PM EST Friday the stage was 18.4 feet.\n- Recent Activity...The maximum river stage in the 24 hours ending\nat 4:15 PM EST Friday was 19.0 feet.\n- Forecast...The river is expected to fall below flood stage just\nafter midnight tonight and continue falling to 13.5 feet early\nMonday afternoon.\n- Flood stage is 16.0 feet.\n- Flood History...This crest compares to a previous crest of 17.9\nfeet on 10/09/2005.\n- http://www.weather.gov/safety/flood"
-   },
-   {
-    "event": "Flood Warning",
-    "gauge": "PPPN4",
-    "issued": "2026-12-25T16:51:00-05:00",
-    "ends": "2026-12-26T10:00:00-05:00",
-    "nextBy": "2026-12-26T05:00:00-05:00",
-    "headline": "FLOOD WARNING REMAINS IN EFFECT UNTIL SATURDAY MORNING",
-    "text": "...The Flood Warning continues for the following rivers in New\nJersey...\n\nPompton River At Pompton Plains affecting Passaic and Morris\nCounties.\n\nRamapo River At Pompton Lakes affecting Bergen, Passaic and Morris\nCounties.\n\nPequannock River Below Macopin Dam affecting Passaic and Morris\nCounties.\n\nWanaque River At Wanaque Dam affecting Passaic County.\n\nFor the Pompton River...including Pompton Plains...Minor flooding is\nforecast.\n\n* WHAT...Minor flooding is occurring and minor flooding is forecast.\n\n* WHERE...Ramapo River at Pompton Lakes.\n\n* WHEN...Until Saturday morning.\n\n* IMPACTS...At 12.5 feet, Several residences in Pompton Lakes, along\nRiveredge Drive, take on water.\n\n* ADDITIONAL DETAILS...\n- At 4:15 PM EST Friday the stage was 12.5 feet.\n- Recent Activity...The maximum river stage in the 24 hours ending\nat 4:15 PM EST Friday was 13.7 feet.\n- Forecast...The river is expected to fall below flood stage this\nevening and continue falling to 9.4 feet early Monday afternoon.\n- Flood stage is 11.5 feet.\n- Flood History...This crest compares to a previous crest of 13.0\nfeet on 12/24/2007.\n- http://www.weather.gov/safety/flood"
-   },
-   {
-    "event": "Flood Warning",
-    "gauge": "PPPN4",
-    "issued": "2026-12-25T16:51:00-05:00",
-    "ends": "2026-12-26T01:00:00-05:00",
-    "nextBy": "2026-12-26T01:00:00-05:00",
-    "headline": "FLOOD WARNING REMAINS IN EFFECT UNTIL LATE TONIGHT",
-    "text": "...The Flood Warning continues for the following rivers in New\nJersey...\n\nPompton River At Pompton Plains affecting Passaic and Morris\nCounties.\n\nRamapo River At Pompton Lakes affecting Bergen, Passaic and Morris\nCounties.\n\nPequannock River Below Macopin Dam affecting Passaic and Morris\nCounties.\n\nWanaque River At Wanaque Dam affecting Passaic County.\n\nFor the Pompton River...including Pompton Plains...Minor flooding is\nforecast.\n\n* WHAT...Minor flooding is occurring and minor flooding is forecast.\n\n* WHERE...Pequannock River below Macopin Dam.\n\n* WHEN...Until late tonight.\n\n* IMPACTS...At 5.5 feet, Road closures begin in both Butler and\nBloomingdale due to flooding.\n\n* ADDITIONAL DETAILS...\n- At 4:25 PM EST Friday the stage was 5.8 feet.\n- Bankfull stage is 7.0 feet.\n- Recent Activity...The maximum river stage in the 24 hours ending\nat 4:25 PM EST Friday was 6.0 feet.\n- Forecast...The river is expected to fall below flood stage late\nthis evening and continue falling to 5.3 feet early Monday\nafternoon.\n- Flood stage is 5.5 feet.\n- Flood History...This crest compares to a previous crest of 5.9\nfeet on 08/23/2021.\n- http://www.weather.gov/safety/flood"
+    "text": "...The Flood Warning continues for the following rivers in New\nJersey...\n\nPompton River At Pompton Plains affecting Passaic and Morris\nCounties.\n\nFor the Pompton River...including Pompton Plains...Minor flooding is\nforecast.\n\n* WHAT...Minor flooding is occurring and minor flooding is forecast.\n\n* WHERE...Pompton River at Pompton Plains.\n\n* WHEN...Until Saturday morning.\n\n* IMPACTS...At 18.0 feet, Pequannock Avenue at Shady Street becomes\nimpassable and blocks Roosevelt and Shady Streets. Oakwood at Shady\nStreet becomes impassable. The first evacuations begin. Flooding\noccurs on West View Road and the Lower Riverview community areas of\nWayne.\n\n* ADDITIONAL DETAILS...\n- At 8:15 PM EST Friday the stage was 18.0 feet.\n- Recent Activity...The maximum river stage in the 24 hours ending\nat 8:15 PM EST Friday was 19.0 feet.\n- Forecast...The river is expected to fall below flood stage late\ntonight and continue falling to 15.3 feet Monday evening.\n- Flood stage is 16.0 feet.\n- Flood History...This crest compares to a previous crest of 17.9\nfeet on 10/09/2005.\n- http://www.weather.gov/safety/flood"
    }
   ]
  },
  "weather": {
-  "checkedAt": "2026-12-25T21:58:28Z",
+  "checkedAt": "2026-12-26T02:24:01Z",
   "errors": [],
   "rain": {
-   "last": "2026-12-25T20:15:00Z",
-   "count": 282,
+   "last": "2026-12-26T02:15:00Z",
+   "count": 288,
    "hours": [
-    [
-     "2026-12-22T21:00:00Z",
-     0
-    ],
-    [
-     "2026-12-22T22:00:00Z",
-     0
-    ],
-    [
-     "2026-12-22T23:00:00Z",
-     0
-    ],
-    [
-     "2026-12-23T00:00:00Z",
-     0
-    ],
-    [
-     "2026-12-23T01:00:00Z",
-     0
-    ],
     [
      "2026-12-23T02:00:00Z",
      0
@@ -3982,29 +3944,41 @@
     [
      "2026-12-25T20:00:00Z",
      0
+    ],
+    [
+     "2026-12-25T21:00:00Z",
+     0
+    ],
+    [
+     "2026-12-25T22:00:00Z",
+     0
+    ],
+    [
+     "2026-12-25T23:00:00Z",
+     0
+    ],
+    [
+     "2026-12-26T00:00:00Z",
+     0
+    ],
+    [
+     "2026-12-26T01:00:00Z",
+     0
+    ],
+    [
+     "2026-12-26T02:00:00Z",
+     0
     ]
    ]
   },
   "dam": {
-   "last": "2026-12-25T21:15:00Z",
-   "now": 1450,
-   "before": 1500
-  },
-  "upstream": {
-   "at": "2026-12-25T21:58:28Z",
-   "n": 9,
-   "avg": 3.85,
-   "min": 3,
-   "max": 4.84
+   "last": "2026-12-26T02:15:00Z",
+   "now": 1310,
+   "before": 1410
   },
   "forecast": {
    "updated": "2026-12-25T21:07:42Z",
    "rain": [
-    [
-     "2026-12-25T15:00:00Z",
-     3,
-     0
-    ],
     [
      "2026-12-25T18:00:00Z",
      6,
@@ -4059,29 +4033,14 @@
      "2026-12-28T06:00:00Z",
      6,
      0.8
+    ],
+    [
+     "2026-12-28T12:00:00Z",
+     6,
+     0.87
     ]
    ],
    "temp": [
-    [
-     "2026-12-25T15:00:00Z",
-     2,
-     35
-    ],
-    [
-     "2026-12-25T17:00:00Z",
-     1,
-     37
-    ],
-    [
-     "2026-12-25T18:00:00Z",
-     1,
-     36
-    ],
-    [
-     "2026-12-25T19:00:00Z",
-     1,
-     35
-    ],
     [
      "2026-12-25T20:00:00Z",
      2,
@@ -4271,8 +4230,35 @@
      "2026-12-28T09:00:00Z",
      2,
      39
+    ],
+    [
+     "2026-12-28T11:00:00Z",
+     1,
+     38
+    ],
+    [
+     "2026-12-28T12:00:00Z",
+     1,
+     39
+    ],
+    [
+     "2026-12-28T13:00:00Z",
+     1,
+     40
+    ],
+    [
+     "2026-12-28T14:00:00Z",
+     1,
+     42
     ]
    ]
+  },
+  "upstream": {
+   "at": "2026-12-26T02:24:01Z",
+   "n": 9,
+   "avg": 4.04,
+   "min": 3.08,
+   "max": 5.12
   }
  }
 }
