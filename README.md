@@ -82,6 +82,14 @@ Every value says what kind it is: **Observed** (measured), **Forecast** (NWS), *
 - **Solid red:** closed, announced by police, the borough, the county or NJDOT, with a source.
 - **Dashed orange:** the river has reached the level where NWS lists the road as closed or flooding. Nobody has confirmed it.
 - **Purple:** reported by a neighbor. Not confirmed. Clears after 6 hours.
+- **Pink and tan:** with Changes on, places newly in the NWS flood model, and places no longer in it.
+- **Green:** the Weather Service's experimental hourly estimate. Off until someone turns it on under Layers and legend.
+
+## Time slider and changes
+
+The slider redraws the NWS flood maps for the river levels at any hour from three days ago to the end of the river forecast. Past hours use measured levels and later hours use the official forecast. **Changes** compares that hour with 6, 24 or 48 hours before it, using only gauges that have a level at both times. It's a model, not a picture of the water.
+
+The aerial photos are the State of New Jersey's, from 2020, at 1 foot to a pixel. If they don't load, the coarser USGS photos take over. No free satellite is sharp enough and frequent enough to show a flood here as it happens.
 
 ## Welcome box
 
@@ -117,6 +125,7 @@ A row disappears when its data is missing or old.
 - `gauges.js`: gauge IDs, locations and official stages
 - `feeds.js`: reads the three agencies
 - `map.js`: the flood map and report box
+- `water.js`: draws the flood maps for the slider and marks what changed
 - `outlook.js`: rain, the three-day cards, radar and the If/Then table
 - `chart.js`: the rain and river timeline
 - `views.js`: the four phone views and the bar at the bottom

@@ -72,6 +72,12 @@ export function cross(g,lv){
  for(let i=1;i<s.length;i++)if(s[i-1][1]<lv&&s[i][1]>=lv)return{at:s[i-1][0]+(lv-s[i-1][1])/(s[i][1]-s[i-1][1])*(s[i][0]-s[i-1][0])};
  return{};
 }
+// The river's level at any time: the last reading up to then, or a point on the line to the next forecast. Null when neither covers it.
+export function levelAt(g,t){
+ if(g.now&&t<=g.now[0]){const p=g.o.filter(q=>q[0]<=t).at(-1);return p&&t-p[0]<=LIMIT.reading?p[1]:null}
+ const s=(g.now?[g.now]:[]).concat(g.ahead),i=s.findIndex(p=>p[0]>=t);
+ return i<1?null:s[i-1][1]+(s[i][1]-s[i-1][1])*(t-s[i-1][0])/(s[i][0]-s[i-1][0]);
+}
 // When a river that was at a level in the past two days dropped below it. Roads can stay closed long after that.
 export const fell=(g,lv)=>{if(!g.now||g.now[1]>=lv)return null;const p=g.o.filter(q=>q[1]>=lv).at(-1);return p&&g.now[0]-p[0]<=48*H?p[0]:null};
 // If a river is outrunning its forecast: when it reaches a level at its last measured rate, within three hours.
