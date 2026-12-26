@@ -52,6 +52,11 @@ async function roadAt(lat,lon){
  return best;
 }
 
+function drawnNames(){
+ const t=L.tileLayer('',{pane:'names',tileSize:512,minZoom:16,maxNativeZoom:19,maxZoom:20}),hi=devicePixelRatio>1?2:1;
+ t.getTileUrl=c=>{const w=2*Math.PI*6378137/2**(Math.min(c.z,19)-1),h=Math.PI*6378137,x=c.x*w-h,y=h-c.y*w;return `${TIGER}/export?bbox=${[x,y-w,x+w,y].map(v=>v.toFixed(2))}&bboxSR=3857&imageSR=3857&size=${512*hi},${512*hi}&dpi=${96*hi}&format=png32&transparent=true&f=image`};
+ return t;
+}
 let L,map,layers={},pick,mode='now',M=null,roads=[],reports=[],official=[],picking=false,chosen=null,sending=false,failed=false;
 let ready;
 export const leaflet=()=>ready||=new Promise((ok,no)=>{
@@ -230,7 +235,8 @@ export async function start(){
   const close=closeup(L,map,'close',()=>$('sharp').checked&&map.hasLayer(photo),told);$('sharp').checked=!navigator.connection?.saveData;$('sharp').onchange=close;
   let missed=0;nj.on('tileerror',()=>{if(++missed===4){base='USGS';told(0);photo.removeLayer(nj);L.tileLayer('https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:16,maxZoom:20,attribution:A}).addTo(photo)}});
   const topo=L.tileLayer('https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:16,maxZoom:20,attribution:A});
-  const names=L.tileLayer(`${TIGER}/tile/{z}/{y}/{x}`,{pane:'names',maxNativeZoom:18,maxZoom:20}).addTo(map);
+  // The Census has ready-made street name tiles only up to zoom 15. Closer in, it draws them for the spot on request.
+  const names=L.layerGroup([L.tileLayer(`${TIGER}/tile/{z}/{y}/{x}`,{pane:'names',maxZoom:15}),drawnNames()]).addTo(map);
   for(const b of document.querySelectorAll('[data-base]'))b.onclick=()=>{const p=b.dataset.base==='photo';map.removeLayer(p?topo:photo);(p?photo:topo).addTo(map);p?names.addTo(map):map.removeLayer(names);close();document.querySelectorAll('[data-base]').forEach(x=>x.setAttribute('aria-pressed',x===b))};
   for(const n of ['flood','gauges','cameras','roads','closures','reports','me'])layers[n]=L.layerGroup().addTo(map);pick=L.layerGroup().addTo(map);
   for(const c of document.querySelectorAll('[data-layer]'))c.onchange=()=>c.checked?layers[c.dataset.layer].addTo(map):map.removeLayer(layers[c.dataset.layer]);
