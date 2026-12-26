@@ -78,3 +78,14 @@ test('a second rise is flagged while the river is still falling',()=>{
  assert.ok(upcoming(M,rows,null,NOW).some(x=>/Pompton Plains back up near 15\.3 ft and still rising/.test(x.what)));assert.equal(M.SIGN4.again,null);assert.equal(M.PINN4.again,null);
 });
 test('a forecast that peaks and then falls keeps its peak wording',()=>{const d=ends();d.gauges.PINN4.forecast.points.at(-1)[1]=21.2;const{M,rows}=see(d);assert.equal(M.PINN4.open,false);assert.match(upcoming(M,rows,null,NOW).find(x=>/Pine Brook/.test(x.what)).what,/peaks near 21\.4 ft/)});
+
+// The Pompton at 6:07 PM on Dec 26, 2026: falling, at 15.47 ft, and the forecast had it falling to 15.6 ft at 7 PM.
+const falling=(next=15.6,was=16.2)=>{
+ const d=copy(),g=d.gauges.PPPN4,iso=t=>new Date(t).toISOString().replace('.000Z','Z');
+ g.observed=Array.from({length:97},(_,i)=>{const h=(96-i)/4;return [iso(NOW-h*H),+(h<4?15.47+(was-15.47)*h/4:was+.2*(h-4)).toFixed(2)]});
+ g.forecast={issued:iso(NOW-4*H),points:[[iso(NOW+H),next],[iso(NOW+7*H),15],[iso(NOW+13*H),14.3]]};return d;
+};
+const pompton=d=>{const{M,o,rows}=see(d);return{g:M.PPPN4,sub:o.sub,list:upcoming(M,rows,null,NOW).filter(x=>/Pompton River/.test(x.what))}};
+test('a river falling faster than forecast isn\'t given a new peak anywhere',()=>{const{g,sub,list}=pompton(falling());assert.equal(g.passed,true);assert.match(sub,/The Pompton is falling/);assert.doesNotMatch(sub,/The Pompton is forecast to peak/);assert.deepEqual(list,[])});
+test('a falling river with a real rise ahead still shows it',()=>{const{g,sub,list}=pompton(falling(17));assert.equal(g.passed,false);assert.match(sub,/The Pompton is forecast to peak/);assert.match(list[0].what,/peaks near 17\.0 ft/)});
+test('a forecast that dipped and turned up again is a real rise',()=>{const d=falling();d.gauges.PPPN4.forecast.points.unshift([new Date(NOW-H).toISOString(),15.2]);const{g,list}=pompton(d);assert.equal(g.passed,false);assert.equal(list.length,1)});

@@ -1,7 +1,7 @@
 // Rain, the next three days, radar and the If/Then table.
 import {leaflet} from './map.js';
 import {RANK,TONE,WORD} from './gauges.js';
-import {blip,cat} from './status.js';
+import {cat} from './status.js';
 import {$,H,esc,when,tag,icon} from './util.js';
 import {phone} from './views.js';
 export const BIN=6*H,PAST=72*H;
@@ -46,7 +46,7 @@ export function whatIfs({M,W,rows,now}){
  const out=[],R=rainfall(W,now),P=M.PPPN4,S=M.SIGN4,B=M.PINN4;
  const top=g=>g.now||g.pk?Math.max(g.now?.[1]??-99,g.pk?.[1]??-99):null;
  const all=[P,S,B].filter(g=>g.pk),list=a=>a.length?`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
- const high=all.filter(g=>top(g)>=g.st.minor),rising=g=>g.pk&&g.now&&g.pk[0]>now&&g.pk[1]>g.now[1]+.05&&!blip(g);
+ const high=all.filter(g=>top(g)>=g.st.minor),rising=g=>g.pk&&g.now&&g.pk[0]>now&&g.pk[1]>g.now[1]+.05&&!g.passed;
  const R3=rainfall(W,now,72*H),more=R3.next==null?'':R3.next<.05?'No real rain is forecast for the next 72 hours':`about ${inch(R3.next)} in more in the next 72 hours${R3.ends?`, mostly by ${when(R3.ends)}`:''}`;
 
  if(all.length){

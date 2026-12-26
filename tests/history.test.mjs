@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {GAUGES} from '../gauges.js';
 import {PAST,SEED,against,begin,highest,shown,track} from '../history.js';
-import {blip,build,upcoming} from '../status.js';
+import {build} from '../status.js';
 
 const flood=JSON.parse(readFileSync(new URL('./flood-dec-25.json',import.meta.url))),NOW=Date.parse(flood.checkedAt),H=36e5,copy=()=>structuredClone(flood);
 const iso=t=>new Date(t).toISOString().replace('.000Z','Z');
@@ -44,8 +44,3 @@ test('the highest level is the forecast only when that beats what was measured',
  const d=copy();d.gauges.SIGN4={observed:[],forecast:null};assert.equal(highest(build(d,NOW).SIGN4,track(d.gauges,null,NOW)),null);
 });
 test('differences read plainly',()=>{assert.equal(shown({v:11.65,tag:'Observed'}),'11.65');assert.equal(shown({v:21.4,tag:'Forecast'}),'21.4');assert.equal(against(11.65,12.43),'0.8 ft lower');assert.equal(against(19.01,21.21),'2.2 ft lower');assert.equal(against(22,21.21),'0.8 ft higher');assert.equal(against(21.5,21.52),'About the same')});
-test('a falling river isn\'t given a new peak by a forecast point just above it',()=>{
- const d=copy(),g=d.gauges.PPPN4,o=g.observed;for(let i=0;i<12;i++)o.at(-1-i)[1]=+(15.55+.05*i).toFixed(2);
- g.forecast.points=[[iso(NOW+2*H),15.6],[iso(NOW+8*H),15]];let M=build(d,NOW);assert.ok(blip(M.PPPN4));assert.ok(!upcoming(M,[],null,NOW).some(x=>/Pompton/.test(x.what)));
- g.forecast.points[0][1]=16.2;M=build(d,NOW);assert.ok(!blip(M.PPPN4));assert.ok(upcoming(M,[],null,NOW).some(x=>/Pompton.*16\.2/.test(x.what)));
-});
