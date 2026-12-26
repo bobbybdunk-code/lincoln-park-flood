@@ -137,6 +137,7 @@ async function choose(e){
  setPicking(false);chosen={lat:+lat.toFixed(5),lon:+lng.toFixed(5)};const mine=chosen;
  pick.clearLayers();L.circleMarker([lat,lng],{radius:9,color:DARK,weight:3,fillColor:PURPLE,fillOpacity:1,pane:'marks'}).addTo(pick);
  $('repform').hidden=false;$('reproad').textContent='Finding the road…';say('');if(!phone.matches)$('repform').scrollIntoView({block:'nearest',behavior:'smooth'});
+ else{$('map').scrollIntoView();map.panBy([0,map.latLngToContainerPoint([lat,lng]).y-100])}   // Keeps the spot in view above the form.
  let r=null,down=false;try{r=await roadAt(chosen.lat,chosen.lon)}catch{down=true}
  if(mine!==chosen)return;
  if(r){chosen.road=r.name;chosen.line=r.part;$('reproad').textContent=r.name;L.polyline(r.part,{color:PURPLE,weight:7}).addTo(pick)}
