@@ -20,3 +20,12 @@ test('days show no data when the forecast stops early',()=>{const c=structuredCl
 test('flow and level are each other\'s inverse',()=>{for(const v of [12,16.5,18.86,21])assert.ok(Math.abs(level(flow(v))-v)<.01)});
 test('rough math is tagged Experimental, and rows without data are left out',()=>{const r=whatIfs({M,W,rows,now:NOW});assert.ok(r.filter(x=>/inch more|Newark/.test(x.c)).every(x=>x.x==='Experimental'));assert.equal(r.filter(x=>x.x==='Experimental').length,2);assert.equal(whatIfs({M,W:null,rows,now:NOW}).filter(x=>x.x==='Experimental').length,0)});
 test('the flood map uses the step at or above the level, and none below action stage',()=>{assert.equal(step('PPPN4',12.9,13),null);const s=step('PPPN4',18.86,13);assert.ok(s.ft>=18.8);assert.equal(step('PPPN4',40,13).over,true);assert.equal(step('PPPN4',undefined,13),null)});
+test('day three shows the part a river forecast covers and says where it stops',()=>{
+ const f=structuredClone(flood);for(const id in f.gauges)f.gauges[id].forecast.points=Array.from({length:11},(_,i)=>[z(NOW+(i+1)*6*H),14+i/10]);
+ const D=days({M:build(f,NOW),W,rows,now:NOW}),r=D[2].rivers[0];assert.equal(r.v,15);assert.equal(r.stop,NOW+66*H>=NOW+72*H-6*H?null:NOW+66*H);
+ for(const id in f.gauges)f.gauges[id].forecast.points=f.gauges[id].forecast.points.slice(0,10);
+ const s=days({M:build(f,NOW),W,rows,now:NOW})[2].rivers[0];assert.equal(s.stop,NOW+60*H);assert.equal(s.v,14.9);
+ for(const id in f.gauges)f.gauges[id].forecast.points=f.gauges[id].forecast.points.slice(0,9);
+ assert.equal(days({M:build(f,NOW),W,rows,now:NOW})[2].rivers[0].v,null);
+});
+test('a freeze that ends within the hour gives way to the next one',()=>{const c=structuredClone(W);c.forecast.temp=[[z(NOW-3*H),3.5,30],[z(NOW+.5*H),10,40],[z(NOW+10.5*H),8,29]];assert.ok(rainfall(c,NOW).cold[0]>NOW+10*H)});

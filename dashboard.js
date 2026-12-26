@@ -45,7 +45,7 @@ function warnings(d){
  $('alerts').innerHTML=order.map((g,i)=>{
   const x=g[0],G=GAUGES[x.gauge],what=said(x.text,'WHAT'),where=said(x.text,'WHERE'),end=Date.parse(x.ends),due=Date.parse(x.nextBy);
   const tone=/watch|advisory/i.test(x.event)?'yellow':'red',late=end&&end<now?'This notice has expired. Check for a newer one.':due&&due<now?'A newer statement was due by now. Check for it.':'';
-  return `<article class="al"><h3>${pill(tone,`${x.event}: ${G?`${G.river} ${G.place}`:'Morris County area'}`)}</h3><p>${esc(what||x.headline)}</p>${G||!where?'':`<p class="small">Where: ${esc(where)}</p>`}<p class="soft small wide">Issued ${full(Date.parse(x.issued))}. ${end?`Ends ${full(end)}.`:'Until further notice.'}</p>${late?`<div class="flag">${late}</div>`:''}
+  return `<article class="al"><h3>${pill(tone,`${x.event}: ${G?`${G.river} ${G.place}`:'Morris County area'}`)}</h3><p>${esc(what||x.headline)}</p>${G||!where?'':`<p class="small">Where: ${where.length<=160?esc(where):`${/\bMorris\b/.test(where)?'a wide area that includes Morris County':'a wide area'}. The full list is in the text.`}</p>`}<p class="soft small wide">Issued ${full(Date.parse(x.issued))}. ${end?`Ends ${full(end)}.`:'Until further notice.'}</p>${late?`<div class="flag">${late}</div>`:''}
   <details id="al${i}"><summary><span class="wide">Read the full text</span><span class="ph">Full text. Issued ${(now-Date.parse(x.issued)<12*H?hm:when)(Date.parse(x.issued))}${end?`, ends ${when(end)}`:''}</span></summary>${body(x)}${g.slice(1).map(y=>`<p class="soft small">Earlier statement, issued ${full(Date.parse(y.issued))}</p>${body(y)}`).join('')}</details></article>`}).join('')||(at?'<p>No active flood notices were listed at that time.</p>':'');
 }
 

@@ -35,7 +35,7 @@ export function rainfall(W,now,NEXT=48*H){
   if(reach<now+NEXT-6*H)r.next=null;else r.next??=0;
   if(r.ends>=Math.min(now+NEXT,reach)-H)r.ends=null;   // Still raining when the window or the forecast stops, so there's no end time to give.
   const cold=[];for(const [s,h,f] of W.forecast.temp){const a=Math.max(now,Date.parse(s)),b=Math.min(now+NEXT,Date.parse(s)+h*H);if(f<=32&&b>a){if(cold.length&&a-cold.at(-1)[1]<2*H)cold.at(-1)[1]=b;else cold.push([a,b])}}
-  r.cold=cold[0];
+  r.cold=cold.find(c=>c[1]-now>H);   // Skips a freeze that's about to end.
  }
  return r;
 }
@@ -59,7 +59,7 @@ export function whatIfs({M,W,rows,now}){
   const same=rows.filter(x=>x.at===near.g.at&&x.lv===near.q.lv);
   out.push({c:`${near.g.river} at ${near.g.at} goes ${near.m.toFixed(1)} ft higher than ${near.g.pk&&near.g.pk[1]>=near.v?'its forecast peak':'it is now'}`,
    t:`It reaches ${near.q.lv} ft.${list(same.map(x=>`${x.name}: ${x.what.toLowerCase()}`))}`,
-   w:`${near.g.pk?`The forecast peak is ${near.g.top[1].toFixed(1)} ft. `:''}${near.q.lv} ft is the next level on the National Weather Service's list.${near.g.now?` The river was at ${near.g.now[1].toFixed(2)} ft at ${when(near.g.now[0])}${Math.abs(near.g.rate)>=.02?`, ${near.g.rate>0?'rising':'falling'} ${Math.abs(near.g.rate).toFixed(2)} ft an hour`:''}.${near.q.early?` At that rate it gets there about ${when(Math.round(near.q.early/9e5)*9e5)}.`:''}`:''}`,s:near.q.early?'Official levels. The time is this page\'s estimate.':'Official levels, simple subtraction',x:'Calculated'});
+   w:`${near.g.pk?`The forecast peak ${near.g.top[0]>now?'is':'was'} ${near.g.top[1].toFixed(1)} ft. `:''}${near.q.lv} ft is the next level on the National Weather Service's list.${near.g.now?` The river was at ${near.g.now[1].toFixed(2)} ft at ${when(near.g.now[0])}${Math.abs(near.g.rate)>=.02?`, ${near.g.rate>0?'rising':'falling'} ${Math.abs(near.g.rate).toFixed(2)} ft an hour`:''}.${near.q.early?` At that rate it gets there about ${when(Math.round(near.q.early/9e5)*9e5)}.`:''}`:''}`,s:near.q.early?'Official levels. The time is this page\'s estimate.':'Official levels, simple subtraction',x:'Calculated'});
  }
  const v=top(P),ups=W?.upstream&&now-Date.parse(W.upstream.at)<6*H?W.upstream:null;
  if(v!=null&&ups&&R.next!=null&&P.pk&&P.o.length){
@@ -100,9 +100,10 @@ export function days({M,W,rows,now}){
   if(ok&&covered(ok.chance,b)){const t=inside(ok.chance,a,b);if(t.length)d.chance=Math.max(...t)}
   d.rivers=Object.values(M).map(g=>{
    const s=g.ahead.length?(g.now?[g.now]:[]).concat(g.ahead):[],end=s.at(-1)?.[0];
-   if(!s.length||end<b-6*H)return{g,v:null};
+   if(!s.length||end<a+12*H)return{g,v:null};   // Needs at least half the period. A forecast that stops partway says where it stops.
+   const stop=end<b-6*H?end:null;
    const at=t=>{const j=s.findIndex(p=>p[0]>=t);if(j<0)return s.at(-1)[1];if(!j)return s[0][1];const p=s[j-1],q=s[j];return p[1]+(q[1]-p[1])*(t-p[0])/(q[0]-p[0])};
-   const v=Math.max(i||!g.now?at(a):g.now[1],at(b),...s.filter(p=>p[0]>=a&&p[0]<=b).map(p=>p[1]));return{g,v,c:cat(g,v)};
+   const v=Math.max(i||!g.now?at(a):g.now[1],at(Math.min(b,end)),...s.filter(p=>p[0]>=a&&p[0]<=b).map(p=>p[1]));return{g,v,c:cat(g,v),stop};
   });
   return d;
  });
@@ -150,14 +151,14 @@ export function update({M,W,rows}){
  $('fell').innerHTML=[6,24,72].map(h=>cell(`Past ${h} hours`,W?amount(sum(h)):no)).join('');
  $('coming').innerHTML=[24,48,72].map(h=>cell(`Next ${h} hours`,W?amount(rainfall(W,now,h*H).next):no)).join('');
  $('wxsub').innerHTML=!W?'':[u?`Upstream, where the Pompton gets its water, ${u.n} gauges averaged <b>${u.avg.toFixed(1)} in</b> since ${when(Date.parse(u.at)-48*H).split(' ').at(-1)} (${u.min.toFixed(1)} to ${u.max.toFixed(1)}).`:'',R.gaps?'The Lincoln Park gauge missed some readings, so the true total may be higher.':'',R.past==null||R.next==null?'Missing data doesn\'t mean there is no risk.':''].filter(Boolean).join(' ');
- $('cold').hidden=!R.cold;if(R.cold)$('cold').textContent=`Below freezing from about ${when(R.cold[0])} to ${when(R.cold[1])}. Water left on roads can turn to ice.`;
+ $('cold').hidden=!R.cold;if(R.cold)$('cold').textContent=`Below freezing ${R.cold[0]<=now?`now, until about ${when(R.cold[1])}`:`from about ${when(R.cold[0])} to ${when(R.cold[1])}`}. Water left on roads can turn to ice.`;
  $('rsrc').innerHTML=`${R.last?`Rain: <a href="https://waterdata.usgs.gov/monitoring-location/USGS-405529074180901/">USGS gauge in Lincoln Park</a>, last reading ${when(R.last)}${now-R.last>3*H?', which is old':''}. `:''}${R.updated?`Forecast: <a href="https://forecast.weather.gov/MapClick.php?lat=40.9243&lon=-74.3021">National Weather Service</a>, updated ${when(R.updated)}.`:''}`;
  $('days').innerHTML=D.map((d,i)=>{
   const worst=RANK[Math.max(0,...d.rivers.map(r=>RANK.indexOf(r.c)))];
   return `<article class="day"><h3>${['Next 24 hours','24 to 48 hours','48 to 72 hours'][i]}</h3><p class="soft small">Until ${when(d.b)}</p>
-  <dl>${d.rivers.map(r=>`<div><dt>${esc(r.g.short)}</dt><dd>${r.v==null?'No forecast':`${icon(TONE[r.c],13)}<b>${r.v.toFixed(1)} ft</b><small>${esc(WORD[r.c])}</small>`}</dd></div>`).join('')}
-  <div><dt>Rain</dt><dd>${W?amount(d.rain):no}${d.chance==null?'':`<small>up to ${Math.round(d.chance)}% chance</small>`}</dd></div><div><dt>Temperature</dt><dd>${d.lo==null?no:`${d.lo} to ${d.hi}\u00b0F`}</dd></div><div><dt>Peak gust</dt><dd>${d.gust==null?no:`${d.gust} mph`}</dd></div>
-  <div><dt>Road levels due</dt><dd>${d.rivers.some(r=>r.v==null)?(d.roads?`${d.roads} or more`:'Unknown'):d.roads||'None forecast'}</dd></div></dl></article>`}).join('');
+  <dl>${d.rivers.map(r=>`<div><dt>${esc(r.g.short)}</dt><dd>${r.v==null?'No forecast':`${icon(TONE[r.c],13)}<b>${r.v.toFixed(1)} ft</b><small>${esc(WORD[r.c])}${r.stop?`, up to ${when(r.stop)}`:''}</small>`}</dd></div>`).join('')}
+  <div><dt>Rain</dt><dd>${W?amount(d.rain):no}${d.chance==null?'':`<small>${d.chance<1?'0% chance':`up to ${Math.round(d.chance)}% chance`}</small>`}</dd></div><div><dt>Temperature</dt><dd>${d.lo==null?no:`${d.lo} to ${d.hi}\u00b0F`}</dd></div><div><dt>Peak gust</dt><dd>${d.gust==null?no:`${d.gust} mph`}</dd></div>
+  <div><dt>Road levels due</dt><dd>${d.rivers.some(r=>r.v==null)?(d.roads?`${d.roads} or more`:'Unknown'):d.roads||(d.rivers.some(r=>r.stop)?`None by ${when(Math.min(...d.rivers.map(r=>r.stop||Infinity)))}`:'None forecast')}</dd></div></dl></article>`}).join('');
  // If and Then.
  const ifs=whatIfs({M,W,rows,now}),aged=Object.values(M).filter(g=>g.now&&now-g.now[0]>1.5*H);
  $('ifs').innerHTML=(aged.length?`<div class="flag">These use old readings from ${aged.map(g=>`${esc(g.at)} (${when(g.now[0])})`).join(', ')}. Conditions may have changed.</div>`:'')+(ifs.length?`<table class="ifs"><thead><tr><th>If</th><th>Then</th><th>Why</th></tr></thead><tbody>${ifs.map((q,i)=>`<tr><td data-l="If"><b>${esc(q.c)}</b>${q.d?`<p>${esc(q.d)}</p>`:''}</td><td data-l="Then">${q.t}</td><td data-l="Why">${phone.matches?`${tag(q.x)}<details id="why${i}"><summary>Show the logic</summary>`:`${tag(q.x)} `}${esc(q.w)}<p class="sure">${esc(q.s)}</p>${phone.matches?'</details>':''}</td></tr>`).join('')}</tbody></table>`:'<p>Not enough data to work these out right now. That doesn\'t mean there is no risk.</p>');
