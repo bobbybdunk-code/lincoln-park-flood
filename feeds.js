@@ -90,7 +90,7 @@ export async function readWeather({old={},base=LIVE,...net}={}){
       return {at:iso(now),n:v.length,avg:+(v.reduce((a,b)=>a+b)/v.length).toFixed(2),min:+Math.min(...v).toFixed(2),max:+Math.max(...v).toFixed(2)};
     }),
     attempt('forecast',async()=>{   // NWS forecast for the grid square that covers Lincoln Park
-      const p=(await get(`${base.nws}/gridpoints/PHI/73,127`)).properties,end=now+60*36e5;
+      const p=(await get(`${base.nws}/gridpoints/PHI/73,127`)).properties,end=now+84*36e5;
       const take=(k,f)=>p[k].values.map(x=>[...span(x.validTime),f(x.value)]).filter(x=>x[0]<end&&x[0]+x[1]>now-6*36e5&&Number.isFinite(x[2])).map(x=>[iso(x[0]),x[1]/36e5,x[2]]);
       return {updated:iso(p.updateTime),rain:take('quantitativePrecipitation',v=>+(v/25.4).toFixed(3)),temp:take('temperature',v=>Math.round(v*9/5+32))};
     })]);

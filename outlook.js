@@ -1,5 +1,5 @@
 // Rain, rivers and what-ifs: one timeline from 72 hours ago to 48 hours ahead, radar, and the If/Then table.
-import {leaflet} from './map.js?v=20261225b';
+import {leaflet} from './map.js?v=20261226a';
 const H=36e5,BIN=6*H,PAST=72*H,NEXT=48*H;
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -25,9 +25,11 @@ export function rainfall(W,now){
   let reach=now;
   for(const [s,h,v] of W.forecast.rain){
    const a=Date.parse(s),b=a+h*H;reach=Math.max(reach,b);
+   const x=Math.max(a,now+NEXT),y=Math.min(b,now+NEXT+24*H);if(y>x)r.later=(r.later||0)+v*(y-x)/(b-a);   // the 24 hours after the 48-hour window
    for(let t=Math.max(a,now);t<Math.min(b,now+NEXT);){const e=Math.min(b,now+NEXT,(Math.floor(t/BIN)+1)*BIN),q=v*(e-t)/(b-a);r.next=(r.next||0)+q;add(r.nextBins,t,q);if(v/h>=.05/6)r.ends=e;t=e}
   }
   if(reach<now+NEXT-6*H)r.next=null;else r.next??=0;
+  if(r.ends>=Math.min(now+NEXT,reach)-H)r.ends=null;   // Still raining when the window closes, so there's no end time to give.
   const cold=[];for(const [s,h,f] of W.forecast.temp){const a=Math.max(now,Date.parse(s)),b=Math.min(now+NEXT,Date.parse(s)+h*H);if(f<=32&&b>a){if(cold.length&&a-cold.at(-1)[1]<2*H)cold.at(-1)[1]=b;else cold.push([a,b])}}
   r.cold=cold[0];
  }
@@ -40,7 +42,7 @@ export function whatIfs({M,W,rows,now,f}){
  const top=g=>g.now||g.pk?Math.max(g.now?.[1]??-99,g.pk?.[1]??-99):null;
  const all=[P,S,B].filter(g=>g.pk),list=a=>a.length?`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
  const high=all.filter(g=>top(g)>=g.st.minor),rising=g=>g.pk&&g.now&&g.pk[0]>now&&g.pk[1]>g.now[1]+.05;
- const more=R.next==null?'':R.next<.05?'No real rain is in the forecast':`about ${inch(R.next)} in more${R.ends?`, mostly by ${f.when(R.ends)}`:''}`;
+ const more=R.next==null?'':R.next<.05?'No real rain is forecast for the next 48 hours':`about ${inch(R.next)} in more${R.ends?`, mostly by ${f.when(R.ends)}`:''}`;
 
  if(all.length){
   const next=rows.filter(q=>q.k===1&&!q.early).map(q=>q.name),done=rows.filter(q=>q.k===0).length;
@@ -156,7 +158,7 @@ function chart(){
 }
 export function update(a){
  const first=!args;args=a;const {M,W,f}=a,now=Date.now(),R=rainfall(W,now),u=W?.upstream;
- $('lead').innerHTML=!W?'Loading rain…':`${R.past==null?'<b>No recent rain readings.</b>':`<b>${R.past.toFixed(1)} inches</b> of rain fell in Lincoln Park in the past 72 hours.`} ${R.next==null?'<b>No rain forecast available.</b>':R.next<.05?'<b>No real rain</b> is forecast for the next 48 hours.':`<b>${inch(R.next)} inches</b> more is forecast in the next 48${R.ends?`, mostly by ${f.when(R.ends)}`:''}.`}`;
+ $('lead').innerHTML=!W?'Loading rain…':`${R.past==null?'<b>No recent rain readings.</b>':`<b>${R.past.toFixed(1)} inches</b> of rain fell in Lincoln Park in the past 72 hours.`} ${R.next==null?'<b>No rain forecast available.</b>':R.next<.05?'<b>No real rain</b> is forecast for the next 48 hours.':`<b>${inch(R.next)} inches</b> more is forecast in the next 48${R.ends?`, mostly by ${f.when(R.ends)}`:''}.`}${R.next!=null&&R.later>=.1?` <b>Another ${R.later.toFixed(1)} inches</b> is forecast in the 24 hours after that.`:''}`;
  $('leadsub').innerHTML=!W?'':[u?`Upstream, where the Pompton gets its water, ${u.n} gauges averaged ${u.avg.toFixed(1)} inches (${u.min.toFixed(1)} to ${u.max.toFixed(1)}).`:'',R.gaps?'The Lincoln Park gauge missed some readings, so the true total may be higher.':'',R.past==null||R.next==null?'Missing data doesn\'t mean there is no risk.':''].filter(Boolean).join(' ');
  $('cold').hidden=!R.cold;if(R.cold)$('cold').textContent=`Below freezing from about ${f.when(R.cold[0])} to ${f.when(R.cold[1])}. Water left on roads can turn to ice.`;
  $('rsrc').innerHTML=`${R.last?`Rain measured by the <a href="https://waterdata.usgs.gov/monitoring-location/USGS-405529074180901/">USGS gauge in Lincoln Park</a>, last reading ${f.when(R.last)}${now-R.last>3*H?', which is old':''}. `:''}${R.updated?`Forecast by the <a href="https://forecast.weather.gov/MapClick.php?lat=40.9243&lon=-74.3021">National Weather Service</a>, updated ${f.when(R.updated)}.`:''}`;
