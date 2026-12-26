@@ -137,7 +137,7 @@ export function update(gauges,rows){M=gauges;roads=rows;draw();list()}
 export function look(id){
  const c=CAMS.find(x=>x.id===id);show(c.spot);if(!map)return;
  const box=document.querySelector('[data-layer=cameras]');if(!box.checked){box.checked=true;box.onchange()}
- pins[id].openPopup();
+ pins[id].openPopup();if(!phone.matches)setTimeout(()=>pins[id].getPopup().getElement()?.scrollIntoView({block:'center',behavior:'smooth'}),600);   // Once the photo has a size.
 }
 // Moves the map to a gauge or a listed road.
 export function show(at){
