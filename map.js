@@ -38,14 +38,14 @@ export function near(line,o,reach=300){
  if(best.d===1e9)return best;
  const cut=s=>{let i=1;while(i<cum.length-1&&cum[i]<s)i++;const t=(s-cum[i-1])/(cum[i]-cum[i-1]);return [0,1].map(k=>+(line[i-1][k]+t*(line[i][k]-line[i-1][k])).toFixed(5))};
  const a=Math.max(0,best.s-reach),b=Math.min(cum.at(-1),best.s+reach);
- return {d:best.d,part:[cut(a),...line.filter((_,i)=>cum[i]>a&&cum[i]<b),cut(b)]};
+ return {d:best.d,at:cut(best.s),part:[cut(a),...line.filter((_,i)=>cum[i]>a&&cum[i]<b),cut(b)]};
 }
 async function roadAt(lat,lon){
  const get=async n=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);try{
   const r=await fetch(`${TIGER}/${n}/query?geometry=${lon},${lat}&geometryType=esriGeometryPoint&inSR=4326&distance=45&units=esriSRUnit_Meter&spatialRel=esriSpatialRelIntersects&outFields=NAME&outSR=4326&geometryPrecision=5&f=json`,{signal:c.signal});return (await r.json()).features||[]}finally{clearTimeout(t)}};
  let best=null;
  for(const f of (await Promise.all([get(8),get(6)])).flat())for(const p of f.geometry?.paths||[]){
-  const n=near(p.map(([x,y])=>[y,x]),[lat,lon]);if(f.attributes.NAME&&(!best||n.d<best.d))best={name:f.attributes.NAME,d:n.d,part:n.part};
+  const n=near(p.map(([x,y])=>[y,x]),[lat,lon]);if(f.attributes.NAME&&(!best||n.d<best.d))best={name:f.attributes.NAME,d:n.d,at:n.at,part:n.part};
  }
  return best;
 }
@@ -122,7 +122,7 @@ async function refresh(){
 }
 // Messages show in the form while it's open, and above the map otherwise.
 const say=(t,c='')=>{const open=!$('repform').hidden;for(const [id,on] of [['formmsg',open],['repmsg',!open]]){$(id).textContent=on?t:'';$(id).className=c}};
-function setPicking(on){picking=on;$('map').classList.toggle('picking',on);$('tapmsg').hidden=!on;$('start').textContent=on?'Cancel':'Report flooding';$('start').setAttribute('aria-pressed',on)}
+function setPicking(on){picking=on;$('map').classList.toggle('picking',on);$('tapmsg').hidden=!on;$('maprep').hidden=on||!REPORTS_ON||!map}
 // Tapping the map when not reporting names the road and lists anything this page has near that spot.
 async function lookup({latlng:p}){
  const box=L.popup().setLatLng(p).setContent('Finding the road\u2026').openOn(map),o=[p.lat,p.lng],close=l=>(l||[]).some(q=>near(q,o).d<60);
@@ -131,23 +131,36 @@ async function lookup({latlng:p}){
  const found=[...official.filter(x=>close(x.lines)).map(x=>`Official: ${x.status}, announced by ${x.source}.`),...roads.filter(x=>close(x.lines)).map(x=>`Calculated: ${x.what}, at ${x.lv} ft on the ${x.at} gauge. ${x.t}.`),...reports.filter(x=>x.line?.length>1?close([x.line]):Math.hypot(...xy([x.lat,x.lon],o))<80).map(x=>`Community${x.sample?' sample':''}: ${KINDS[x.kind]}, ${ago(x.t)}.`)];
  box.setContent(pop(r.name,...(found.length?found:['Nothing is listed here. That doesn\'t mean it\'s dry.'])));
 }
-async function choose(e){
+// `snap` moves a phone's own position to the nearest spot on the road, so a report never marks someone's house.
+async function choose(e,snap){
  if(!picking)return lookup(e);const {lat,lng}=e.latlng;
  if(lat<BOX.s||lat>BOX.n||lng<BOX.w||lng>BOX.e){say('That spot is outside the area this map covers.','bad');return}
  setPicking(false);chosen={lat:+lat.toFixed(5),lon:+lng.toFixed(5)};const mine=chosen;
- pick.clearLayers();L.circleMarker([lat,lng],{radius:9,color:DARK,weight:3,fillColor:PURPLE,fillOpacity:1,pane:'marks'}).addTo(pick);
- $('repform').hidden=false;$('reproad').textContent='Finding the road…';say('');if(!phone.matches)$('repform').scrollIntoView({block:'nearest',behavior:'smooth'});
+ const dot=at=>L.circleMarker(at,{radius:9,color:DARK,weight:3,fillColor:PURPLE,fillOpacity:1,pane:'marks'}).addTo(pick);pick.clearLayers();if(!snap)dot([lat,lng]);
+ $('repform').hidden=false;$('maprep').hidden=true;$('kinds').disabled=true;$('reproad').textContent='Finding the road…';say('');if(!phone.matches)$('repform').scrollIntoView({block:'nearest',behavior:'smooth'});
  else{$('map').scrollIntoView();map.panBy([0,map.latLngToContainerPoint([lat,lng]).y-100])}   // Keeps the spot in view above the form.
  let r=null,down=false;try{r=await roadAt(chosen.lat,chosen.lon)}catch{down=true}
  if(mine!==chosen)return;
- if(r){chosen.road=r.name;chosen.line=r.part;$('reproad').textContent=r.name;L.polyline(r.part,{color:PURPLE,weight:7}).addTo(pick)}
+ $('kinds').disabled=false;
+ if(snap&&!r){again('We couldn\'t match your location to a road. Tap the flooded road on the map.');return}
+ if(r){if(snap){[chosen.lat,chosen.lon]=r.at;dot(r.at)}chosen.road=r.name;chosen.line=r.part;$('reproad').textContent=r.name;L.polyline(r.part,{color:PURPLE,weight:7}).addTo(pick)}
  else if(down)$('reproad').textContent='Road name unavailable. You can still send the spot you tapped.';
- else{chosen=null;$('repform').hidden=true;setPicking(true);say('No road there. Tap closer to one.','bad')}
+ else again('No road there. Tap closer to one.');
 }
-async function send(e){
- e.preventDefault();if(sending||!chosen)return;
- const kind=new FormData(e.target).get('kind');if(!kind){say('Choose what you can see.','bad');return}
- sending=true;$('send').disabled=true;say('Sending…');
+function again(t){chosen=null;pick.clearLayers();$('repform').hidden=true;setPicking(true);say(t,'bad')}
+// Reports from where the person is standing, for anyone who'd rather not find the road on the map.
+function here(){
+ if(!navigator.geolocation)return say('This browser can\'t share a location. Tap the flooded road on the map.','bad');
+ say('Finding you\u2026');
+ navigator.geolocation.getCurrentPosition(({coords:c})=>{
+  if(!picking)return;map.setView([c.latitude,c.longitude],16);
+  if(c.accuracy>75)return say('Your location isn\'t exact enough. Tap the flooded road on the map.','bad');
+  choose({latlng:{lat:c.latitude,lng:c.longitude}},true);
+ },()=>say('Location is off or unavailable. Tap the flooded road on the map.','bad'),{enableHighAccuracy:true,timeout:12000,maximumAge:5e3});
+}
+async function send(kind){
+ if(sending||!chosen||!KINDS[kind])return;
+ sending=true;$('kinds').disabled=true;say('Sending…');
  try{
   if(PREVIEW)reports=[{t:Date.now(),road:chosen.road||'Selected spot',kind,lat:chosen.lat,lon:chosen.lon,line:chosen.line,sample:1},...reports];
   else{
@@ -156,10 +169,10 @@ async function send(e){
    if(!r.ok)throw new Error(r.error||'');
    if(r.report)reports=[r.report,...reports];
   }
-  e.target.reset();$('repform').hidden=true;chosen=null;pick.clearLayers();draw();list();
+  $('repform').hidden=true;chosen=null;pick.clearLayers();setPicking(false);draw();list();
   say(PREVIEW?'Preview only. Nothing was sent.':'Report sent. It shows in purple for 6 hours.','good');
  }catch(x){say(x.message&&x.message.length<120&&!/fetch|JSON|network|token/i.test(x.message)?x.message:'The report didn\'t go through. Try again in a minute.','bad')}
- finally{sending=false;$('send').disabled=false}
+ finally{sending=false;$('kinds').disabled=false}
 }
 // Shows where the reader is. The position stays in their browser.
 function locate(){
@@ -174,7 +187,7 @@ function locate(){
  },()=>note('Location is off or unavailable.'),{enableHighAccuracy:true,timeout:12000,maximumAge:6e4});
 }
 export async function start(){
- $('start').hidden=!REPORTS_ON;$('repoff').hidden=REPORTS_ON;$('sample').hidden=!PREVIEW;
+ for(const b of document.querySelectorAll('[data-report]'))b.hidden=!REPORTS_ON;$('repoff').hidden=REPORTS_ON;$('sample').hidden=!PREVIEW;
  for(const b of document.querySelectorAll('[data-flood]'))b.onclick=()=>{mode=b.dataset.flood;document.querySelectorAll('[data-flood]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()};
  $('panel').open=innerWidth>=1180;
  try{
@@ -194,8 +207,9 @@ export async function start(){
   $('locate').onclick=locate;$('reset').onclick=()=>map.fitBounds([[40.862,-74.325],[40.972,-74.255]],{paddingTopLeft:[8,64],paddingBottomRight:[8,14]});
   addEventListener('hashchange',()=>{if(phone.matches&&document.body.dataset.view!=='map')map.closePopup()});
   map.on('click',choose);new ResizeObserver(()=>map.invalidateSize()).observe($('map'));
- }catch{map=null;$('map').replaceChildren(el('p',{className:'mapfail',textContent:'The map couldn\'t load. The road and closure lists have the same information.'}));$('start').hidden=true}
- $('start').onclick=()=>{setPicking(!picking);say('');if(!picking)return;go('map');if(!phone.matches)$('map').scrollIntoView({block:'center',behavior:'smooth'})};$('tapcancel').onclick=()=>{setPicking(false);say('')};
- $('repform').onsubmit=send;$('repcancel').onclick=()=>{$('repform').hidden=true;chosen=null;pick?.clearLayers();say('')};
+ }catch{map=null;$('map').replaceChildren(el('p',{className:'mapfail',textContent:'The map couldn\'t load. The road and closure lists have the same information.'}));for(const b of document.querySelectorAll('[data-report]'))b.hidden=true}
+ for(const b of document.querySelectorAll('[data-report]'))b.onclick=()=>{$('repform').hidden=true;chosen=null;pick.clearLayers();setPicking(true);say('');go('map');if(!phone.matches)$('map').scrollIntoView({block:'center',behavior:'smooth'})};
+ $('taphere').onclick=here;$('tapcancel').onclick=()=>{setPicking(false);say('')};
+ $('repform').onsubmit=e=>e.preventDefault();for(const b of $('kinds').querySelectorAll('button'))b.onclick=()=>send(b.value);$('repcancel').onclick=()=>{$('repform').hidden=true;chosen=null;pick?.clearLayers();setPicking(false);say('')};
  await refresh();setInterval(()=>document.hidden||refresh(),12e4);
 }

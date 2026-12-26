@@ -12,10 +12,10 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="./styles.css?v=20261226e">
+<link rel="stylesheet" href="./styles.css?v=20261226f">
 <!-- Every ?v= tag on this page sets a file's version. Change them all together so browsers fetch new copies. -->
-<script type="importmap">{"imports":{"./feeds.js":"./feeds.js?v=20261226e","./gauges.js":"./gauges.js?v=20261226e","./util.js":"./util.js?v=20261226e","./status.js":"./status.js?v=20261226e","./roads.js":"./roads.js?v=20261226e","./config.js":"./config.js?v=20261226e","./map.js":"./map.js?v=20261226e","./outlook.js":"./outlook.js?v=20261226e","./chart.js":"./chart.js?v=20261226e","./views.js":"./views.js?v=20261226e"}}</script>
-<link rel="modulepreload" href="./dashboard.js?v=20261226e"><link rel="modulepreload" href="./feeds.js?v=20261226e"><link rel="modulepreload" href="./gauges.js?v=20261226e"><link rel="modulepreload" href="./util.js?v=20261226e"><link rel="modulepreload" href="./status.js?v=20261226e"><link rel="modulepreload" href="./roads.js?v=20261226e"><link rel="modulepreload" href="./config.js?v=20261226e"><link rel="modulepreload" href="./map.js?v=20261226e"><link rel="modulepreload" href="./outlook.js?v=20261226e"><link rel="modulepreload" href="./chart.js?v=20261226e"><link rel="modulepreload" href="./views.js?v=20261226e">
+<script type="importmap">{"imports":{"./feeds.js":"./feeds.js?v=20261226f","./gauges.js":"./gauges.js?v=20261226f","./util.js":"./util.js?v=20261226f","./status.js":"./status.js?v=20261226f","./roads.js":"./roads.js?v=20261226f","./config.js":"./config.js?v=20261226f","./map.js":"./map.js?v=20261226f","./outlook.js":"./outlook.js?v=20261226f","./chart.js":"./chart.js?v=20261226f","./views.js":"./views.js?v=20261226f"}}</script>
+<link rel="modulepreload" href="./dashboard.js?v=20261226f"><link rel="modulepreload" href="./feeds.js?v=20261226f"><link rel="modulepreload" href="./gauges.js?v=20261226f"><link rel="modulepreload" href="./util.js?v=20261226f"><link rel="modulepreload" href="./status.js?v=20261226f"><link rel="modulepreload" href="./roads.js?v=20261226f"><link rel="modulepreload" href="./config.js?v=20261226f"><link rel="modulepreload" href="./map.js?v=20261226f"><link rel="modulepreload" href="./outlook.js?v=20261226f"><link rel="modulepreload" href="./chart.js?v=20261226f"><link rel="modulepreload" href="./views.js?v=20261226f">
 </head>
 <body id="top" data-view="dash">
 <a class="skip" href="#main">Skip to the dashboard</a>
@@ -50,10 +50,11 @@
         <div class="seg" role="group" aria-label="Flood shading"><button type="button" data-flood="now" aria-pressed="true">Now</button><button type="button" data-flood="peak" aria-pressed="false">Forecast peak</button><button type="button" data-flood="off" aria-pressed="false">No shading</button></div>
         <div class="seg" role="group" aria-label="Map background"><button type="button" data-base="photo" aria-pressed="true">Aerial</button><button type="button" data-base="topo" aria-pressed="false">Street map</button></div></div>
       <div id="sample" class="flag" hidden>Preview with sample reports. They aren't real.</div>
-      <div id="tapmsg" class="flag" hidden><span role="status">Tap the flooded road on the map.</span><button type="button" id="tapcancel">Cancel</button></div>
+      <div id="tapmsg" class="flag" hidden><span role="status">Tap the flooded road on the map.</span><span class="taps"><button type="button" id="taphere">Use my location</button><button type="button" id="tapcancel">Cancel</button></span></div>
       <div id="mapmsg" class="flag" role="status" hidden></div><p id="repmsg" role="status"></p>
       <div class="mapbox"><div id="map" role="application" aria-label="Map of flood shading, river gauges, roads and reports around Lincoln Park"></div>
         <div class="tools"><button type="button" id="locate">My location</button><button type="button" id="reset">Whole area</button></div>
+        <button class="btn" type="button" id="maprep" data-report hidden>Report flooding</button>
         <a id="openmap" href="#map-card"><span>Open the full map</span></a>
         <details id="panel"><summary>Layers and legend</summary><ul>
           <li><label><input type="checkbox" data-layer="flood" checked><i class="k flood"></i><span>NWS flood map<small>Modeled, not live flooding</small></span></label></li>
@@ -63,13 +64,14 @@
           <li><label><input type="checkbox" data-layer="reports" checked><i class="k report"></i><span>Community reports<small>Not confirmed</small></span></label></li></ul></details>
         <form id="repform" hidden>
           <div>Flooded road</div><p class="road" id="reproad"></p>
-          <fieldset><legend>What can you see?</legend>
-            <label><input type="radio" name="kind" value="water" id="k1">Water on the road</label>
-            <label><input type="radio" name="kind" value="deep" id="k2">Too deep to drive</label>
-            <label><input type="radio" name="kind" value="blocked" id="k3">Barricaded or blocked</label></fieldset>
-          <p id="formmsg" role="status"></p><div class="acts"><button class="btn" id="send">Send report</button><button class="btn quiet" type="button" id="repcancel">Cancel</button></div>
-          <p class="small soft">We don't ask your name. The spot you tap is public for 6 hours.</p>
+          <fieldset id="kinds"><legend>Tap what you see. It sends right away.</legend>
+            <button class="btn" type="button" value="water">Water on the road</button>
+            <button class="btn" type="button" value="deep">Too deep to drive</button>
+            <button class="btn" type="button" value="blocked">Barricaded or blocked</button></fieldset>
+          <p id="formmsg" role="status"></p><button class="btn quiet" type="button" id="repcancel">Cancel</button>
+          <p class="small soft">Emergency services don't see this. If someone is in danger, call 911. We don't ask your name. The spot is public for 6 hours.</p>
         </form></div>
+      <button class="btn" type="button" id="dashrep" data-report hidden>Report flooding on your street</button>
       <p class="soft small" id="floodnote"></p><p class="soft small" id="floodshort"></p><p class="small" id="floodbad" hidden>The flood map couldn't load. That doesn't mean there is no flooding.</p>
     </section>
       <section id="whatsnext" class="card" data-in="outlook"><h2>What's next</h2><ol id="next" class="next"></ol><p id="nonext" hidden>No river peaks or listed road levels are ahead in the forecast.</p>
@@ -109,7 +111,7 @@
       <p id="reperr" class="flag" hidden>Reports couldn't be loaded. Some may be missing.</p>
       <div class="ask"><h3>See flooding on a road?</h3>
         <p id="repoff" hidden>Community reports aren't switched on yet. For now, call Lincoln Park's non-emergency line at <a href="tel:+19736940401">973-694-0401</a>.</p>
-        <button class="btn" id="start" type="button" aria-pressed="false" hidden>Report flooding</button>
+        <button class="btn" type="button" data-report hidden>Report flooding</button>
         <p class="small soft">Report only from somewhere safe, and don't go out to check. Emergency services don't see these reports. If someone is in danger, call 911.</p></div></section>
     <section class="card" id="limits" data-in="reports"><h2>What this page can't tell you</h2><ul class="limits">
       <li>Beaver Dam Brook, storm drains and street flooding have no official forecast. They can flood before either river does.</li>
@@ -126,6 +128,6 @@
       <p class="small soft">USGS readings are provisional and can be corrected later. Background: <a href="https://apps.dtic.mil/sti/pdfs/ADA058155.pdf">1978 Charlotteburg Dam inspection</a>, <a href="https://nj.gov/dep/njgs/pricelst/tmemo/tm18-1.pdf">state report on 2012 reservoir releases</a>, <a href="https://rstudio-pubs-static.s3.amazonaws.com/809195_d98adbf3c1df44eaa5e3113d3f4f83db.html">Newark's August 2021 releases</a>, <a href="https://lincolnpark.org/244/Flood-Gauge-Sites">Lincoln Park flood information</a>.</p></section>
 </main>
 <noscript><p class="w">This page needs JavaScript. Check <a href="https://water.noaa.gov/gauges/pppn4">the Pompton River</a> and <a href="https://water.noaa.gov/gauges/sign4">the Passaic River</a> on the National Weather Service site.</p></noscript>
-<script type="module" src="./dashboard.js?v=20261226e"></script>
+<script type="module" src="./dashboard.js?v=20261226f"></script>
 </body>
 </html>
