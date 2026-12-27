@@ -39,3 +39,10 @@ test('a rain forecast that stops short of 72 hours still lists the rain, and say
  const [c,full]=see(W([0,30,0],[30,42,2]));assert.equal(+c.toFixed(1),2);assert.match(full,/within 72 hours/);
  assert.equal(see({forecast:null})[1],undefined);
 });
+// Little Falls on the morning of Dec 27, 2026: over 9.5 ft overnight, now 9.46 ft and falling.
+test('the next listed level is never one the river just dropped below',()=>{
+ const d=structuredClone(flood),o=d.gauges.LTFN4.observed,set=(id,now,fc)=>{d.gauges[id].observed.forEach(p=>p[1]=now);d.gauges[id].forecast.points.forEach(p=>p[1]=fc)};
+ set('PPPN4',9.3,9.3);set('SIGN4',11.4,11.4);set('PINN4',14.2,14.2);set('LTFN4',9.6,9);o.slice(-3).forEach(p=>p[1]=9.46);
+ const m=build(d,NOW),r=whatIfs({M:m,W,rows:roadRows(m,NOW),now:NOW}).find(x=>/goes .+ higher/.test(x.c));
+ assert.equal(r.c,'Passaic River at Little Falls goes 1.0 ft higher than it is now');assert.match(r.t,/10\.5 ft.*Willowbrook Mall/);
+});

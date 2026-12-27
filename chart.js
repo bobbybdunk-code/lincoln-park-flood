@@ -70,9 +70,10 @@ function draw(){
   if(hit(box()))y=Y(p[1])+22;while(hit(box())&&y<BT-6)y+=8;boxes.push(box());
   s+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="5" fill="var(${d.col})" stroke="var(--card)" stroke-width="2"/><text class="v" x="${e?w-r:x}" y="${y}" text-anchor="${e?'end':'middle'}">${p[2].toFixed(1)} ft</text>`;
  }
- // The 2023 peaks get a ring and the year, so they can't be read as forecasts.
+ // The 2023 peaks get a ring. One river's ring also gets its level and the year. With all the rivers those labels would land next to each other's rings, so the table below has them.
  for(const d of D){
-  if(!d.top)continue;const cx=X(d.top[0]),wd=80,x=Math.min(w-r-wd/2,Math.max(L+wd/2,cx));let y=Y(d.top[1])-10;
+  if(!d.top)continue;const cx=X(d.top[0]);if(!one){s+=`<circle cx="${cx}" cy="${Y(d.top[1])}" r="4.5" fill="var(--card)" stroke="var(${d.col})" stroke-width="2"/>`;continue}
+  const wd=80,x=Math.min(w-r-wd/2,Math.max(L+wd/2,cx));let y=Y(d.top[1])-10;
   const box=()=>[x-wd/2,y-13,x+wd/2,y+3],hit=b=>boxes.some(q=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1]);
   if(hit(box()))y=Y(d.top[1])+20;while(hit(box())&&y<BT-6)y+=8;boxes.push(box());
   s+=`<circle cx="${cx}" cy="${Y(d.top[1])}" r="4" fill="var(--card)" stroke="var(${d.col})" stroke-width="2"/><text x="${x}" y="${y}" text-anchor="middle">2023: ${d.top[2].toFixed(1)} ft</text>`;
@@ -81,7 +82,7 @@ function draw(){
  svg.innerHTML=s+`<path class="hair" stroke="var(--ink)" style="display:none"/>`;
 
  const dash=c=>`<svg width="26" height="8" aria-hidden="true"><path d="M0 4h26" stroke="var(${c})" stroke-width="3"`;
- $('bigkey').innerHTML=D.map(d=>`<span>${dash(d.col)}/></svg>${esc(d.name)}: ${d.g.now?`${d.g.now[1].toFixed(1)} ft at ${when(d.g.now[0])}`:'no reading'}</span>`).join('')+`<span>${dash('--soft')} stroke-dasharray="3 4"/></svg>River forecast</span><span><i class="sq"></i>Rain measured</span><span><i class="sq f"></i>Rain forecast</span>${b0?`<span><svg width="26" height="8" aria-hidden="true"><path d="M0 4h26" stroke="var(--soft)" stroke-width="1.4"/></svg>River, Dec 2023</span>${was.size?'<span><i class="sq w"></i>Rain, Dec 2023</span>':''}`:''}`;
+ $('bigkey').innerHTML=D.map(d=>`<span>${dash(d.col)}/></svg>${esc(d.name)}: ${d.g.now?`${d.g.now[1].toFixed(1)} ft at ${when(d.g.now[0])}`:'no reading'}</span>`).join('')+`<span>${dash('--soft')} stroke-dasharray="3 4"/></svg>River forecast</span><span><i class="sq"></i>Rain measured</span><span><i class="sq f"></i>Rain forecast</span>${b0?`<span><svg width="26" height="8" aria-hidden="true"><path d="M0 4h26" stroke="var(--soft)" stroke-width="1.4"/></svg>River, Dec 2023</span>${!one&&D.some(d=>d.top)?'<span><svg width="26" height="12" aria-hidden="true"><circle cx="13" cy="6" r="4.5" fill="none" stroke="var(--soft)" stroke-width="2"/></svg>Peak, Dec 2023</span>':''}${was.size?'<span><i class="sq w"></i>Rain, Dec 2023</span>':''}`:''}`;
 
  const at=(d,t,a=[...d.o,...d.fw])=>{if(!a.length||t<a[0][0]-H||t>a.at(-1)[0]+3*H)return null;const i=a.findIndex(p=>p[0]>=t);if(i<0)return a.at(-1)[2];if(!i)return a[0][2];const p=a[i-1],q=a[i];return p[2]+(q[2]-p[2])*(t-p[0])/(q[0]-p[0])};
  // The 2023 rain readings run from the start of that rain to the end of the 2023 levels used here. Outside that there's nothing to show.
