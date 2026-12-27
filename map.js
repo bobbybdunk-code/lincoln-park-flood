@@ -43,8 +43,9 @@ export function near(line,o,reach=300){
  return {d:best.d,at:cut(best.s),part:[cut(a),...line.filter((_,i)=>cum[i]>a&&cum[i]<b),cut(b)]};
 }
 async function roadAt(lat,lon){
+ // The Census can answer with an error message instead of roads. That's an outage, not a spot with no road.
  const get=async n=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);try{
-  const r=await fetch(`${TIGER}/${n}/query?geometry=${lon},${lat}&geometryType=esriGeometryPoint&inSR=4326&distance=45&units=esriSRUnit_Meter&spatialRel=esriSpatialRelIntersects&outFields=NAME&outSR=4326&geometryPrecision=5&f=json`,{signal:c.signal});return (await r.json()).features||[]}finally{clearTimeout(t)}};
+  const r=await fetch(`${TIGER}/${n}/query?geometry=${lon},${lat}&geometryType=esriGeometryPoint&inSR=4326&distance=45&units=esriSRUnit_Meter&spatialRel=esriSpatialRelIntersects&outFields=NAME&outSR=4326&geometryPrecision=5&f=json`,{signal:c.signal});const j=await r.json();if(!j.features)throw new Error('lookup failed');return j.features}finally{clearTimeout(t)}};
  let best=null;
  for(const f of (await Promise.all([get(8),get(6)])).flat())for(const p of f.geometry?.paths||[]){
   const n=near(p.map(([x,y])=>[y,x]),[lat,lon]);if(f.attributes.NAME&&(!best||n.d<best.d))best={name:f.attributes.NAME,d:n.d,at:n.at,part:n.part};
