@@ -49,3 +49,14 @@ test('a gauge added during a flood takes its highest level from the readings, an
  const old={since:'2026-12-24T19:30:00Z',high:{PPPN4:['2026-12-25T10:45:00Z',19.01]}},now=track(flood.gauges,old,NOW);
  assert.equal(now.since,old.since);assert.deepEqual(now.high.LTFN4,['2026-12-25T16:00:00Z',7.93]);
 });
+
+test('the highest flow below the dam is remembered after it leaves the 72 hours of readings',()=>{
+ const at=h=>new Date(Date.parse(SEED.since)+h*H).toISOString().slice(0,19)+'Z',now=NOW,run=(old,dam)=>track(flood.gauges,old,now,dam).high.DAM;
+ assert.deepEqual(run(SEED,{from:at(20),high:[at(20),900]}),SEED.high.DAM);
+ assert.deepEqual(run({since:SEED.since,high:{}},{from:at(20),high:[at(20),900]}),SEED.high.DAM,'a copy saved before this gauge was added');
+ assert.deepEqual(run(SEED,{from:at(20),high:[at(40),2100]}),[at(40),2100]);
+ assert.deepEqual(run(SEED,{from:at(-30),high:[at(2),1690]}),[at(2),1690],'a corrected reading replaces the remembered one');
+ assert.deepEqual(run(SEED,null),SEED.high.DAM);
+ const other={since:at(5),high:{}};assert.equal(track(flood.gauges,other,now,null).high.DAM,undefined,'another flood never borrows this one');
+ assert.equal(track(flood.gauges,other,now,{from:at(-40),high:[at(-30),5000]}).high.DAM,undefined,'nor flow from days before it');
+});

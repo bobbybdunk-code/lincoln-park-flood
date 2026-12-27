@@ -8,7 +8,7 @@ Unofficial flood dashboard for Lincoln Park, NJ (07035). Shows official NWS warn
 
 - One overall status: red, orange, yellow, green, or gray when it can't be confirmed
 - Active flood warnings, in the National Weather Service's own words
-- Measured level, trend and forecast peak at four gauges
+- Measured level, trend and forecast peak at four gauges, and the flow just below Charlotteburg Dam
 - A flood map: NWS flood maps for the current or peak level, gauges, roads at risk of closing, closures and neighbors' reports, each on its own switch
 - Weather now, rain in the past 72 hours, rain forecast and radar
 - Rain and all four river levels on one timeline, and a card for each of the next three days
@@ -105,6 +105,10 @@ Two sources can speak about a road: an official notice from the sheet, and the r
 
 If the notices can't be loaded, the road lists say so.
 
+## The gauge below the dam
+
+The "Below Charlotteburg Dam" card shows USGS 01382385, Pequannock River at Green Pond Junction, in cubic feet a second. It sits between Pompton Plains and the Passaic gauges. It has no official flood stage or forecast, so it isn't in `GAUGES` and doesn't affect the overall status, the chart or the road list. The share of the Pompton's water uses the same level-to-flow table as the If/Then rows. `track()` in `history.js` remembers its highest flow in this flood, like the other gauges.
+
 ## Welcome box
 
 The page opens with a short introduction the first time someone visits in a browser. It's the `<dialog id="about">` block in `index.html`. The current flood status is always its top bar. **About this page**, at the bottom of every view, opens it again.
@@ -129,6 +133,7 @@ A row disappears when its data is missing or old.
 The rain and river chart and the river cards each have a "Compare to recent major flood events (December 2023)" switch. Both are off when the page opens.
 
 - **Levels:** USGS readings marked Approved for all four gauges, one an hour from noon on Dec 17 to 9 PM on Dec 27, 2023. They're final, so they're stored in `history.js` and nothing extra is downloaded. The peaks are the highest 15-minute readings: 21.21 ft at Pompton Plains, 12.43 ft at Singac, 21.52 ft at Pine Brook and 10.29 ft at Little Falls. The National Weather Service lists the same peaks, except 12.44 ft at Singac.
+- **Below the dam:** USGS 01382385 peaked at 2,550 cubic feet a second at 5 PM on Dec 18, 2023 (Approved), and the Pompton at Pompton Plains at 16,200 at 7:15 PM. That's about 16%, peak to peak. The card says the dam release is not known. Once Newark's records are in hand, fill in `PAST.release` in `history.js` and the card shows them with a source.
 - **Rain:** hourly totals from the National Weather Service station at Caldwell airport (4.64 inches), read from Iowa State University's archive. The Lincoln Park rain gauge has no 2023 readings, so this is a different gauge from the one used for today's rain.
 - **Lining up:** both floods start when the Pompton first reaches flood stage, 16 ft: 7 AM on Dec 18, 2023, and 2:30 PM on Dec 24, 2026. For a new flood the page finds that time in the readings, or in the forecast before it happens. With neither, only the 2023 peaks are shown.
 - **Memory:** the page reads 72 hours of levels, so `scripts/update-data.mjs` keeps this flood's start and highest levels in `data.json` for 10 days. `SEED` in `history.js` holds the start of the December 2026 flood until the first save.
@@ -136,7 +141,7 @@ The rain and river chart and the river cards each have a "Compare to recent majo
 
 ## Known gaps
 
-- There's no public feed of dam release notices. The page only shows the flow just below Charlotteburg Reservoir.
+- There's no public feed of dam release notices. The page shows the flow just below Charlotteburg Dam, but that can't tell a release from rain spilling over a full reservoir.
 - Official closures and reopenings are entered by hand, so the page only knows the ones someone has typed in. The state's 511NJ feed blocks automated access.
 - Beaver Dam Brook, storm drains and street flooding have no official forecast and aren't covered.
 - Road triggers haven't been checked by residents or the borough yet.

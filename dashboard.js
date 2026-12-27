@@ -1,5 +1,5 @@
 // Loads the data, works out the status, and fills in the page. The rules are in status.js.
-import {readFeeds,readWeather,said} from './feeds.js';
+import {DAM_GAUGE,readFeeds,readWeather,said} from './feeds.js';
 import {GAUGES,TONE,WORD} from './gauges.js';
 import * as S from './status.js';
 import * as MAP from './map.js';
@@ -34,7 +34,9 @@ function status(d,M){
  $('aboutnow').className=`now is-${o.tone}`;$('aboutnow').innerHTML=`${icon(o.tone,22)}<span>${o.head.startsWith(o.label)?'':`<b>${esc(o.label)}</b>`}${esc(o.head)}</span>`;
  $('head').textContent=o.head;$('sub').textContent=o.sub;$('act').textContent=o.act;
  const arrow={rising:'\u2191',falling:'\u2193',steady:'\u2192'};
- $('strip').innerHTML=Object.values(M).map(g=>{const old=!g.now||g.age>S.LIMIT.reading;return `<a href="#t${g.id}" data-jump="${g.id}"><span>${esc(g.at)}</span><b>${icon(old?'gray':TONE[g.nc],12)}${g.now?`${g.now[1].toFixed(1)} ft`:'No data'}</b><small>${old?g.now?'Old reading':'':`${arrow[g.trend]} ${g.trend}`}</small></a>`}).join('');
+ const tiles=Object.values(M).map(g=>{const old=!g.now||g.age>S.LIMIT.reading;return `<a href="#t${g.id}" data-jump="${g.id}"><span>${esc(g.at)}</span><b>${icon(old?'gray':TONE[g.nc],12)}${g.now?`${g.now[1].toFixed(1)} ft`:'No data'}</b><small>${old?g.now?'Old reading':'':`${arrow[g.trend]} ${g.trend}`}</small></a>`});
+ const q=flowing();tiles.splice(1,0,`<a href="#tDAM" data-jump="DAM"><span>Below the dam</span><b>${q?`${num(q.now)} cu ft/s`:W?'No data':'Loading'}</b><small>${q?q.old?'Old reading':`${arrow[q.trend]} ${q.trend}`:''}</small></a>`);
+ $('strip').innerHTML=tiles.join('');
 }
 
 function warnings(d){
@@ -87,6 +89,31 @@ function gauge(g){
  <p class="small soft">Near flood stage ${g.st.action} ft, minor ${g.st.minor}, moderate ${g.st.moderate}, major ${g.st.major}. NOAA gauge ${g.id}, USGS ${g.usgs}. <a href="${official(g)}">Official gauge page</a></p><button type="button" class="link" data-spot="${g.id}">Show on the map</button>${g.cam?`<br><button type="button" class="link" data-cam="${g.cam}">${esc(eye(g))}</button>`:''}</details></article>`;
 }
 
+// The flow just below Charlotteburg Dam. It has no flood stages and no forecast, so it sits beside the river gauges without changing the flood status.
+// The gauge can't show why the flow changed: rain spilling over a full reservoir looks the same as an opened gate.
+const num=v=>Math.round(v).toLocaleString('en-US');
+function flowing(){
+ const d=W?.dam;if(!d)return null;
+ const t=Date.parse(d.last),part=d.before?(d.now-d.before)/d.before:null;
+ return{t,now:d.now,old:Date.now()-t>3*H,part,trend:part==null||Math.abs(part)<.05?'steady':part>0?'rising':'falling',top:flood?.high?.DAM||d.high||null,label:flood?.high?.DAM?'Highest this flood':'Highest, past 3 days'};
+}
+function dam(){
+ const q=flowing(),was=$('cmpriver').checked?PAST.flow:null,on=opened.has('DAM'),P=M.PPPN4,name='Below Charlotteburg Dam <span>at Pequannock River</span>',Hh=phone.matches?138:176,Y=v=>8+(1-Math.min(v,3000)/3000)*(Hh-16);
+ const path=q&&{rising:'M8 2 14 9H10V14H6V9H2Z',falling:'M8 14 2 7H6V2H10V7H14Z',steady:'M14 8 7 2V6H2V10H7V14Z'}[q.trend],day=t=>when(t).replaceAll(' ','&nbsp;'),pct=x=>`${Math.round(x*100)}%`;
+ const share=q&&!q.old&&P?.now&&P.age<=S.LIMIT.reading?q.now/OUT.flow(P.now[1]):null,high=flood?.high?.PPPN4,big=q?.top&&high&&flood.high.DAM?OUT.flow(high[1]):null,known=PAST.release;
+ const row=`<h3 class="fold"><button type="button" data-fold="DAM" aria-expanded="${on}"><span class="who">${name}</span><b class="num">${q?`${num(q.now)} cu ft/s <svg width="13" height="13" viewBox="0 0 16 16" role="img" aria-label="${q.trend}"><path d="${path}" fill="currentColor"/></svg>`:W?'No data':'Loading'}</b><span class="sum">${q?.top?`${q.label}: ${num(q.top[1])}, ${day(Date.parse(q.top[0]))}`:'How much water is leaving the reservoir'}${was?`<br>December 2023 peak: ${num(was.dam[1])}`:''}</span></button></h3>`;
+ const bar=`<svg class="post" width="66" height="${Hh}" viewBox="0 0 66 ${Hh}" role="img" aria-label="Flow below the dam: ${q?`${num(q.now)} cubic feet a second`:'no reading'}${was?`, December 2023 peak ${num(was.dam[1])}`:''}."><rect x="4" y="8" width="22" height="${Hh-16}" fill="none" stroke="#4A6278"/>${q?`<rect x="4" y="${Y(q.now)}" width="22" height="${Hh-8-Y(q.now)}" fill="var(--accent)" opacity=".5"/><path d="M0 ${Y(q.now)}H30" stroke="var(--accent)" stroke-width="3"/>`:''}${[1000,2000,3000].map(v=>`<path d="M26 ${Y(v)}h4" stroke="#6A869E" stroke-width="2"/><text x="33" y="${Y(v)+4.5}">${num(v)}</text>`).join('')}${was?`<path d="M0 ${Y(was.dam[1])}H31" stroke="var(--card)" stroke-width="6"/><path d="M0 ${Y(was.dam[1])}H31" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 3"/>`:''}</svg>`;
+ return `<article class="g${on?' open':''}">${row}${bar}<div><h3 class="wide">${name}</h3>
+ <p class="lvl"><b>${q?num(q.now):'No data'}</b>${q?' cu ft/s':''}</p>
+ ${q?`<p class="trend"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="${path}" fill="currentColor"/></svg>${q.trend==='steady'?'Steady':`${q.trend==='rising'?'Up':'Down'} ${pct(Math.abs(q.part))} in 3 hours`}</p><p class="soft small">${tag('Observed')} ${when(q.t)}</p>`:'<p class="soft small">No reading doesn\'t mean no water is coming.</p>'}
+ ${q?.top||share?`<p class="pk">${q.top?`<b>${q.label} ${num(q.top[1])}</b>, ${day(Date.parse(q.top[0]))}<br>`:''}${share?`<span class="soft small">${tag('Calculated')} Now about ${pct(share)} of the water in the Pompton</span>`:''}</p>`:''}
+ ${was?`<p class="pk was"><svg width="24" height="8" aria-hidden="true"><path d="M0 4h24" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 3"/></svg> <b>December 2023 peak ${num(was.dam[1])}</b><br>About ${pct(was.dam[1]/was.pompton[1])} of the Pompton's peak. ${known?esc(known.text):'Dam release: not known.'}</p>`:''}</div>
+ ${q?.old?`<div class="flag">This reading is ${span(Date.now()-q.t)} old.</div>`:''}
+ <details id="tDAM"><summary>Was the dam opened?</summary><p class="small"><b>This gauge can't say.</b> It measures how much water is leaving Charlotteburg Reservoir, not why. When the reservoir is full, rain spills over the dam, and that looks the same here as an opened gate.</p>
+ <table><tr><th></th><th>Dec 2023</th><th>This flood</th></tr><tr><td>Highest flow below the dam</td><td>${num(PAST.flow.dam[1])}</td><td>${flood?.high?.DAM?num(flood.high.DAM[1]):'No data'}</td></tr><tr><td>Highest flow in the Pompton</td><td>${num(PAST.flow.pompton[1])}</td><td>${big?`About ${num(Math.round(big/100)*100)}`:'No data'}</td></tr><tr><td>The dam's share, peak to peak</td><td>${pct(PAST.flow.dam[1]/PAST.flow.pompton[1])}</td><td>${big?pct(flood.high.DAM[1]/big):'No data'}</td></tr><tr><td>Dam release</td><td>${known?`${esc(known.text)}${known.link?` <a href="${esc(known.link)}">Source</a>`:''}`:'Not known'}</td><td>Not known</td></tr></table>
+ <p class="small soft">Flow is in cubic feet a second. The page has no release records from Newark, which owns the dam. There's no official flood stage or forecast here, and it doesn't change the flood status. USGS ${DAM_GAUGE}. <a href="https://waterdata.usgs.gov/monitoring-location/USGS-${DAM_GAUGE}/">Official gauge page</a></p><button type="button" class="link" data-cam="NJ_Pequannock_River_at_Macopin_Intake_Dam">See the Macopin river camera, downstream</button></details></article>`;
+}
+
 function roads(M){
  // Official notices first, then what the river gauges say.
  const {official,failed}=MAP.announced(),rows=S.settle(S.roadRows(M),official,M),shut=S.notices(official).filter(n=>!S.reopened(n)),tone=['orange','yellow','gray','gray'];
@@ -126,11 +153,11 @@ function sources(d,M,W){
 
 let D=null,M=null,W=null,broke=0,flood=null,memory;   // memory: this flood's start and highest levels, from the saved copy.
 function render(){
- M=S.build(D);flood=track(D.gauges,memory||SEED);
+ M=S.build(D);flood=track(D.gauges,memory||SEED,Date.now(),W?.dam);
  const open=[...document.querySelectorAll('details[id][open]')].map(e=>e.id);
  // Each part is drawn on its own, so a fault in one can't blank the rest. The yellow bar says when a part is missing.
  broke=0;const part=f=>{try{return f()}catch(e){broke++;console.error(e)}};
- part(()=>status(D,M));part(()=>warnings(D));part(()=>{$('riverlist').innerHTML=Object.values(M).map(gauge).join('')});
+ part(()=>status(D,M));part(()=>warnings(D));part(()=>{const cards=Object.values(M).map(gauge);cards.splice(1,0,dam());$('riverlist').innerHTML=cards.join('')});
  const rows=part(()=>roads(M))||[];
  part(()=>next(M,W,rows));part(()=>MAP.update(M,rows));part(()=>OUT.update({M,W,rows}));part(()=>CHART.update({M,W,flood}));part(()=>sources(D,M,W));part(()=>fresh(D,M));
  open.forEach(i=>$(i)&&($(i).open=true));

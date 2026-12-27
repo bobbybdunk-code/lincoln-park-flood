@@ -6,6 +6,6 @@ let old={};try{old=JSON.parse(await readFile('data.json','utf8'))}catch{}
 const net={tries:3,pause:4000,limit:20000,headers:{'User-Agent':`lincoln-park-flood-dashboard (${process.env.CONTACT_EMAIL||'github.com/bobbybdunk-code/lincoln-park-flood'})`}};
 const d=await readFeeds({old,...net});
 d.weather=await readWeather({old:old.weather,...net});d.errors.push(...d.weather.errors);
-d.flood=track(d.gauges,old.flood||undefined);   // When this flood started and its highest levels, for the comparison with December 2023.
+d.flood=track(d.gauges,old.flood||undefined,Date.now(),d.weather.dam);   // When this flood started and its highest levels, for the comparison with December 2023.
 await writeFile('data.json',JSON.stringify(d,null,1));
 console.log(d.errors.length?`Saved with ${d.errors.length} problem(s):\n${d.errors.join('\n')}`:'All sources saved');

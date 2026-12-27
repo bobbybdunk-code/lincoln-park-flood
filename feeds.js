@@ -80,10 +80,10 @@ export async function readWeather({old={},base=LIVE,...net}={}){
       const h=new Map();for(const [t,v] of a){const k=Math.ceil(Date.parse(t)/36e5)*36e5-36e5;h.set(k,(h.get(k)||0)+v)}
       return {last:a.at(-1)[0],count:a.length,hours:[...h].map(([t,v])=>[iso(t),+v.toFixed(2)])};
     }),
-    attempt('dam',async()=>{   // cubic feet a second, now and three hours before
+    attempt('dam',async()=>{   // cubic feet a second: now, three hours before, and the highest in the readings
       const a=(await recent)[DAM_GAUGE];if(!a.length)throw new Error('no readings');
       const n=a.at(-1),b=a.filter(p=>Date.parse(p[0])<=Date.parse(n[0])-3*36e5).at(-1);
-      return {last:n[0],now:n[1],before:b?.[1]??null};
+      return {last:n[0],now:n[1],before:b?.[1]??null,from:a[0][0],high:a.reduce((m,p)=>p[1]>m[1]?p:m)};
     }),
     attempt('upstream',async()=>{   // rain on the hills that feed the Pompton: today and the two days before
       const j=await get(`${base.usgs}/collections/daily/items?f=json&monitoring_location_id=${UPSTREAM.map(s=>'USGS-'+s).join(',')}&parameter_code=00045&time=${day(now-2*864e5)}/${day(now)}&properties=monitoring_location_id,time,value&skipGeometry=true&limit=200`);
