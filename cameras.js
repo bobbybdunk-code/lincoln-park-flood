@@ -8,6 +8,8 @@ export const CAMS=[
  {id:'NJ_Ramapo_River_above_dam_at_Pompton_Lakes',usgs:'01387998',name:'Ramapo River dam, Pompton Lakes',spot:[40.99278,-74.27889]},
  {id:'NJ_Pequannock_River_at_Macopin_Intake_Dam',usgs:'01382500',name:'Pequannock River at Macopin Intake Dam',spot:[41.01833,-74.40111]}
 ];
+// The words on a button that opens a gauge's nearest camera.
+export const eye=g=>`See the ${g.camAt?`nearest river camera, ${g.camAt}`:'river camera'}`;
 export const photo=(c,t,size='720')=>`${FILES}${size}/${c.id}/${c.id}_newest.jpg${t?`?t=${t}`:''}`;
 // When the newest photo was taken, or null if the service doesn't say.
 export async function taken(c){

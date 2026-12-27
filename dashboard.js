@@ -6,6 +6,7 @@ import * as MAP from './map.js';
 import * as OUT from './outlook.js';
 import * as CHART from './chart.js';
 import {PAST,SEED,against,highest,shown,track} from './history.js';
+import {eye} from './cameras.js';
 import {phone} from './views.js';
 import {$,F,H,esc,ft,full,hm,icon,listed,pill,quarter,span,tag,when} from './util.js';
 
@@ -18,7 +19,7 @@ function fresh(d,M){
  const links=all.map(g=>`<a href="${official(g)}">${g.at}</a>`).join(', ');
  const text=!t.length?`<b>No river readings available.</b> That doesn't mean there is no risk. Official gauges: ${links}`
   :snap?`<b>Not live.</b> This is a saved copy. Its oldest river reading is from ${full(worst)}, ${span(age)} ago. Official gauges: ${links}`
-  :t.length<3?`<b>${3-t.length} of 3 gauges ${t.length===2?'isn\'t':'aren\'t'} reporting.</b> Missing data doesn't mean there is no risk. Official gauges: ${links}`
+  :t.length<all.length?`<b>${all.length-t.length} of ${all.length} gauges ${t.length===all.length-1?'isn\'t':'aren\'t'} reporting.</b> Missing data doesn't mean there is no risk. Official gauges: ${links}`
   :age>S.LIMIT.reading?`<b>River readings are ${span(age)} old.</b> Conditions may have changed. Official gauges: ${links}`
   :miss.length?`<b>Missing ${esc(listed(miss))}.</b> That doesn't mean there is no risk. Official gauges: ${links}`
   :broke?`<b>Part of this page couldn't load.</b> That doesn't mean there is no risk. Official gauges: ${links}`:'';
@@ -41,7 +42,7 @@ function warnings(d){
  // Newer statements for the same river come first. Earlier ones stay available below them.
  for(const x of [...it].sort((p,q)=>Date.parse(q.issued)-Date.parse(p.issued))){const k=x.gauge?x.event+x.gauge:x.event+said(x.text,'WHERE');groups.set(k,[...(groups.get(k)||[]),x])}
  const order=it.map(x=>[...groups.values()].find(g=>g.includes(x))).filter((g,i,l)=>l.indexOf(g)===i);
- $('alnote').innerHTML=at?`${tag('Official')} <span class="wide">The wording is the National Weather Service's. </span>Checked ${full(at)}.<span class="wide">${a.total>it.length?` It listed ${+a.total} flood notices for the county; the ${it.length} for this area are here.`:''}</span> <a href="${NOTICES}">See all ${a.total>1?`${+a.total} `:''}current notices</a>`
+ $('alnote').innerHTML=at?`${tag('Official')} <span class="wide">The wording is the National Weather Service's. </span>Checked ${full(at)}.<span class="wide">${a.total>it.length?` Morris County has ${a.total-it.length} more flood notice${a.total-it.length>1?'s':''}, for other areas.`:''}</span> <a href="${NOTICES}">See all current notices for Morris County</a>`
   :`Warnings couldn't be loaded. <a href="https://www.weather.gov/phi">Check the National Weather Service</a>.`;
  $('alold').hidden=!(at&&now-at>S.LIMIT.warnings);$('alold').textContent=at?`This list is ${span(now-at)} old. Check for newer warnings.`:'';
  const body=x=>`<pre>${esc(x.headline)}\n\n${esc(x.text.replace(/([^\n])\n(?=[^\n*-])/g,'$1 '))}</pre>`;
@@ -78,7 +79,7 @@ function gauge(g){
  ${flags.map(f=>`<div class="flag">${esc(f)}</div>`).join('')}
  <details id="t${g.id}"><summary>Forecast and stages</summary>${p?`<p class="small"><b>Forecast confidence: ${conf[0]}.</b> This page's judgment, because ${esc(conf[1])}. Issued ${full(g.issued)}.</p>`:''}
  <table><tr><th>Time</th><th>Level</th><th>Category</th></tr>${g.ahead.map(x=>`<tr><td>${when(x[0])}</td><td>${x[1].toFixed(1)} ft</td><td>${WORD[S.cat(g,x[1])]}</td></tr>`).join('')}</table>
- <p class="small soft">Near flood stage ${g.st.action} ft, minor ${g.st.minor}, moderate ${g.st.moderate}, major ${g.st.major}. NOAA gauge ${g.id}, USGS ${g.usgs}. <a href="${official(g)}">Official gauge page</a></p><button type="button" class="link" data-spot="${g.id}">Show on the map</button>${g.cam?`<br><button type="button" class="link" data-cam="${g.cam}">See the river camera</button>`:''}</details></article>`;
+ <p class="small soft">Near flood stage ${g.st.action} ft, minor ${g.st.minor}, moderate ${g.st.moderate}, major ${g.st.major}. NOAA gauge ${g.id}, USGS ${g.usgs}. <a href="${official(g)}">Official gauge page</a></p><button type="button" class="link" data-spot="${g.id}">Show on the map</button>${g.cam?`<br><button type="button" class="link" data-cam="${g.cam}">${esc(eye(g))}</button>`:''}</details></article>`;
 }
 
 function roads(M){

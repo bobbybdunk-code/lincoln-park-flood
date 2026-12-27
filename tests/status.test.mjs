@@ -6,17 +6,18 @@ import {readFileSync} from 'node:fs';
 import {GAUGES} from '../gauges.js';
 import {ROADS} from '../roads.js';
 import {readFeeds,said} from '../feeds.js';
+import {CAMS} from '../cameras.js';
 import {active,blind,build,cat,gaps,jumpNote,jumps,overall,roadRows,upcoming} from '../status.js';
 
 const flood=JSON.parse(readFileSync(new URL('./flood-dec-25.json',import.meta.url)));
 const NOW=Date.parse(flood.checkedAt),copy=()=>structuredClone(flood),H=36e5;
-const LOW={PPPN4:9.3,SIGN4:3.6,PINN4:14.2};
+const LOW={PPPN4:9.3,SIGN4:3.6,PINN4:14.2,LTFN4:3.5};
 const quiet=()=>{const d=copy();for(const id in LOW){d.gauges[id].observed.forEach(p=>p[1]=LOW[id]);d.gauges[id].forecast.points.forEach(p=>p[1]=LOW[id])}d.alerts.items=[];return d};
 const see=(d,now=NOW)=>{const M=build(d,now);return{M,o:overall(d,M,now),miss:gaps(d,M,now),rows:roadRows(M,now)}};
 
 test('gauge IDs and official stages are unchanged',()=>{
- assert.deepEqual(Object.fromEntries(Object.entries(GAUGES).map(([k,g])=>[k,[g.usgs,...Object.values(g.st)]])),{PPPN4:['01388500',13,16,18,19],SIGN4:['01389010',7,8.5,10,12],PINN4:['01381900',18,19,20,21]});
- assert.equal(ROADS.length,10);
+ assert.deepEqual(Object.fromEntries(Object.entries(GAUGES).map(([k,g])=>[k,[g.usgs,...Object.values(g.st)]])),{PPPN4:['01388500',13,16,18,19],SIGN4:['01389010',7,8.5,10,12],PINN4:['01381900',18,19,20,21],LTFN4:['01389500',6.5,7,8,9]});
+ assert.equal(ROADS.length,19);
 });
 test('a level is in a category from its exact stage',()=>{const g=GAUGES.PPPN4;assert.equal(cat(g,12.99),'none');assert.equal(cat(g,13),'action');assert.equal(cat(g,16),'minor');assert.equal(cat(g,18),'moderate');assert.equal(cat(g,19),'major')});
 test('the Dec 25 flood is red and names both rivers',()=>{const {o,miss}=see(copy());assert.equal(o.tone,'red');assert.equal(o.label,'Flood warning in effect');assert.match(o.head,/Major flooding forecast on the Passaic, moderate now on the Pompton/);assert.deepEqual(miss,[])});
@@ -38,7 +39,7 @@ test('a river above its forecast peak and rising is never called past its peak',
 test('road rows: reached, expected, missing and not forecast stay apart',()=>{
  const {rows}=see(copy());assert.ok(rows.some(r=>r.k===0&&/Two Bridges/.test(r.name)));assert.ok(rows.some(r=>r.k===1&&/Portions of Lincoln Park/.test(r.name)));
  const d=quiet();for(const id in LOW)d.gauges[id].forecast=null;const s=see(d);
- assert.ok(s.rows.every(r=>r.k===2&&r.t==='No forecast'));assert.equal(blind(s.M).length,3);
+ assert.ok(s.rows.every(r=>r.k===2&&r.t==='No forecast'));assert.equal(blind(s.M).length,4);
 });
 test('a road stays listed for two days after the river drops below its level',()=>{const d=copy(),o=d.gauges.PPPN4.observed;for(let i=0;i<4;i++)o.at(-1-i)[1]=18.44;d.gauges.PPPN4.forecast.points.forEach(p=>p[1]=17.3);const x=see(d).rows.find(r=>/^Route 23, north/.test(r.name));assert.equal(x.k,0);assert.match(x.t,/^Reached, then fell below/);assert.match(x.note,/can still be flooded or closed/)});
 test('what\'s next is in time order and never in the past',()=>{const {M,rows}=see(copy()),l=upcoming(M,rows,null,NOW);assert.ok(l.length>=3);l.forEach((x,i)=>{assert.ok(x.t>NOW);if(i)assert.ok(x.t>=l[i-1].t)})});
@@ -89,3 +90,29 @@ const pompton=d=>{const{M,o,rows}=see(d);return{g:M.PPPN4,sub:o.sub,list:upcomin
 test('a river falling faster than forecast isn\'t given a new peak anywhere',()=>{const{g,sub,list}=pompton(falling());assert.equal(g.passed,true);assert.match(sub,/The Pompton is falling/);assert.doesNotMatch(sub,/The Pompton is forecast to peak/);assert.deepEqual(list,[])});
 test('a falling river with a real rise ahead still shows it',()=>{const{g,sub,list}=pompton(falling(17));assert.equal(g.passed,false);assert.match(sub,/The Pompton is forecast to peak/);assert.match(list[0].what,/peaks near 17\.0 ft/)});
 test('a forecast that dipped and turned up again is a real rise',()=>{const d=falling();d.gauges.PPPN4.forecast.points.unshift([new Date(NOW-H).toISOString(),15.2]);const{g,list}=pompton(d);assert.equal(g.passed,false);assert.equal(list.length,1)});
+
+// Little Falls is downstream of Lincoln Park, and its warning is listed only under Passaic County.
+test('Passaic County adds only warnings for the gauges on this page',async()=>{
+ const say=where=>`* WHAT...Major flooding is occurring.\n\n* WHERE...${where}.\n\n* WHEN...Until further notice.`,f=(id,event,where)=>({properties:{id,event,description:say(where),sent:flood.checkedAt,parameters:{VTEC:event==='Flood Watch'?['/O.CON.KOKX.FA.A.0012.261228T0600Z-261229T1200Z/']:[]}}});
+ const near=[f('1','Flood Warning','Passaic River above Singac'),f('2','Flood Warning','Passaic River at Chatham'),f('3','Flood Watch','Portions of Delaware, including the following areas, Morris')];
+ const far=[near[0],f('4','Flood Warning','Passaic River at Little Falls'),f('5','Flood Warning','Ramapo River near Mahwah'),f('6','Flood Watch','Portions of southern Connecticut'),f('7','Flash Flood Warning','Paterson')];
+ const real=globalThis.fetch;globalThis.fetch=async u=>({ok:true,json:async()=>/NJC031/.test(u)?{features:far}:/alerts/.test(u)?{features:near}:{features:[],data:[]}});
+ try{const {alerts}=await readFeeds({tries:1});assert.deepEqual(alerts.items.map(x=>[x.event,x.gauge]).sort(),[['Flood Warning','LTFN4'],['Flood Warning','SIGN4'],['Flood Watch',null]].sort());assert.equal(alerts.total,4);assert.ok(alerts.items.every(x=>!('far' in x)))}finally{globalThis.fetch=real}
+});
+const levels=(...a)=>{const d=quiet();Object.keys(LOW).forEach((id,i)=>{d.gauges[id].observed.forEach(p=>p[1]=a[i]);d.gauges[id].forecast.points.forEach(p=>p[1]=a[i])});return d};
+test('the status names Little Falls only when no closer Passaic gauge is at that level',()=>{
+ assert.equal(see(levels(13.7,11.4,20.5,9.5)).o.head,'Major flooding now on the Passaic at Little Falls');
+ assert.equal(see(levels(16.5,12.1,20.5,9.5)).o.head,'Major flooding now on the Passaic, minor on the Pompton');
+ assert.equal(see(levels(9.3,3.6,14.2,7.2)).o.tone,'orange');
+});
+test('a gauge that stops reporting is named, and never counts as no risk',()=>{const d=quiet();d.gauges.LTFN4.observed=[];const s=see(d);assert.equal(s.o.tone,'gray');assert.match(s.o.sub,/missing a current reading at Little Falls\. That doesn't mean there is no risk/)});
+test('minor flooding in Lincoln Park gives way to the widespread row from 9 ft, but only once it's reached',()=>{
+ const has=(d,re)=>see(d).rows.some(r=>r.id==='LTFN4'&&re.test(r.what)&&r.k===0);
+ assert.ok(has(levels(9.3,3.6,14.2,7.2),/^Minor flooding begins/));assert.ok(!has(levels(9.3,3.6,14.2,7.2),/widespread flooding and many/));
+ const d=levels(13.7,11.4,20.5,9.5);assert.ok(!has(d,/^Minor flooding begins/));assert.ok(has(d,/widespread flooding and many/));
+ for(let i=0;i<4;i++)d.gauges.LTFN4.observed.at(-1-i)[1]=8.8;
+ // Forecast to climb back to 9 ft: both lines show, one reached and one expected.
+ assert.ok(has(d,/^Minor flooding begins/));assert.ok(see(d).rows.some(r=>r.k===1&&/widespread flooding and many/.test(r.what)));
+ d.gauges.LTFN4.forecast.points.forEach(p=>p[1]=8.5);assert.ok(!has(d,/^Minor flooding begins/));assert.ok(has(d,/widespread flooding and many/));
+});
+test('every gauge camera is one of the cameras on the map',()=>{for(const g of Object.values(GAUGES))if(g.cam)assert.ok(CAMS.some(c=>c.id===g.cam),g.at);assert.equal(GAUGES.PINN4.cam,undefined)});

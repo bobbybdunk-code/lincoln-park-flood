@@ -12,9 +12,9 @@ const iso=t=>new Date(t).toISOString().replace('.000Z','Z');
 const later=h=>{const d=copy();for(const g of Object.values(d.gauges))g.observed=g.observed.filter(p=>Date.parse(p[0])>NOW-(72-h)*H);return d};
 
 test('the stored 2023 levels are whole, and peak where USGS and the weather service say',()=>{
- for(const [id,lv,at] of [['PPPN4',21.21,'2023-12-19T00:45:00Z'],['SIGN4',12.43,'2023-12-20T07:00:00Z'],['PINN4',21.52,'2023-12-20T05:45:00Z']]){
-  const a=PAST.levels[id];assert.equal(a.length,250);assert.ok(a.every((p,i)=>p[1]>5&&p[1]<=lv&&(!i||p[0]-a[i-1][0]===H&&Math.abs(p[1]-a[i-1][1])<2)),id);
-  assert.deepEqual(PAST.peak[id],[Date.parse(at),lv]);assert.ok(Math.max(...a.map(p=>p[1]))>lv-.02);
+ for(const [id,lv,at] of [['PPPN4',21.21,'2023-12-19T00:45:00Z'],['SIGN4',12.43,'2023-12-20T07:00:00Z'],['PINN4',21.52,'2023-12-20T05:45:00Z'],['LTFN4',10.29,'2023-12-20T10:15:00Z']]){
+  const a=PAST.levels[id];assert.equal(a.length,250);assert.ok(a.every((p,i)=>p[1]>3.8&&p[1]<=lv&&(!i||p[0]-a[i-1][0]===H&&Math.abs(p[1]-a[i-1][1])<2)),id);
+  assert.deepEqual(PAST.peak[id],[Date.parse(at),lv]);assert.ok(Math.max(...a.map(p=>p[1]))>lv-.06);
  }
 });
 test('the 2023 flood starts at the first Pompton reading at flood stage',()=>{const a=PAST.levels.PPPN4,i=a.findIndex(p=>p[1]>=GAUGES.PPPN4.st.minor);assert.equal(a[i][0],PAST.start)});
@@ -44,3 +44,8 @@ test('the highest level is the forecast only when that beats what was measured',
  const d=copy();d.gauges.SIGN4={observed:[],forecast:null};assert.equal(highest(build(d,NOW).SIGN4,track(d.gauges,null,NOW)),null);
 });
 test('differences read plainly',()=>{assert.equal(shown({v:11.65,tag:'Observed'}),'11.65');assert.equal(shown({v:21.4,tag:'Forecast'}),'21.4');assert.equal(against(11.65,12.43),'0.8 ft lower');assert.equal(against(19.01,21.21),'2.2 ft lower');assert.equal(against(22,21.21),'0.8 ft higher');assert.equal(against(21.5,21.52),'About the same')});
+
+test('a gauge added during a flood takes its highest level from the readings, and keeps the others\' memory',()=>{
+ const old={since:'2026-12-24T19:30:00Z',high:{PPPN4:['2026-12-25T10:45:00Z',19.01]}},now=track(flood.gauges,old,NOW);
+ assert.equal(now.since,old.since);assert.deepEqual(now.high.LTFN4,['2026-12-25T16:00:00Z',7.93]);
+});

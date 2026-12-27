@@ -8,8 +8,11 @@ const shady=f([[[-74.28054,40.94574],[-74.28138,40.94649]],[[-74.28093,40.94688]
 const roosevelt=f([[[-74.27886,40.9498],[-74.27865,40.95122],[-74.27886,40.95154]]]);
 const rt23=f([[[-74.28066,40.95454],[-74.27953,40.9528],[-74.27773,40.95121],[-74.27593,40.9494],[-74.27461,40.94693],[-74.27291,40.94546],[-74.26981,40.93891],[-74.26922,40.93625],[-74.26796,40.92174],[-74.26743,40.92007],[-74.26585,40.9169],[-74.2651,40.91357]]]);
 const rt46=f([[[-74.28032,40.88738],[-74.26955,40.89124],[-74.26561,40.89238]]]);
+const riverside=f([[[-74.26465,40.89254],[-74.26437,40.89152],[-74.26425,40.8911],[-74.26417,40.89056],[-74.26406,40.88979],[-74.2639,40.8886],[-74.26376,40.8877],[-74.26356,40.88732],[-74.26329,40.887],[-74.2627,40.88657],[-74.26089,40.8854],[-74.25994,40.8848],[-74.2587,40.88416],[-74.25756,40.88363]]]);
+const littleFalls=f([[[-74.24082,40.88601],[-74.24142,40.88863],[-74.24197,40.89112],[-74.24207,40.89162],[-74.24224,40.89187]],[[-74.24257,40.88637],[-74.24259,40.88686],[-74.24267,40.88706],[-74.24319,40.88836],[-74.24371,40.88965]]]);
 
-// Gauge, level in feet, place, what the National Weather Service says happens, road lines.
+// Gauge, level in feet, place, what the National Weather Service says happens, road lines. A sixth value is the level where a later row on the same area takes over.
+// The Little Falls list leaves out what the National Weather Service says for Paterson and Hawthorne, and nuisance flooding at Hoffman Grove from 6 ft.
 export const ROADS=[
  ['PPPN4',17,'Route 23 exit ramp at Alexander Avenue, and Pequannock Avenue at Roosevelt Street','Impassable',roosevelt],
  ['PPPN4',18,'Pequannock Avenue at Shady Street, and West View Road and Lower Riverview in Wayne','First evacuations begin',pequannock.concat(shady)],
@@ -20,5 +23,14 @@ export const ROADS=[
  ['SIGN4',8.5,'Lincoln Boulevard, Lincoln Park','Can flood as water backs up the Pompton',lincoln],
  ['SIGN4',8.5,'Fairfield Road, Fayette Avenue, Riveredge Road, Hobson Avenue and Riverlawn Drive in Wayne','Can flood',wayne],
  ['SIGN4',10,'Portions of Lincoln Park, and the Meadows Golf Club','Impassable; golf club floods'],
- ['SIGN4',13,'Lincoln Park between the Meadows Golf Club and the Pompton River','Flooding increases and spreads']
+ ['SIGN4',13,'Lincoln Park between the Meadows Golf Club and the Pompton River','Flooding increases and spreads'],
+ ['LTFN4',6.5,'Low-lying areas near Two Bridges in Wayne','Flooded',null,9],
+ ['LTFN4',7,'Lincoln Park, Wayne and Little Falls','Minor flooding begins',null,9],
+ ['LTFN4',8,'"Old" Wayne','Flooding',null,9],
+ ['LTFN4',8.5,'Fairfield','Widespread flooding'],
+ ['LTFN4',9,'Lincoln Park and Wayne','At this level, widespread flooding and many evacuations'],
+ ['LTFN4',9.5,'Route 46 in Wayne','Can close',rt46],
+ ['LTFN4',9.5,'Riverside Drive in Wayne','Floods',riverside],
+ ['LTFN4',9.5,'William Street and Zeliff Avenue in Little Falls','Homes take on water',littleFalls],
+ ['LTFN4',10.5,'Route 23, Willowbrook Mall, and businesses along Route 46 in Wayne','Flooding']
 ];

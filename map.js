@@ -1,7 +1,7 @@
 // The flood map: shading, gauges, roads, reports, and the report form.
 import {REPORTS_URL} from './config.js';
 import {closeup} from './aerial.js';
-import {CAMS,photo as camPhoto,taken} from './cameras.js';
+import {CAMS,eye,photo as camPhoto,taken} from './cameras.js';
 import {TONE,WORD} from './gauges.js';
 import {LIMIT} from './status.js';
 import {$,el,senderCode,when} from './util.js';
@@ -9,12 +9,15 @@ import {go,phone} from './views.js';
 const LEAFLET='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/';
 const TIGER='https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Transportation/MapServer';
 const FIM='https://mapservices.weather.noaa.gov/static/rest/services/NWS_FIM/FIM_';
+const VIEW=[[40.862,-74.325],[40.972,-74.222]];   // All four gauges.
 const BOX={s:40.885,n:40.975,w:-74.345,e:-74.245};
-// National Weather Service flood maps: gauge zero and the water elevation of each map, feet NAVD88.
+// National Weather Service flood maps: gauge zero and the water elevation of each map, feet NAVD88. The Little Falls map covers the river from Beatties Dam down to Paterson, so it has its own area.
+const AREA=[-8278600,4989200,-8262800,5010200];
 const MAPS={
  PPPN4:{zero:159.07,steps:[173.8,175.6,176.8,178.2,180,181,181.7,182.5,183.6,184.6,185.2,185.9,187.1,188.7,189.9,192]},
  SIGN4:{zero:155.02,steps:[163.4,164.6,165.2,166,167.1,167.8,168.5,169.3,170.3,171.5,172.2,172.9,174,175.3,176.2,178.3]},
- PINN4:{zero:148.3,steps:[166.3,166.6,167.5,168.3,169.1,169.7,170.3,171.1,171.8,172.8,173.4,174,175,176.4,177.2,179.4]}
+ PINN4:{zero:148.3,steps:[166.3,166.6,167.5,168.3,169.1,169.7,170.3,171.1,171.8,172.8,173.4,174,175,176.4,177.2,179.4]},
+ LTFN4:{zero:119.04,steps:[124.9,125.8,126.8,128.4,128.8,129.5,130.4,131.7,132.5,134.3,135,135.9,137.3,139.3,140.5,143.5],area:[-8264800,4993800,-8251600,5006000]}
 };
 export const KINDS={water:'Water on the road',deep:'Too deep to drive',blocked:'Barricaded or blocked'};
 export const PREVIEW=new URLSearchParams(location.search).has('preview');
@@ -64,6 +67,7 @@ export const leaflet=()=>ready||=new Promise((ok,no)=>{
   document.head.append(el('link',{rel:'stylesheet',href:LEAFLET+'leaflet.min.css'}));
   document.head.append(el('script',{src:LEAFLET+'leaflet.min.js',onload:()=>window.L?ok(window.L):no(),onerror:no}));
  });
+const usgs=id=>`https://waterdata.usgs.gov/monitoring-location/USGS-${id}/`;
 const pop=(title,...lines)=>el('div',{},el('strong',{textContent:title}),...lines.map(t=>t instanceof Node?t:el('p',{textContent:t})));
 // Solid red is official only. Calculated road levels are dashed orange. Neighbors' reports are purple.
 const STYLE={official:['#fff','#E02B3C'],likely:[DARK,HEX.orange],report:['#fff','#8E63F5']};
@@ -77,6 +81,15 @@ function line(group,parts,kind,html){
 const drawn={};
 function layer(name,key,fill){const k=JSON.stringify(key);if(drawn[name]===k)return;drawn[name]=k;layers[name].clearLayers();fill(layers[name])}
 
+// What a gauge's box on the map says: its level, its forecast, where both come from, and the closest camera.
+function about(g){
+ const falls=g.now&&g.pk&&(g.now[1]>g.pk[1]+.02||g.passed)&&g.trend!=='rising';
+ return pop(`${g.river} ${g.place}`,g.now?`${g.now[1].toFixed(2)} ft at ${when(g.now[0])}, ${g.trend}. ${WORD[g.nc]}.${g.age>LIMIT.reading?' This reading is old.':''}`:'No current reading. That doesn\'t mean there is no risk.',
+  g.pk?`${falls?'Highest forecast ahead':g.open?'Forecast':'Forecast peak'}: ${g.pk[1].toFixed(1)} ft at ${when(g.pk[0])}${g.open?', still rising when the forecast ends':''}.`:'No current forecast.',
+  `Flood stage is ${g.st.minor} ft, and major flooding starts at ${g.st.major} ft.${g.down?' This gauge is downstream of Lincoln Park.':''}`,
+  ...(g.cam?[el('p',{},el('button',{type:'button',className:'link',textContent:eye(g),onclick:()=>look(g.cam)}))]:[]),
+  el('p',{},'Sources: ',el('a',{href:usgs(g.usgs),textContent:`USGS gauge ${g.usgs}`}),' and ',el('a',{href:`https://water.noaa.gov/gauges/${g.id.toLowerCase()}`,textContent:'National Weather Service'}),g.issued?`, forecast issued ${when(g.issued)}.`:'.'));
+}
 function draw(){
  const notes=[],shapes=[],aged=M?Object.values(M).filter(g=>g.now&&g.age>LIMIT.reading).map(g=>g.at):[],quiet=M?Object.values(M).filter(g=>!g.now).map(g=>g.at):[];
  if(M&&mode!=='off')for(const id in MAPS){
@@ -87,16 +100,16 @@ function draw(){
  $('floodshort').textContent=M&&mode!=='off'&&notes.length?`Blue is a National Weather Service flood model, not live flooding.${aged.length||quiet.length?' Some gauge readings are missing or old.':''}`:$('floodnote').textContent;
  if(!map)return;
  layer('flood',shapes,group=>{
-  const b=[-8278600,4989200,-8262800,5010200],P=L.CRS.EPSG3857,sw=P.unproject(L.point(b[0],b[1])),ne=P.unproject(L.point(b[2],b[3]));
-  for(const [id,n] of shapes)L.imageOverlay(`${FIM}${id.toLowerCase()}/MapServer/export?bbox=${b}&bboxSR=3857&imageSR=3857&size=1580,2100&layers=show:${n}&format=png32&transparent=true&f=image`,[sw,ne],{pane:'flood',alt:''}).on('error',()=>{$('floodbad').hidden=false}).addTo(group);
+  const P=L.CRS.EPSG3857;
+  for(const [id,n] of shapes){const b=MAPS[id].area||AREA,sw=P.unproject(L.point(b[0],b[1])),ne=P.unproject(L.point(b[2],b[3]));L.imageOverlay(`${FIM}${id.toLowerCase()}/MapServer/export?bbox=${b}&bboxSR=3857&imageSR=3857&size=${(b[2]-b[0])/10},${(b[3]-b[1])/10}&layers=show:${n}&format=png32&transparent=true&f=image`,[sw,ne],{pane:'flood',alt:''}).on('error',()=>{$('floodbad').hidden=false}).addTo(group)}
   $('floodbad').hidden=true;
  });
  layer('gauges',M&&Object.values(M).map(g=>[g.now,g.pk,g.age>LIMIT.reading]),group=>{
   for(const g of M?Object.values(M):[]){
-   const old=!g.now||g.age>LIMIT.reading,tone=old?'gray':TONE[g.nc];
+   const old=!g.now||g.age>LIMIT.reading,tone=old?'gray':TONE[g.nc],right=g.id==='PINN4'||g.id==='LTFN4';
    L.circleMarker(g.spot,{radius:9,color:'#fff',weight:3,fillColor:HEX[tone],fillOpacity:1,pane:'marks'}).addTo(group)
-    .bindTooltip(`${g.at} ${g.now?g.now[1].toFixed(1)+' ft':'no data'}`,{permanent:true,direction:g.id==='PINN4'?'right':'left',offset:[g.id==='PINN4'?10:-10,0],className:'glabel'})
-    .bindPopup(pop(`${g.river} ${g.place}`,...(g.now?[`${g.now[1].toFixed(2)} ft at ${when(g.now[0])}, ${g.trend}. ${WORD[g.nc]}.`]:['No current reading.']),...(g.pk?[`${g.open?'Forecast':'Forecast peak'}: ${g.pk[1].toFixed(1)} ft at ${when(g.pk[0])}${g.open?', still rising when the forecast ends':''}.`]:[]),el('p',{},el('a',{href:`https://water.noaa.gov/gauges/${g.id.toLowerCase()}`,textContent:'Official gauge page'}))));
+    .bindTooltip(`${g.at} ${g.now?g.now[1].toFixed(1)+' ft':'no data'}`,{permanent:true,direction:right?'right':'left',offset:[right?10:-10,0],className:'glabel'})
+    .bindPopup(about(g));
   }
  });
  const show=roads.filter(r=>r.lines&&(r.k===0||mode==='peak'&&r.k===1));
@@ -112,7 +125,8 @@ function draw(){
 const pins={};
 function camera(c){
  const time=el('p',{textContent:'Checking when this was taken\u2026'}),img=el('img',{alt:`Latest camera photo of the ${c.name}`}),full=el('a',{textContent:'Open the full-size photo',href:camPhoto(c,0,'overlay'),target:'_blank',rel:'noopener'});
- const box=el('div',{className:'cam'},el('strong',{textContent:c.name}),img,time,el('p',{},full)),fit=()=>pins[c.id].getPopup()?.update();
+ const near=Object.values(M||{}).filter(g=>g.cam===c.id&&g.now).map(g=>el('p',{textContent:`${g.at} gauge${g.camAt?'':', at this spot'}: ${g.now[1].toFixed(2)} ft at ${when(g.now[0])}. ${WORD[g.nc]}.`}));
+ const box=el('div',{className:'cam'},el('strong',{textContent:c.name}),img,time,...near,el('p',{},full),el('p',{},'Source: ',el('a',{href:usgs(c.usgs),textContent:`USGS site ${c.usgs}`,target:'_blank',rel:'noopener'}))),fit=()=>pins[c.id].getPopup()?.update();
  img.onload=fit;img.onerror=()=>{img.remove();time.textContent='The camera photo isn\'t loading. That doesn\'t mean the river is safe.';fit()};
  taken(c).then(t=>{
   img.src=camPhoto(c,t||Date.now());if(t)full.href=camPhoto(c,t,'overlay');if(!img.isConnected)return;
@@ -238,7 +252,7 @@ export async function start(){
  try{
   L=await leaflet();map=L.map('map',{scrollWheelZoom:false,minZoom:11,maxZoom:20,zoomSnap:.25,zoomControl:false,maxBounds:[[40.80,-74.46],[41.03,-74.13]]});
   L.Popup.mergeOptions({autoPanPaddingTopLeft:[12,62],autoPanPaddingBottomRight:[innerWidth>819?272:12,12]});   // Keeps popups clear of the buttons and the layers panel.
-  const fit=()=>$('map').clientWidth<600?map.setView([40.9145,-74.2815],13):map.fitBounds([[40.862,-74.325],[40.972,-74.255]],{paddingTopLeft:[8,64],paddingBottomRight:[8,14]});fit();
+  const fit=()=>$('map').clientWidth<600?map.setView([40.9145,-74.2815],13):map.fitBounds(VIEW,{paddingTopLeft:[8,64],paddingBottomRight:[8,14]});fit();
   L.control.zoom({position:'bottomleft'}).addTo(map);L.control.scale({position:'bottomleft',metric:false}).addTo(map);
   const A='<a href="https://www.usgs.gov/programs/national-geospatial-program/national-map">USGS</a>, <a href="https://tigerweb.geo.census.gov/">US Census</a>, <a href="https://water.noaa.gov/">NOAA/NWS</a>';
   map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
@@ -256,7 +270,7 @@ export async function start(){
   for(const n of ['flood','gauges','cameras','roads','closures','reports','me'])layers[n]=L.layerGroup().addTo(map);pick=L.layerGroup().addTo(map);
   for(const c of document.querySelectorAll('[data-layer]'))c.onchange=()=>c.checked?layers[c.dataset.layer].addTo(map):map.removeLayer(layers[c.dataset.layer]);
   cameras();
-  $('locate').onclick=locate;$('reset').onclick=()=>map.fitBounds([[40.862,-74.325],[40.972,-74.255]],{paddingTopLeft:[8,64],paddingBottomRight:[8,14]});
+  $('locate').onclick=locate;$('reset').onclick=()=>map.fitBounds(VIEW,{paddingTopLeft:[8,64],paddingBottomRight:[8,14]});
   addEventListener('hashchange',()=>{if(phone.matches&&document.body.dataset.view!=='map')map.closePopup()});
   map.on('click',choose);new ResizeObserver(()=>map.invalidateSize()).observe($('map'));
  }catch{map=null;$('map').replaceChildren(el('p',{className:'mapfail',textContent:'The map couldn\'t load. The road and closure lists have the same information.'}));for(const b of document.querySelectorAll('[data-report]'))b.hidden=true;if(REPORTS_ON){const t=`Reports can't be sent because the map didn't load. Refresh the page to try again. ${CALL}`;$('repoff').textContent=t;$('repoff').hidden=false;if(wanted)say(t,'bad')}}

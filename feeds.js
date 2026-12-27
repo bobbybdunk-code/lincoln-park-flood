@@ -46,17 +46,18 @@ export async function readFeeds({old={},base=LIVE,...net}={}){
     gauges[id]={observed,forecast};
   });
   const warnings=attempt('NWS alerts',async()=>{
-    const seen=new Map(),zones=await Promise.all(['NJC027','NJZ008'].map(z=>get(`${base.nws}/alerts/active?zone=${z}`)));
-    for(const z of zones)for(const f of z.features)if(/flood/i.test(f.properties.event))seen.set(f.properties.id||f.id,f.properties);
-    const all=[...seen.values()];
-    const items=all.map(p=>{
+    // Morris County, its forecast zone, and Passaic County, which is the only place the Little Falls river warning is listed.
+    const seen=new Map(),far=new Set(),zones=await Promise.all(['NJC027','NJZ008','NJC031'].map(z=>get(`${base.nws}/alerts/active?zone=${z}`)));
+    zones.forEach((z,i)=>{for(const f of z.features){const id=f.properties.id||f.id;if(!/flood/i.test(f.properties.event)||seen.has(id))continue;seen.set(id,f.properties);if(i===2)far.add(f.properties)}});
+    const read=[...seen.values()].map(p=>{
       // One statement can cover several rivers and names them all at the top, so only its WHERE line says which one a warning is for.
       const text=(p.description||'').trim(),where=said(text,'WHERE')||text.replace(/\s+/g,' '),named=Object.keys(GAUGES).filter(k=>GAUGES[k].nws.test(where)),gauge=named.length===1?named[0]:null;
       const area=(p.parameters?.VTEC||[]).some(v=>/\.F[AF]\.[WAY]\./.test(v));   // Flood notices for an area, not one river gauge.
-      return {event:p.event,gauge,area,issued:p.sent,ends:p.ends||null,nextBy:gauge?p.expires||null:null,headline:p.parameters?.NWSheadline?.[0]||p.headline||'',text};
-    }).filter(x=>x.gauge||x.area||/watch|flash/i.test(x.event));
+      return {far:far.has(p),event:p.event,gauge,area,issued:p.sent,ends:p.ends||null,nextBy:gauge?p.expires||null:null,headline:p.parameters?.NWSheadline?.[0]||p.headline||'',text};
+    }).filter(x=>x.gauge||!x.far);   // From Passaic County, only warnings for a river gauge on this page.
+    const items=read.filter(x=>x.gauge||x.area||/watch|flash/i.test(x.event)).map(({far,...x})=>x);
     const rank=x=>/^flash flood warning/i.test(x.event)?0:/major flooding/i.test(said(x.text,'WHAT'))?1:x.gauge?2:3;
-    return {checkedAt:iso(now),total:all.length,items:items.sort((a,b)=>rank(a)-rank(b))};
+    return {checkedAt:iso(now),total:read.length,items:items.sort((a,b)=>rank(a)-rank(b))};
   },old.alerts||null);
   const [alerts]=await Promise.all([warnings,...rivers]);
   return {mode:'live',checkedAt:iso(now),errors,gauges,alerts};

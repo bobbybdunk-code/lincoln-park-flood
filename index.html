@@ -12,10 +12,10 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="./styles.css?v=20261227a">
+<link rel="stylesheet" href="./styles.css?v=20261227b">
 <!-- Every ?v= tag on this page sets a file's version. Change them all together so browsers fetch new copies. -->
-<script type="importmap">{"imports":{"./feeds.js":"./feeds.js?v=20261227a","./gauges.js":"./gauges.js?v=20261227a","./util.js":"./util.js?v=20261227a","./status.js":"./status.js?v=20261227a","./roads.js":"./roads.js?v=20261227a","./config.js":"./config.js?v=20261227a","./map.js":"./map.js?v=20261227a","./aerial.js":"./aerial.js?v=20261227a","./cameras.js":"./cameras.js?v=20261227a","./outlook.js":"./outlook.js?v=20261227a","./chart.js":"./chart.js?v=20261227a","./history.js":"./history.js?v=20261227a","./views.js":"./views.js?v=20261227a"}}</script>
-<link rel="modulepreload" href="./dashboard.js?v=20261227a"><link rel="modulepreload" href="./feeds.js?v=20261227a"><link rel="modulepreload" href="./gauges.js?v=20261227a"><link rel="modulepreload" href="./util.js?v=20261227a"><link rel="modulepreload" href="./status.js?v=20261227a"><link rel="modulepreload" href="./roads.js?v=20261227a"><link rel="modulepreload" href="./config.js?v=20261227a"><link rel="modulepreload" href="./map.js?v=20261227a"><link rel="modulepreload" href="./aerial.js?v=20261227a"><link rel="modulepreload" href="./cameras.js?v=20261227a"><link rel="modulepreload" href="./outlook.js?v=20261227a"><link rel="modulepreload" href="./chart.js?v=20261227a"><link rel="modulepreload" href="./history.js?v=20261227a"><link rel="modulepreload" href="./views.js?v=20261227a">
+<script type="importmap">{"imports":{"./feeds.js":"./feeds.js?v=20261227b","./gauges.js":"./gauges.js?v=20261227b","./util.js":"./util.js?v=20261227b","./status.js":"./status.js?v=20261227b","./roads.js":"./roads.js?v=20261227b","./config.js":"./config.js?v=20261227b","./map.js":"./map.js?v=20261227b","./aerial.js":"./aerial.js?v=20261227b","./cameras.js":"./cameras.js?v=20261227b","./outlook.js":"./outlook.js?v=20261227b","./chart.js":"./chart.js?v=20261227b","./history.js":"./history.js?v=20261227b","./views.js":"./views.js?v=20261227b"}}</script>
+<link rel="modulepreload" href="./dashboard.js?v=20261227b"><link rel="modulepreload" href="./feeds.js?v=20261227b"><link rel="modulepreload" href="./gauges.js?v=20261227b"><link rel="modulepreload" href="./util.js?v=20261227b"><link rel="modulepreload" href="./status.js?v=20261227b"><link rel="modulepreload" href="./roads.js?v=20261227b"><link rel="modulepreload" href="./config.js?v=20261227b"><link rel="modulepreload" href="./map.js?v=20261227b"><link rel="modulepreload" href="./aerial.js?v=20261227b"><link rel="modulepreload" href="./cameras.js?v=20261227b"><link rel="modulepreload" href="./outlook.js?v=20261227b"><link rel="modulepreload" href="./chart.js?v=20261227b"><link rel="modulepreload" href="./history.js?v=20261227b"><link rel="modulepreload" href="./views.js?v=20261227b">
 </head>
 <body id="top" data-view="dash">
 <a class="skip" href="#main">Skip to the dashboard</a>
@@ -94,7 +94,7 @@
 
   <div class="pair" id="outlook">
     <section class="card" id="chart-card" data-in="outlook"><div class="hd"><h2>Rain and river levels</h2>
-        <div class="seg" role="group" aria-label="Rivers to show"><button type="button" data-view="all" aria-pressed="true">All</button><button type="button" data-view="PPPN4" aria-pressed="false">Pompton</button><button type="button" data-view="SIGN4" aria-pressed="false">Singac</button><button type="button" data-view="PINN4" aria-pressed="false">Pine Brook</button></div></div>
+        <div class="seg" role="group" aria-label="Rivers to show"><button type="button" data-view="all" aria-pressed="true">All</button><button type="button" data-view="PPPN4" aria-pressed="false">Pompton</button><button type="button" data-view="SIGN4" aria-pressed="false">Singac</button><button type="button" data-view="PINN4" aria-pressed="false">Pine Brook</button><button type="button" data-view="LTFN4" aria-pressed="false">Little Falls</button></div></div>
       <label class="cmp"><input type="checkbox" id="cmpchart" data-compare> Compare with December 2023</label>
       <div class="key" id="bigkey"></div>
       <div class="ch"><svg id="big" role="img" aria-label="Rain and river levels from 72 hours ago to 72 hours ahead. The same numbers are in the table below."></svg><div class="tip"></div></div>
@@ -105,7 +105,7 @@
   </div>
 
   <div class="pair" id="impacts">
-    <section class="card" id="avoid-card" data-in="dash"><h2>Roads to avoid</h2><p class="soft small"><span class="tag calculated">Calculated</span> From river levels. Not confirmed closures.</p><div id="avoid"></div><a class="more" href="#road-list" id="avoidall">Road times and trigger levels</a></section>
+    <section class="card" id="avoid-card" data-in="dash"><h2>Roads to avoid</h2><p class="soft small"><span class="tag calculated">Calculated</span> What the National Weather Service lists for these river levels. Not confirmed closures or evacuation orders.</p><div id="avoid"></div><a class="more" href="#road-list" id="avoidall">Road times and trigger levels</a></section>
     <section class="card" id="road-list" data-in="outlook"><h2>Road impacts</h2>
       <p class="soft small"><span class="tag calculated">Calculated</span> The trigger levels are the National Weather Service's. The times are this page's estimates, read between the forecast's six-hour steps. These aren't confirmed closures, and roads can close earlier.</p>
       <div id="roads"></div></section>
@@ -165,6 +165,6 @@
   <div class="end"><button class="btn" type="button" id="aboutclose">Continue to the page</button></div>
 </dialog>
 <noscript><p class="w">This page needs JavaScript. Check <a href="https://water.noaa.gov/gauges/pppn4">the Pompton River</a> and <a href="https://water.noaa.gov/gauges/sign4">the Passaic River</a> on the National Weather Service site.</p></noscript>
-<script type="module" src="./dashboard.js?v=20261227a"></script>
+<script type="module" src="./dashboard.js?v=20261227b"></script>
 </body>
 </html>
