@@ -171,3 +171,9 @@ test('a listed closure never reads like a confirmed one',()=>{
  const {rows}=see(copy());for(const r of rows)assert.doesNotMatch(listedAs(r),/^(Closed|Shut down|Impassable)/);
  assert.equal(listedAs({what:'Impassable; golf club floods'},' at 10 ft'),'Listed as impassable at 10 ft; golf club floods');assert.equal(listedAs({what:'Can flood'},' x'),'Can flood');
 });
+
+test('one falling Passaic gauge never hides a rise still forecast at another',()=>{
+ const d=copy(),at=h=>new Date(NOW+h*H).toISOString(),set=(id,now,ahead)=>{d.gauges[id].observed=[-3,-2,-1,-.25].map((h,i)=>[at(h),now+.06*(3-i)]);d.gauges[id].forecast={issued:at(-1),points:ahead.map(([h,v])=>[at(h),v])}};
+ set('SIGN4',11.33,[[4,11.1],[16,11],[34,11.3]]);set('PINN4',20.88,[[4,20.9],[16,21.1],[23,21.3],[34,21.2]]);set('LTFN4',9.38,[[4,9.3],[16,9.1],[34,9.1]]);
+ const {o}=see(d);assert.doesNotMatch(o.sub,/Passaic[^.]* is falling/);assert.match(o.sub,/The Passaic is forecast to rise until/);
+});
