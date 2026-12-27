@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><title>Frame test</title><style>body{margin:0;background:#fff;display:flex;gap:14px}iframe{border:0}</style>
+<script>
+// Shows the page at phone width and opens boxes on the map. It never opens the report form.
+const q=new URLSearchParams(location.search),c=q.get('c'),wait=ms=>new Promise(r=>setTimeout(r,ms));localStorage.setItem('about','1');
+async function show(hash,act){
+ const f=document.createElement('iframe');f.width=q.get('w')||390;f.height=q.get('h')||844;f.src=`/bobbybdunk-code/lincoln-park-flood/${c}/index.html#${hash}`;document.body.append(f);
+ for(let i=0;i<60;i++){await wait(500);const d=f.contentDocument;if(d?.querySelectorAll('.leaflet-marks-pane path').length>=4&&d.querySelector('#riverlist .g'))break}
+ await wait(1500);await act?.(f.contentDocument,f.contentWindow);
+}
+const tap=(e,w)=>e.dispatchEvent(new w.MouseEvent('click',{bubbles:true,cancelable:true,view:w}));
+(async()=>{
+ const card=async(d,w)=>{const b=d.querySelector('[data-spot=LTFN4]');b.click();await wait(1500);tap(d.querySelectorAll('.leaflet-marks-pane path')[3],w);await wait(1500)};
+ await show('top',card);
+ await show('top',async(d,w)=>{await card(d,w);d.querySelector('.leaflet-popup button.link').click();await wait(5000)});
+ if(q.get('three'))await show(q.get('three'));
+ document.title='ready';document.body.insertAdjacentHTML('beforeend','<p style="font:10px monospace">ready</p>');
+})();
+</script>
