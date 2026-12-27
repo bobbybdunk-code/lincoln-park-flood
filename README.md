@@ -111,7 +111,7 @@ If the notices can't be loaded, the road lists say so.
 
 ## Upstream dam gauges
 
-"View upstream dam gauges", under the December 2023 switch, shows how much water is passing just below three dams on the rivers that feed the Pompton. It's off when the page opens. `DAMS` in `gauges.js` lists them:
+"View upstream dam gauges", under the December 2023 switch, shows how much water is passing just below three dams on the rivers that feed the Pompton. It's off when the page opens, unless outflow is climbing fast (see below). `DAMS` in `gauges.js` lists them:
 
 | Dam | Gauge | December 2023 peak | Share of the Pompton's peak |
 | --- | --- | --- | --- |
@@ -122,6 +122,15 @@ If the notices can't be loaded, the road lists say so.
 The Pompton at Pompton Plains peaked at 16,200. All are marked Approved by USGS. The rivers peak at different times, so the shares are a comparison of size, not exact parts of one total.
 
 The gauges can't show why a flow changed: a full reservoir spilling over looks the same as an opened gate. So the section says a sharp rise can be a sign of a release, never that one happened. The dams don't affect the overall status, the chart or the road list. The live share uses the same level-to-flow table as the If/Then rows. `track()` in `history.js` remembers each dam's highest flow in this flood.
+
+**Fast climbs.** The section opens by itself, with a yellow note, when outflow climbs fast below any of the three dams. `climbing()` in `status.js` needs all of these:
+
+- Outflow is up by at least 300 cu ft/s in 3 hours below Charlotteburg or Wanaque, or 1,000 below Pompton Lakes (`fast` in `DAMS`).
+- It's also up by at least 25%.
+- Every reading in the past half hour passes both. That keeps out one bad reading, and the short pulses below Pompton Lakes Dam.
+- The newest reading is less than 3 hours old.
+
+If someone closes the section, the same climb doesn't open it again. The yellow note stays until the climb ends. The numbers are this page's choice, not an official threshold. They were picked by replaying USGS records from October 2023 to December 27, 2026. The rule would have opened the section in 8 storms. The Pompton reached flood stage in 3 of them, on December 18, 2023, January 10, 2024 and December 24, 2026, and those were its only 3 floods in that time. The first climb came 4.0, 4.5 and 8.3 hours before flood stage. USGS posts readings late, sometimes by an hour, so the live page has less notice than that. A quiet section doesn't mean the river won't flood.
 
 ## Welcome box
 

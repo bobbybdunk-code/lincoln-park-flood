@@ -115,7 +115,7 @@ function dams(){
  // A fast climb opens the section by itself. Once someone closes it, the same climb can't open it again, but the note stays.
  const now=Date.now(),fast=S.climbing(W?.dams,now),note=$('damfast'),said=fast.map(x=>`Outflow below ${x.name} is climbing fast: ${Math.round(x.from).toLocaleString('en-US')} to ${Math.round(x.to).toLocaleString('en-US')} cu ft/s in 3 hours, as of ${when(x.t)}.`).join(' ');
  for(const x of fast){if(now-(climbs.get(x.id)??-Infinity)>3*H)$('damshow').checked=true;climbs.set(x.id,now)}
- note.hidden=!said;if(note.dataset.said!==said){note.dataset.said=said;note.textContent=said&&`${said} This isn't a dam release notice.`}
+ note.hidden=!said;if(note.dataset.said!==said){note.dataset.said=said;note.textContent=said&&`${said} This isn't an official dam announcement.`}
  const on=$('damshow').checked,was=$('cmpriver').checked,P=M?.PPPN4,pompton=P?.now&&P.age<=S.LIMIT.reading?OUT.flow(P.now[1]):null,num=v=>Math.round(v).toLocaleString('en-US');
  $('dams').hidden=!on;if(!on)return;
  const row=([id,x])=>{
