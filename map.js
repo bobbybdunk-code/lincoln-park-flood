@@ -112,7 +112,7 @@ function draw(){
   }
  });
  const show=roads.filter(r=>r.lines&&(r.k===0||mode==='peak'&&r.k===1));
- layer('roads',show.map(r=>[r.name,r.t]),group=>{for(const r of show)line(group,r.lines,'likely',pop(r.name,`National Weather Service: ${r.what}.`,`${r.at} gauge at ${r.lv} ft. ${r.t}.`,'Calculated from river levels. Nobody has confirmed it here.'))});
+ layer('roads',show.map(r=>[r.name,r.t]),group=>{for(const r of show)line(group,r.lines,'likely',pop(r.name,el('p',{},el('b',{textContent:'At risk of flooding or closing. Not a confirmed closure.'})),`${r.t}: ${r.lv} ft on the ${r.at} gauge. For that level, the National Weather Service lists "${r.what}".`,'It may already be flooded or closed. Never drive through water or around barricades.'))});
  layer('closures',official,group=>{for(const o of official)if(o.lines?.length)line(group,o.lines,'official',pop(o.road,`${o.status}. Announced ${when(o.t)}.`,el('p',{},'Source: ',o.link?el('a',{href:o.link,textContent:o.source}):o.source)))});
  layer('reports',reports,group=>{for(const r of reports){
   const h=()=>pop(r.road,`${KINDS[r.kind]}. Reported ${when(r.t)}, ${ago(r.t)}.`,r.sample?'Sample report, not real.':'Reported by a neighbor. Not confirmed.');

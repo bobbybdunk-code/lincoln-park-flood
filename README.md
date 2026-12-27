@@ -9,7 +9,7 @@ Unofficial flood dashboard for Lincoln Park, NJ (07035). Shows official NWS warn
 - One overall status: red, orange, yellow, green, or gray when it can't be confirmed
 - Active flood warnings, in the National Weather Service's own words
 - Measured level, trend and forecast peak at four gauges
-- A flood map: NWS flood maps for the current or peak level, gauges, road flood levels, closures and neighbors' reports, each on its own switch
+- A flood map: NWS flood maps for the current or peak level, gauges, roads at risk of closing, closures and neighbors' reports, each on its own switch
 - Weather now, rain in the past 72 hours, rain forecast and radar
 - Rain and all four river levels on one timeline, and a card for each of the next three days
 - Roads and areas in the order they're expected to flood
@@ -86,7 +86,7 @@ Every value says what kind it is: **Observed** (measured), **Forecast** (NWS), *
 ## Map colors
 
 - **Solid red:** closed, announced by police, the borough, the county or NJDOT, with a source.
-- **See-through yellow:** the river has reached the level where NWS lists the road as closed or flooding. Nobody has confirmed it. The line stays for up to two days after the river drops. The info button beside "Road flood levels" explains this.
+- **See-through yellow:** the river has reached the level where NWS lists the road as closed or flooding. Nobody has confirmed it. The line stays for up to two days after the river drops. The info button beside "Road closure risk" explains this.
 - **Purple:** reported by a neighbor. Not confirmed. Clears after 6 hours.
 
 The aerial photos are the State of New Jersey's and show the ground before the flood, not the flood. The 2020 set (1 foot to a pixel) comes as ready-made map tiles. The 2025 set (6 inches) is only offered as large uncompressed files, so `aerial.js` reads small pieces of them, and only at the two closest zooms. Each piece is half a megabyte: about 3 to 6 MB for a phone screen. The "2025 high-resolution photos" switch turns that off, and it starts off when the browser asks to save data. If the state's 2020 photos don't load, the coarser USGS ones take over. The credit at the bottom of the map gives the year of the photo on screen.
