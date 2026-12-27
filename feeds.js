@@ -63,6 +63,9 @@ export async function readFeeds({old={},base=LIVE,...net}={}){
   return {mode:'live',checkedAt:iso(now),errors,gauges,alerts};
 }
 
+// The most rain a gauge can believably report: inches in one 15-minute reading, and in one day. Both are far above anything measured in New Jersey.
+// On Dec 27, 2026 the Lincoln Park gauge sent 1,454.6 inches for one reading. Anything past these limits is left out, and the page says so.
+const WET={reading:4,day:20},rains=(v,most)=>real(v)&&v>=0&&v<=most;
 // Rain that fell, rain that's forecast, and the flow below the upstream dams.
 export const RAIN_GAUGE='405529074180901';                 // Lincoln Park
 const UPSTREAM=['410148074252901','410230074300001','410639074293001','411130074252501','410811074182801','410800074204301','410239074173501','410716074141601','410139074150001'];
@@ -75,9 +78,9 @@ export async function readWeather({old={},base=LIVE,...net}={}){
   const recent=usgs(get,base,[RAIN_GAUGE,...Object.values(DAMS).map(x=>x.usgs)],'00045,00060',now-HOURS*36e5,now+36e5);recent.catch(()=>{});
   await Promise.all([
     attempt('rain',async()=>{   // inches in each hour, and when the gauge last reported
-      const a=(await recent)[RAIN_GAUGE];if(!a.length)throw new Error('no readings');
+      const all=(await recent)[RAIN_GAUGE],a=all.filter(p=>rains(p[1],WET.reading)),bad=all.filter(p=>!rains(p[1],WET.reading)).at(-1)||null;if(!a.length)throw new Error('no readings');
       const h=new Map();for(const [t,v] of a){const k=Math.ceil(Date.parse(t)/36e5)*36e5-36e5;h.set(k,(h.get(k)||0)+v)}
-      return {last:a.at(-1)[0],count:a.length,hours:[...h].map(([t,v])=>[iso(t),+v.toFixed(2)])};
+      return {last:a.at(-1)[0],count:a.length,bad,hours:[...h].map(([t,v])=>[iso(t),+v.toFixed(2)])};
     }),
     attempt('dams',async()=>{   // cubic feet a second below each dam: now, three hours before, and the highest in the readings
       const r=await recent,one=a=>{const n=a.at(-1),b=a.filter(p=>Date.parse(p[0])<=Date.parse(n[0])-3*36e5).at(-1);return {last:n[0],now:n[1],before:b?.[1]??null,from:a[0][0],high:a.reduce((m,p)=>p[1]>m[1]?p:m)}};
@@ -86,7 +89,7 @@ export async function readWeather({old={},base=LIVE,...net}={}){
     }),
     attempt('upstream',async()=>{   // rain on the hills that feed the Pompton: today and the two days before
       const j=await get(`${base.usgs}/collections/daily/items?f=json&monitoring_location_id=${UPSTREAM.map(s=>'USGS-'+s).join(',')}&parameter_code=00045&time=${day(now-2*864e5)}/${day(now)}&properties=monitoring_location_id,time,value&skipGeometry=true&limit=200`);
-      const s=new Map();for(const f of j.features){const p=f.properties,v=parseFloat(p.value);if(real(v))s.set(p.monitoring_location_id,(s.get(p.monitoring_location_id)||0)+v)}
+      const s=new Map();for(const f of j.features){const p=f.properties,v=parseFloat(p.value);if(rains(v,WET.day))s.set(p.monitoring_location_id,(s.get(p.monitoring_location_id)||0)+v)}
       const v=[...s.values()];if(v.length<4)throw new Error('too few gauges');
       return {at:iso(now),n:v.length,avg:+(v.reduce((a,b)=>a+b)/v.length).toFixed(2),min:+Math.min(...v).toFixed(2),max:+Math.max(...v).toFixed(2)};
     }),

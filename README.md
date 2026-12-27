@@ -56,6 +56,8 @@ The page reads USGS, NOAA and the National Weather Service directly each time it
 
 If a source fails, its last good values stay with their original timestamps, and the page marks them as old.
 
+A rain reading that can't be real (over 4 inches in 15 minutes, or below zero) is left out, and the weather card says so. On Dec 27, 2026 the Lincoln Park gauge sent 1,454.6 inches for one reading.
+
 GitHub Actions also saves a copy to `data.json` about once an hour. That's a backup, and its history is the record for checking forecasts against what happened. GitHub can start these runs late or skip them, which doesn't affect the live page.
 
 ## Setup
