@@ -165,7 +165,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 
  .mapbox{min-height:0;margin-top:9px}#map{flex:none;min-height:0;height:max(340px,calc(100dvh - 398px))}#panel,#panel ul{max-width:none;max-height:none}#panel{position:static;margin-top:8px}#panel label{min-height:46px;font-size:15px}.tools button{min-height:44px}
  [data-view=map] #map-card h2{position:absolute;clip-path:inset(50%)}[data-view=map] .hd{gap:8px}[data-view=map] .hd .seg{flex-basis:100%}[data-view=map] .hd .seg button{flex:1;white-space:nowrap;padding:0 7px}
- #map-card:has(.leaflet-popup) :is(#maprep,.leaflet-bottom.leaflet-left){display:none}
+ #map-card:has(.leaflet-popup) :is(#maprep,.tools,.leaflet-bottom.leaflet-left){display:none}
  #maprep{bottom:auto;top:calc(max(340px,100dvh - 398px) - 86px)}[data-view=dash] #maprep{display:none}[data-view=dash] #dashrep{display:block;width:100%;margin-top:10px}
  [data-view=dash] #map{height:230px}[data-view=dash] :is(#panel,#floodnote,.tools,.hd .seg,.leaflet-control-container){display:none}[data-view=dash] #floodshort{display:block;margin-top:8px}
  [data-view=dash] #openmap{position:absolute;inset:0;z-index:650;display:flex;align-items:flex-end;justify-content:center;padding-bottom:12px;text-decoration:none}#openmap span{background:var(--accent);color:#06222A;font-weight:800;border-radius:4px;padding:11px 18px}

@@ -111,8 +111,12 @@ function draw(){
    (g.cam&&!g.camFar?L.marker(g.spot,{pane:'marks',alt:`${g.river} ${g.place}: gauge and camera`,title:`${g.river} ${g.place}`,icon:L.divIcon({className:'campin both',html:`<svg viewBox="0 0 36 50" width="36" height="50" aria-hidden="true">${PIN}<circle cx="18" cy="40" r="8" fill="${HEX[tone]}" stroke="#fff" stroke-width="3"/></svg>`,iconSize:[36,50],iconAnchor:[18,40],popupAnchor:[0,-38]})})
     :L.circleMarker(g.spot,{radius:9,color:'#fff',weight:3,fillColor:HEX[tone],fillOpacity:1,pane:'marks'})).addTo(group)
     .bindTooltip(`${g.at} ${g.now?g.now[1].toFixed(1)+' ft':'no data'}`,{permanent:true,direction:right?'right':'left',offset:[right?10:-10,0],className:'glabel'})
-    .bindPopup('',{minWidth:g.cam?wide:50,maxWidth:wide,maxHeight:Math.max(260,$('map').clientHeight-(g.cam&&!g.camFar?100:70))})
-    .on('popupopen',e=>e.popup.setContent(about(M[g.id]||g,()=>e.popup.isOpen()&&e.popup.update())));   // Filled in when it opens, so camera photos load only when someone looks.
+    .bindPopup('',{minWidth:g.cam?wide:50,maxWidth:wide})
+    .on('popupopen',e=>{
+     // Filled in when it opens, so camera photos load only when someone looks. The box scrolls if it's taller than the map has room for.
+     e.popup.options.maxHeight=Math.max(230,$('map').clientHeight-(phone.matches?100:128)-(g.cam&&!g.camFar?28:0));
+     e.popup.setContent(about(M[g.id]||g,()=>e.popup.isOpen()&&e.popup.update()));
+    });
   }
  });
  const show=roads.filter(r=>r.lines&&!r.rule&&(r.k===0||mode==='peak'&&r.k===1)),told=notices(official);   // An official notice replaces the yellow line.
@@ -244,7 +248,7 @@ export async function start(then){
  const info=document.querySelector('.info');info.onclick=()=>{const open=$('roadwhy').hidden;$('roadwhy').hidden=!open;info.setAttribute('aria-expanded',open)};
  try{
   L=await leaflet();map=L.map('map',{scrollWheelZoom:false,minZoom:11,maxZoom:20,zoomSnap:.25,zoomControl:false,maxBounds:[[40.80,-74.46],[41.03,-74.13]]});
-  L.Popup.mergeOptions({autoPanPaddingTopLeft:[12,62],autoPanPaddingBottomRight:[innerWidth>819?272:12,12]});   // Keeps popups clear of the buttons and the layers panel.
+  L.Popup.mergeOptions({autoPanPaddingTopLeft:[12,innerWidth>819?62:10],autoPanPaddingBottomRight:[innerWidth>819?272:12,innerWidth>819?12:36]});   // Keeps popups clear of the buttons and the layers panel.
   const fit=()=>$('map').clientWidth<600?map.setView([40.9145,-74.2815],13):map.fitBounds(VIEW,{paddingTopLeft:[8,64],paddingBottomRight:[8,14]});fit();
   L.control.zoom({position:'bottomleft'}).addTo(map);L.control.scale({position:'bottomleft',metric:false}).addTo(map);
   const A='<a href="https://www.usgs.gov/programs/national-geospatial-program/national-map">USGS</a>, <a href="https://tigerweb.geo.census.gov/">US Census</a>, <a href="https://water.noaa.gov/">NOAA/NWS</a>';
