@@ -113,7 +113,7 @@ A row disappears when its data is missing or old.
 
 ## Comparing with December 2023
 
-The rain and river chart and the river cards each have a "Compare with December 2023" switch. Both are off when the page opens.
+The rain and river chart and the river cards each have a "Compare to recent major flood events (December 2023)" switch. Both are off when the page opens.
 
 - **Levels:** USGS readings marked Approved for all four gauges, one an hour from noon on Dec 17 to 9 PM on Dec 27, 2023. They're final, so they're stored in `history.js` and nothing extra is downloaded. The peaks are the highest 15-minute readings: 21.21 ft at Pompton Plains, 12.43 ft at Singac, 21.52 ft at Pine Brook and 10.29 ft at Little Falls. The National Weather Service lists the same peaks, except 12.44 ft at Singac.
 - **Rain:** hourly totals from the National Weather Service station at Caldwell airport (4.64 inches), read from Iowa State University's archive. The Lincoln Park rain gauge has no 2023 readings, so this is a different gauge from the one used for today's rain.

@@ -1,5 +1,5 @@
 // The rain and river chart: 72 hours back, 72 hours ahead. "All" compares the rivers against flood stage; one river shows feet on its gauge.
-// "Compare with December 2023" lays that flood behind this one, in every view.
+// "Compare to recent major flood events (December 2023)" lays that flood behind this one, in every view.
 import {WORD} from './gauges.js';
 import {cat} from './status.js';
 import {PAST as OLD,against,begin,highest,shown} from './history.js';
