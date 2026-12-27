@@ -109,7 +109,7 @@ function draw(){
    const old=!g.now||g.age>LIMIT.reading,tone=old?'gray':TONE[g.nc],right=g.id==='PINN4'||g.id==='LTFN4';
    L.circleMarker(g.spot,{radius:9,color:'#fff',weight:3,fillColor:HEX[tone],fillOpacity:1,pane:'marks'}).addTo(group)
     .bindTooltip(`${g.at} ${g.now?g.now[1].toFixed(1)+' ft':'no data'}`,{permanent:true,direction:right?'right':'left',offset:[right?10:-10,0],className:'glabel'})
-    .bindPopup(about(g));
+    .bindPopup(about(g),{maxWidth:Math.min(300,innerWidth-120)});
   }
  });
  const show=roads.filter(r=>r.lines&&(r.k===0||mode==='peak'&&r.k===1));
@@ -124,20 +124,21 @@ function draw(){
 // River cameras. The photo and its time load only when someone opens one.
 const pins={};
 function camera(c){
- const time=el('p',{textContent:'Checking when this was taken\u2026'}),img=el('img',{alt:`Latest camera photo of the ${c.name}`}),full=el('a',{textContent:'Open the full-size photo',href:camPhoto(c,0,'overlay'),target:'_blank',rel:'noopener'});
- const near=Object.values(M||{}).filter(g=>g.cam===c.id&&g.now).map(g=>el('p',{textContent:`${g.at} gauge${g.camAt?'':', at this spot'}: ${g.now[1].toFixed(2)} ft at ${when(g.now[0])}. ${WORD[g.nc]}.`}));
- const box=el('div',{className:'cam'},el('strong',{textContent:c.name}),img,time,...near,el('p',{},full),el('p',{},'Source: ',el('a',{href:usgs(c.usgs),textContent:`USGS site ${c.usgs}`,target:'_blank',rel:'noopener'}))),fit=()=>pins[c.id].getPopup()?.update();
+ const time=el('p',{textContent:'Checking when this was taken\u2026'}),img=el('img',{alt:`Latest camera photo of the ${c.name}`}),full=el('a',{textContent:'Full-size photo',href:camPhoto(c,0,'overlay'),target:'_blank',rel:'noopener'});
+ // The closest gauge that points here.
+ const g=Object.values(M||{}).filter(g=>g.cam===c.id&&g.now).sort((a,b)=>Math.hypot(a.spot[0]-c.spot[0],a.spot[1]-c.spot[1])-Math.hypot(b.spot[0]-c.spot[0],b.spot[1]-c.spot[1]))[0];
+ const box=el('div',{className:'cam'},el('strong',{textContent:c.name}),img,time,...(g?[el('p',{textContent:`${g.at} gauge: ${g.now[1].toFixed(2)} ft at ${when(g.now[0])}. ${WORD[g.nc]}.`})]:[]),el('p',{},full,' and ',el('a',{href:usgs(c.usgs),textContent:`USGS site ${c.usgs}`,target:'_blank',rel:'noopener'}))),fit=()=>pins[c.id].getPopup()?.update();
  img.onload=fit;img.onerror=()=>{img.remove();time.textContent='The camera photo isn\'t loading. That doesn\'t mean the river is safe.';fit()};
  taken(c).then(t=>{
   img.src=camPhoto(c,t||Date.now());if(t)full.href=camPhoto(c,t,'overlay');if(!img.isConnected)return;
-  time.textContent=!t?'We couldn\'t confirm when this was taken. Check the time printed on the photo.':Date.now()-t>LIMIT.camera?`This photo is old, from ${when(t)}. The river may look different now.`:`Taken ${when(t)}, ${ago(t)}. USGS takes a new one about every hour.`;
+  time.textContent=!t?'We couldn\'t confirm when this was taken. Check the time printed on the photo.':Date.now()-t>LIMIT.camera?`This photo is old, from ${when(t)}. The river may look different now.`:`Taken ${when(t)}, ${ago(t)}.`;
   time.className=t&&Date.now()-t<=LIMIT.camera?'':'old';fit();
  });
  return box;
 }
 function cameras(){
  for(const c of CAMS)pins[c.id]=L.marker(c.spot,{icon:L.divIcon({className:'campin',html:'<svg viewBox="0 0 36 42" width="36" height="42" aria-hidden="true"><path d="M5 1.5h26a3.5 3.5 0 0 1 3.5 3.5v22a3.5 3.5 0 0 1-3.5 3.5h-8.5L18 40l-4.5-9.5H5A3.5 3.5 0 0 1 1.5 27V5A3.5 3.5 0 0 1 5 1.5Z" fill="#fff" stroke="#0A1420" stroke-width="2"/><path d="M8 11.5h4.5l2-3h7l2 3H28v12.5H8Z" fill="#0A1420"/><circle cx="18" cy="17.3" r="3.8" fill="#fff"/></svg>',iconSize:[36,42],iconAnchor:[18,40],popupAnchor:[0,-38]}),alt:`River camera: ${c.name}`,title:c.name})
-  .bindPopup('',{minWidth:Math.min(300,innerWidth-70),maxWidth:Math.min(300,innerWidth-70)}).on('popupopen',e=>e.popup.setContent(camera(c))).addTo(layers.cameras);   // Set once per opening, so resizing the popup doesn't ask for the photo again.
+  .bindPopup('',{minWidth:Math.min(300,innerWidth-120),maxWidth:Math.min(300,innerWidth-120)}).on('popupopen',e=>e.popup.setContent(camera(c))).addTo(layers.cameras);   // Set once per opening, so resizing the popup doesn't ask for the photo again.
 }
 function list(){
  const box=$('closures');box.replaceChildren();
