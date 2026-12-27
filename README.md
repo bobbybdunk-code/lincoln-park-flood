@@ -89,7 +89,7 @@ Every value says what kind it is: **Observed** (measured), **Forecast** (NWS), *
 - **Dashed orange:** the river has reached the level where NWS lists the road as closed or flooding. Nobody has confirmed it.
 - **Purple:** reported by a neighbor. Not confirmed. Clears after 6 hours.
 
-The aerial photos are the State of New Jersey's and show the ground before the flood, not the flood. The 2020 set (1 foot to a pixel) comes as ready-made map tiles. The 2025 set (6 inches) is only offered as large uncompressed files, so `aerial.js` reads small pieces of them, and only at the two closest zooms. Each piece is half a megabyte: about 3 to 6 MB for a phone screen. The "2025 photo up close" switch turns that off, and it starts off when the browser asks to save data. If the state's 2020 photos don't load, the coarser USGS ones take over.
+The aerial photos are the State of New Jersey's and show the ground before the flood, not the flood. The 2020 set (1 foot to a pixel) comes as ready-made map tiles. The 2025 set (6 inches) is only offered as large uncompressed files, so `aerial.js` reads small pieces of them, and only at the two closest zooms. Each piece is half a megabyte: about 3 to 6 MB for a phone screen. The "2025 high-resolution photos" switch turns that off, and it starts off when the browser asks to save data. If the state's 2020 photos don't load, the coarser USGS ones take over. The credit at the bottom of the map gives the year of the photo on screen.
 
 **River cameras** are white camera pins at the cameras' real positions. A photo loads only when someone opens a pin. Its time comes from USGS, and a photo older than 2.5 hours is marked as old.
 

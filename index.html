@@ -63,7 +63,7 @@
           <li><label><input type="checkbox" data-layer="cameras" checked><svg class="k cam" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="3" fill="#fff"/><path d="M4 9h3.2l1.5-2.2h6.6L16.8 9H20v9H4Z" fill="#0A1420"/><circle cx="12" cy="13.2" r="2.7" fill="#fff"/></svg><span>River cameras<small>Observed, hourly photos</small></span></label></li>
           <li><label><input type="checkbox" data-layer="roads" checked><i class="k likely"></i><span>Road flood levels<small>Calculated, not confirmed</small></span></label></li>
           <li><label><input type="checkbox" data-layer="closures" checked><i class="k closed"></i><span>Road closures<small>Official</small></span></label></li>
-          <li><label><input type="checkbox" data-layer="reports" checked><i class="k report"></i><span>Community reports<small>Not confirmed</small></span></label></li></ul><p class="small soft">Aerial photo: <span id="photodate">State of New Jersey, 2020</span>. It isn't live.</p><label><input type="checkbox" id="sharp" checked><span></span><span>2025 photo up close<small>Sharper, but uses more data</small></span></label></details>
+          <li><label><input type="checkbox" data-layer="reports" checked><i class="k report"></i><span>Community reports<small>Not confirmed</small></span></label></li></ul><label><input type="checkbox" id="sharp" checked><span></span><span>2025 high-resolution photos<small>Zoom in close to see them. Uses more data</small></span></label></details>
         <form id="repform" hidden>
           <div>Flooded road</div><p class="road" id="reproad"></p>
           <fieldset id="kinds"><legend>Tap what you see. It sends right away.</legend>
@@ -165,7 +165,8 @@
     <h3>What it doesn't cover</h3>
     <p>Official road closures don't come in automatically, so call the borough at <a href="tel:+19736940401">973-694-0401</a> for those. There's no forecast for Beaver Dam Brook or storm drains, and the page doesn't get dam release notices.</p>
     <details><summary>Where the data comes from</summary><ul>
-      <li><b>USGS:</b> live river gauges, measured rain, flow just below Charlotteburg Reservoir, aerial photos and the street map.</li>
+      <li><b>USGS:</b> live river gauges, measured rain, flow just below Charlotteburg Reservoir, and the street map.</li>
+      <li><b>New Jersey Office of GIS:</b> aerial photos, taken in 2020 and 2025.</li>
       <li><b>NOAA and the National Weather Service:</b> warnings, river and weather forecasts, radar, flood maps, and the river levels where roads start to flood.</li>
       <li><b>US Census:</b> road names and lines.</li>
       <li><b>Residents:</b> street flooding reports.</li></ul></details>
