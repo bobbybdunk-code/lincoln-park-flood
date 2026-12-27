@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><title>Report path check</title><pre id="log" style="white-space:pre-wrap;font:13px monospace"></pre>
+<script type="module">
+// Sends only a choice that doesn't exist, which the script refuses before it looks up a road or saves anything.
+const U='https://script.google.com/macros/s/AKfycbzezJ2R53P_ppk-QTbw6FHngGQBmYa-TdyaboPiNIWPMhYvXsDYJ6nFXCsuTyNW-Wo7/exec',log=s=>document.querySelector('#log').textContent+=s+'\n';
+const go=async(n,o)=>{const t=performance.now();try{const r=await fetch(U,o),x=await r.text();let j=null;try{j=JSON.parse(x)}catch{}log(`${n} ${r.status} ${Math.round(performance.now()-t)} ms ${j?(j.reports?j.reports.length+' reports':JSON.stringify(j)):'NOT JSON: '+x.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,200)}`)}catch(e){log(`${n} FAILED ${Math.round(performance.now()-t)} ms ${e.message}`)}};
+const bad=()=>go('POST',{method:'POST',body:JSON.stringify({lat:40.9145,lon:-74.2723,kind:'probe',who:'check'})});
+for(let i=0;i<4;i++){await go('GET');await bad()}
+log('8 at once');await Promise.all(Array.from({length:8},(_,i)=>i%2?bad():go('GET')));log('done');
+</script>
