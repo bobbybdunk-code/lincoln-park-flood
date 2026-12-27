@@ -69,12 +69,11 @@ export const leaflet=()=>ready||=new Promise((ok,no)=>{
  });
 const usgs=id=>`https://waterdata.usgs.gov/monitoring-location/USGS-${id}/`;
 const pop=(title,...lines)=>el('div',{},el('strong',{textContent:title}),...lines.map(t=>t instanceof Node?t:el('p',{textContent:t})));
-// Solid red is official only. Calculated road levels are dashed orange. Neighbors' reports are purple.
-const STYLE={official:['#fff','#E02B3C'],likely:[DARK,HEX.orange],report:['#fff','#8E63F5']};
+// Solid red is official only. Calculated road levels are see-through yellow, so the map shows under them. Neighbors' reports are purple.
+const STYLE={official:['#fff','#E02B3C'],report:['#fff','#8E63F5']},YELLOW='#FFD23F';
 function line(group,parts,kind,html){
- const [edge,color]=STYLE[kind],dashed=kind==='likely';
- L.polyline(parts,{color:edge,weight:11,opacity:.95,interactive:false}).addTo(group);
- L.polyline(parts,{color,weight:6,dashArray:dashed?'10 9':null,lineCap:dashed?'butt':'round',interactive:false}).addTo(group);
+ if(kind==='likely'){for(const [color,weight] of [['#4A3A00',8],[YELLOW,6]])L.polyline(parts,{color,weight,pane:'likely',interactive:false}).addTo(group)}
+ else for(const [color,weight] of [[STYLE[kind][0],11],[STYLE[kind][1],6]])L.polyline(parts,{color,weight,opacity:weight>6?.95:1,interactive:false}).addTo(group);
  L.polyline(parts,{weight:26,opacity:0}).addTo(group).bindPopup(html);
 }
 // Redraws a layer only when what it shows has changed, so open popups stay open and flood images don't reload.
@@ -250,6 +249,7 @@ export async function start(){
  for(const b of document.querySelectorAll('[data-report]')){b.hidden=!REPORTS_ON;b.onclick=report}$('repoff').hidden=REPORTS_ON;$('sample').hidden=!PREVIEW;
  for(const b of document.querySelectorAll('[data-flood]'))b.onclick=()=>{mode=b.dataset.flood;document.querySelectorAll('[data-flood]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()};
  $('panel').open=innerWidth>=1180;
+ const info=document.querySelector('.info');info.onclick=()=>{const open=$('roadwhy').hidden;$('roadwhy').hidden=!open;info.setAttribute('aria-expanded',open)};
  try{
   L=await leaflet();map=L.map('map',{scrollWheelZoom:false,minZoom:11,maxZoom:20,zoomSnap:.25,zoomControl:false,maxBounds:[[40.80,-74.46],[41.03,-74.13]]});
   L.Popup.mergeOptions({autoPanPaddingTopLeft:[12,62],autoPanPaddingBottomRight:[innerWidth>819?272:12,12]});   // Keeps popups clear of the buttons and the layers panel.
@@ -257,7 +257,7 @@ export async function start(){
   L.control.zoom({position:'bottomleft'}).addTo(map);L.control.scale({position:'bottomleft',metric:false}).addTo(map);
   const A='<a href="https://www.usgs.gov/programs/national-geospatial-program/national-map">USGS</a>, <a href="https://tigerweb.geo.census.gov/">US Census</a>, <a href="https://water.noaa.gov/">NOAA/NWS</a>';
   const near25=map.createPane('close');near25.style.zIndex=210;near25.style.pointerEvents='none';
-  map.createPane('flood').style.zIndex=250;map.createPane('names').style.zIndex=300;map.getPane('names').style.pointerEvents='none';map.createPane('marks').style.zIndex=620;
+  map.createPane('flood').style.zIndex=250;map.createPane('names').style.zIndex=300;map.getPane('names').style.pointerEvents='none';map.createPane('marks').style.zIndex=620;map.createPane('likely').style.zIndex=390;
   // New Jersey's own aerial photos, 1 foot to a pixel, from 2020. High-resolution screens get the next sharper set, which Leaflet counts as one zoom level, so the limit is 21. If they don't load, the coarser USGS ones take over.
   const photo=L.layerGroup().addTo(map),nj=L.tileLayer('https://maps.nj.gov/arcgis/rest/services/Basemap/Orthos_Natural_2020_NJ_WM/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:19,maxZoom:21,detectRetina:true,attribution:A}).addTo(photo);
   // The credit at the bottom of the map says when the photo on screen was taken: 2025 up close, 2020 farther out, both while the 2025 pieces load.

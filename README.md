@@ -86,7 +86,7 @@ Every value says what kind it is: **Observed** (measured), **Forecast** (NWS), *
 ## Map colors
 
 - **Solid red:** closed, announced by police, the borough, the county or NJDOT, with a source.
-- **Dashed orange:** the river has reached the level where NWS lists the road as closed or flooding. Nobody has confirmed it.
+- **See-through yellow:** the river has reached the level where NWS lists the road as closed or flooding. Nobody has confirmed it. The line stays for up to two days after the river drops. The info button beside "Road flood levels" explains this.
 - **Purple:** reported by a neighbor. Not confirmed. Clears after 6 hours.
 
 The aerial photos are the State of New Jersey's and show the ground before the flood, not the flood. The 2020 set (1 foot to a pixel) comes as ready-made map tiles. The 2025 set (6 inches) is only offered as large uncompressed files, so `aerial.js` reads small pieces of them, and only at the two closest zooms. Each piece is half a megabyte: about 3 to 6 MB for a phone screen. The "2025 high-resolution photos" switch turns that off, and it starts off when the browser asks to save data. If the state's 2020 photos don't load, the coarser USGS ones take over. The credit at the bottom of the map gives the year of the photo on screen.

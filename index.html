@@ -61,7 +61,11 @@
           <li><label><input type="checkbox" data-layer="flood" checked><i class="k flood"></i><span>NWS flood map<small>Modeled, not live flooding</small></span></label></li>
           <li><label><input type="checkbox" data-layer="gauges" checked><i class="k gauge"></i><span>River gauges<small>Observed</small></span></label></li>
           <li><label><input type="checkbox" data-layer="cameras" checked><svg class="k cam" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="3" fill="#fff"/><path d="M4 9h3.2l1.5-2.2h6.6L16.8 9H20v9H4Z" fill="#0A1420"/><circle cx="12" cy="13.2" r="2.7" fill="#fff"/></svg><span>River cameras<small>Observed, hourly photos</small></span></label></li>
-          <li><label><input type="checkbox" data-layer="roads" checked><i class="k likely"></i><span>Road flood levels<small>Calculated, not confirmed</small></span></label></li>
+          <li class="why"><label><input type="checkbox" data-layer="roads" checked><i class="k likely"></i><span>Road flood levels<small>Calculated, not confirmed</small></span></label><button type="button" class="info" aria-label="How road flood levels work" aria-expanded="false" aria-controls="roadwhy">i</button>
+            <div id="roadwhy" hidden><p><b>Why it's here:</b> to show which nearby roads could be flooded, based on how high the rivers are.</p>
+            <p><b>How it's calculated:</b> the National Weather Service lists the river level where each of these roads floods or closes. When a river gauge reaches that level, the road gets a yellow line on the map.</p>
+            <p>If the river drops, the line stays for up to two days, because the road can still be flooded. "Forecast peak" adds roads the river is forecast to reach.</p>
+            <p><b>Nobody has checked these roads in person.</b> A road with no line can still be flooded.</p></div></li>
           <li><label><input type="checkbox" data-layer="closures" checked><i class="k closed"></i><span>Road closures<small>Official</small></span></label></li>
           <li><label><input type="checkbox" data-layer="reports" checked><i class="k report"></i><span>Community reports<small>Not confirmed</small></span></label></li></ul><label><input type="checkbox" id="sharp" checked><span></span><span>2025 high-resolution photos<small>Zoom in close to see them. Uses more data</small></span></label></details>
         <form id="repform" hidden>
