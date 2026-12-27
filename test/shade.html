@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>Shade test</title><style>body{margin:0;background:#fff;display:flex;gap:10px;flex-wrap:wrap}iframe{border:0}</style>
+<body><script type="module">
+// Shows the flood map at several shading strengths. It never opens the report form.
+const q=new URLSearchParams(location.search),c=q.get('c'),wait=ms=>new Promise(r=>setTimeout(r,ms));localStorage.setItem('about','1');
+await Promise.all((q.get('o')||'.72,.55,.45').split(',').map(async o=>{
+ const f=document.createElement('iframe');f.width=q.get('w')||440;f.height=q.get('h')||860;f.src=`/bobbybdunk-code/lincoln-park-flood/${c}/index.html#map-card`;document.body.append(f);
+ for(let i=0;i<60;i++){await wait(500);if(f.contentDocument?.querySelectorAll('.leaflet-marks-pane path').length>=4)break}
+ const d=f.contentDocument,s=d.createElement('style');s.textContent=`.leaflet-flood-pane{opacity:${o}!important}${q.get('x')||''}`;d.head.append(s);
+ if(q.get('street'))[...d.querySelectorAll('button')].find(b=>b.textContent==='Street map').click();
+ if(q.get('all'))[...d.querySelectorAll('button')].find(b=>b.textContent==='Whole area').click();
+ for(let i=0;i<+(q.get('z')||0);i++){d.querySelector('.leaflet-control-zoom-in').click();await wait(500)}
+}));
+await wait(6000);document.title='ready';
+</script>
