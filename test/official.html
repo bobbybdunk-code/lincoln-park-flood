@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><title>Official notice test</title><style>body{margin:0;background:#fff;font:700 18px sans-serif}p{margin:0;padding:8px;background:#ffe066}div{display:flex;gap:10px}iframe{border:0}</style>
+<body><p>TEST DATA. These closures are made up to check the page. None of them are real.</p><div></div><script type="module">
+// Swaps the report feed for made-up notices, to check how the page treats them. Nothing is sent or saved.
+const c=new URLSearchParams(location.search).get('c'),wait=ms=>new Promise(r=>setTimeout(r,ms)),H=36e5,now=Date.now();localStorage.setItem('about','1');
+const n=(road,status,h,lines=[])=>({road,status,source:'TEST, not real',link:'',t:now-h*H,lines});
+const feed={reports:[],official:[n('Two Bridges Road','Closed',2),n('Lincoln Boulevard','Reopened',.5),n('Main Street','Closed',1,[[[40.924,-74.302],[40.926,-74.302],[40.929,-74.3017]]])]};
+await Promise.all(['map-card','map-card','top','road-list'].map(async(v,i)=>{
+ const f=document.createElement('iframe');f.width=400;f.height=880;f.src=`/bobbybdunk-code/lincoln-park-flood/${c}/index.html#${v}`;document.querySelector('div').append(f);
+ for(let k=0;k<4000;k++){const w=f.contentWindow;if(w.location.href.includes(c)){const real=w.fetch.bind(w);w.fetch=(u,o)=>String(u).includes('script.google')?o?.method==='POST'?Promise.reject(new Error('test')):Promise.resolve(new w.Response(JSON.stringify(feed))):real(u,o);break}await wait(4)}
+ const d=()=>f.contentDocument;for(let k=0;k<60;k++){await wait(500);if(d().querySelectorAll('.g').length>=4&&(v!=='map-card'||d().querySelectorAll('.leaflet-marks-pane path').length>=4))break}
+ await wait(2500);
+ if(i===1){const w=f.contentWindow,p=[...d().querySelectorAll('.leaflet-overlay-pane path')].filter(x=>x.getAttribute('stroke-width')==='26').at(0),r=p.getBoundingClientRect();p.dispatchEvent(new w.MouseEvent('click',{bubbles:true,cancelable:true,view:w,clientX:r.x+r.width/2,clientY:r.y+r.height/2}))}
+ if(v==='top')d().querySelector('#avoid-card').scrollIntoView();
+}));
+await wait(3000);document.body.insertAdjacentHTML('beforeend','<p>All ready</p>');
+</script>
