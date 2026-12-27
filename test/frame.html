@@ -1,5 +1,5 @@
 <!doctype html><meta charset="utf-8"><title>Frame test</title><style>body{margin:0;background:#fff;display:flex;gap:14px}iframe{border:0}</style>
-<script>
+<body><script type="module">
 // Shows the page at phone width and opens boxes on the map. It never opens the report form.
 const q=new URLSearchParams(location.search),c=q.get('c'),wait=ms=>new Promise(r=>setTimeout(r,ms));localStorage.setItem('about','1');
 async function show(hash,act){
