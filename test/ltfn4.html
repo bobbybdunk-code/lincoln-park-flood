@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><title>Little Falls lookup</title><pre id="log" style="white-space:pre-wrap;font:12px monospace"></pre>
+<script type="module">
+const log=s=>document.querySelector('#log').textContent+=s+'\n',H=36e5;
+const hash=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h.toString(16)};
+const U='https://api.waterdata.usgs.gov/ogcapi/v1/collections/';
+const get=async(a,b)=>(await(await fetch(`${U}continuous/items?f=json&monitoring_location_id=USGS-01389500&parameter_code=00065&time=${new Date(a).toISOString()}/${new Date(b).toISOString()}&properties=time,value,approval_status&skipGeometry=true&limit=5000`)).json()).features.map(f=>[Date.parse(f.properties.time),+f.properties.value,f.properties.approval_status]).sort((x,y)=>x[0]-y[0]);
+const hourly=(r,a,n)=>{const m=new Map(r.map(p=>[p[0],p[1]]));return Array.from({length:n},(_,i)=>{const v=m.get(a+i*H);return v==null?'x':Math.round(v*100)}).join(' ')};
+const P=new URLSearchParams(location.search).get('part');
+if(P==='levels'){
+ const A=Date.parse('2023-12-17T12:00:00-05:00'),r=await get(A,A+249*H),st={};for(const p of r)st[p[2]]=(st[p[2]]||0)+1;const top=r.reduce((m,p)=>p[1]>m[1]?p:m),t=hourly(r,A,250);
+ log(`2023 n=${r.length} ${JSON.stringify(st)} top ${new Date(top[0]).toISOString()} ${top[1]} hash ${hash(t)}\n${t}\n`);
+ const B=Date.parse(new URLSearchParams(location.search).get('from')),q=await get(B,B+72*H),u=hourly(q,B,73);log(`fixture from ${new Date(B).toISOString()} n=${q.length} hash ${hash(u)}\n${u}\n`);
+ const n=await get(Date.now()-72*H,Date.now()),hi=n.reduce((m,p)=>p[1]>m[1]?p:m);log(`now ${JSON.stringify(n.at(-1))} high ${new Date(hi[0]).toISOString()} ${hi[1]} n=${n.length}`);
+ try{const j=await(await fetch(`${U}monitoring-locations/items/USGS-01389500?f=json`)).json();log('USGS site '+j.properties.monitoring_location_name+' '+JSON.stringify(j.geometry.coordinates))}catch(e){log('site '+e.message)}
+}
+if(P==='maps'){
+ try{const j=await(await fetch('https://mapservices.weather.noaa.gov/static/rest/services/NWS_FIM/FIM_ltfn4/MapServer?f=json')).json();log('FIM layers '+j.layers.map(l=>l.id+':'+l.name).join(' | '));log('extent '+JSON.stringify(j.fullExtent)+' '+JSON.stringify(j.initialExtent))}catch(e){log('fim '+e.message)}
+ for(const z of ['NJC031','NJC027','NJZ008'])try{const j=await(await fetch(`https://api.weather.gov/alerts/active?zone=${z}`)).json();log(`\n${z}: `+j.features.filter(f=>/flood/i.test(f.properties.event)).map(f=>f.properties.event+' > '+(/\* WHERE\.\.\.([\s\S]*?)(?=\n\n?\* |$)/.exec(f.properties.description)?.[1]||'').replace(/\s+/g,' ').slice(0,110)+' ['+(f.properties.parameters.VTEC||[]).join(';')+']').join('\n   '))}catch(e){log(z+' '+e.message)}
+ const T='https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Transportation/MapServer/8/query?f=json&outSR=4326&geometryPrecision=5&outFields=NAME&inSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects';
+ for(const [n,b] of [['Riverside Dr','-74.262,40.882,-74.245,40.905'],['William St','-74.262,40.878,-74.225,40.898'],['Zeliff Ave','-74.262,40.878,-74.225,40.898'],['Louis St','-74.262,40.878,-74.225,40.898']])try{const j=await(await fetch(`${T}&geometry=${b}&where=${encodeURIComponent(`NAME='${n}'`)}`)).json();log(`\n${n} `+JSON.stringify((j.features||[]).flatMap(f=>f.geometry.paths)))}catch(e){log(n+' '+e.message)}
+}
+log('done');
+</script>
