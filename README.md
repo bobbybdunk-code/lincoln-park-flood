@@ -92,7 +92,9 @@ Every value says what kind it is: **Observed** (measured), **Forecast** (NWS), *
 
 The aerial photos are the State of New Jersey's and show the ground before the flood, not the flood. The 2020 set (1 foot to a pixel) comes as ready-made map tiles. The 2025 set (6 inches) is only offered as large uncompressed files, so `aerial.js` reads small pieces of them, and only at the two closest zooms. Each piece is half a megabyte: about 3 to 6 MB for a phone screen. The "2025 high-resolution photos" switch turns that off, and it starts off when the browser asks to save data. If the state's 2020 photos don't load, the coarser USGS ones take over. The credit at the bottom of the map gives the year of the photo on screen.
 
-**River cameras** are white camera pins at the cameras' real positions. A photo loads only when someone opens a pin. Its time comes from USGS, and a photo older than 2.5 hours is marked as old.
+**River cameras** take one still photo an hour. They aren't video. Pompton Plains and Little Falls each have one pin for the gauge and its camera: the dot shows the flood category, and tapping it shows the level and the newest photo. The Little Falls camera is at Beatties Dam, about half a mile upstream, and the box says so. Singac's closest camera is that same one, about 2 miles downstream, so Singac stays a plain dot and its box says where the photo is from. Pine Brook has no camera nearby and doesn't mention one. The other four cameras have their own white pins.
+
+Each river card has a "River camera feed" button with the time of the newest photo. It opens the photo inside the card. A photo loads only when someone opens it. Its time comes from USGS, and a photo older than 2.5 hours is marked as old.
 
 ## Official notices and river gauges
 
@@ -165,7 +167,7 @@ The rain and river chart and the river cards each have a "Compare to recent majo
 - `feeds.js`: reads the three agencies
 - `map.js`: the flood map and report box
 - `aerial.js`: the 2025 close-up photos
-- `cameras.js`: the river cameras
+- `cameras.js`: the river cameras, their photo times and the photo box that the map and the river cards share
 - `outlook.js`: rain, the three-day cards, radar and the If/Then table
 - `chart.js`: the rain and river timeline
 - `history.js`: the December 2023 flood, and how it's lined up with the one happening now

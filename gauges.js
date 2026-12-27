@@ -2,12 +2,12 @@
 // The order here is the order on the page: the top box, river cards, chart, three-day cards, map note and sources.
 // Stages are in feet on each gauge: National Weather Service action, minor (flood stage), moderate and major.
 // nws matches the name used in official warnings. spot is the USGS location of the gauge.
-// cam is the closest public river camera on the same river, and camAt says where it is when it isn't at the gauge. down marks a gauge downstream of Lincoln Park.
+// cam is the closest public river camera on the same river, and camAt says where it is when it isn't at the gauge. camFar means too far to draw as one pin with the gauge. down marks a gauge downstream of Lincoln Park.
 export const GAUGES={
  PPPN4:{cam:'NJ_Pompton_River_at_Pompton_Plains',river:'Pompton River',short:'Pompton',place:'at Pompton Plains',nws:/Pompton River at Pompton Plains/i,spot:[40.96972,-74.28194],at:'Pompton Plains',usgs:'01388500',color:'--r1',st:{action:13,minor:16,moderate:18,major:19}},
- LTFN4:{down:true,cam:'NJ_Passaic_River_abv_Beatties_Dam_at_Little_Falls',camAt:'about half a mile upstream',river:'Passaic River',short:'Passaic, Little Falls',place:'at Little Falls',nws:/Passaic River at Little Falls/i,spot:[40.88472,-74.22611],at:'Little Falls',usgs:'01389500',color:'--r4',st:{action:6.5,minor:7,moderate:8,major:9}},
+ LTFN4:{down:true,cam:'NJ_Passaic_River_abv_Beatties_Dam_at_Little_Falls',camAt:'at Beatties Dam, about half a mile upstream',river:'Passaic River',short:'Passaic, Little Falls',place:'at Little Falls',nws:/Passaic River at Little Falls/i,spot:[40.88472,-74.22611],at:'Little Falls',usgs:'01389500',color:'--r4',st:{action:6.5,minor:7,moderate:8,major:9}},
  PINN4:{river:'Passaic River',short:'Passaic, Pine Brook',place:'at Pine Brook',nws:/Passaic River at Pine Brook/i,spot:[40.8625,-74.32167],at:'Pine Brook',usgs:'01381900',color:'--r3',st:{action:18,minor:19,moderate:20,major:21}},
- SIGN4:{cam:'NJ_Passaic_River_abv_Beatties_Dam_at_Little_Falls',camAt:'about 2 miles downstream',river:'Passaic River',short:'Passaic, Singac',place:'above Singac',nws:/Passaic River above Singac/i,spot:[40.89444,-74.26611],at:'Singac',usgs:'01389010',color:'--r2',st:{action:7,minor:8.5,moderate:10,major:12}}
+ SIGN4:{cam:'NJ_Passaic_River_abv_Beatties_Dam_at_Little_Falls',camAt:'at Beatties Dam, about 2 miles downstream',camFar:true,river:'Passaic River',short:'Passaic, Singac',place:'above Singac',nws:/Passaic River above Singac/i,spot:[40.89444,-74.26611],at:'Singac',usgs:'01389010',color:'--r2',st:{action:7,minor:8.5,moderate:10,major:12}}
 };
 // Gauges just below dams on the rivers that feed the Pompton. They measure flow in cubic feet a second and don't affect the flood status.
 export const DAMS={

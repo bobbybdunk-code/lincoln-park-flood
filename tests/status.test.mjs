@@ -6,7 +6,7 @@ import {readFileSync} from 'node:fs';
 import {GAUGES} from '../gauges.js';
 import {ROADS} from '../roads.js';
 import {readFeeds,said} from '../feeds.js';
-import {CAMS} from '../cameras.js';
+import {CAMS,asOf} from '../cameras.js';
 import {active,blind,build,cat,gaps,jumpNote,jumps,listedAs,notices,overall,reopened,roadRows,settle,upcoming} from '../status.js';
 
 const flood=JSON.parse(readFileSync(new URL('./flood-dec-25.json',import.meta.url)));
@@ -177,3 +177,9 @@ test('one falling Passaic gauge never hides a rise still forecast at another',()
  set('SIGN4',11.33,[[4,11.1],[16,11],[34,11.3]]);set('PINN4',20.88,[[4,20.9],[16,21.1],[23,21.3],[34,21.2]]);set('LTFN4',9.38,[[4,9.3],[16,9.1],[34,9.1]]);
  const {o}=see(d);assert.doesNotMatch(o.sub,/Passaic[^.]* is falling/);assert.match(o.sub,/The Passaic is forecast to rise until/);
 });
+
+test('a camera photo\'s time never reads as current when it is old or unknown',()=>{
+ assert.match(asOf(Date.now()-36e5),/^\*as of \d+(:\d\d)? [AP]M \w+$/);assert.match(asOf(Date.now()-3*36e5),/, an old photo$/);
+ assert.equal(asOf(null),'*time not confirmed');assert.equal(asOf(undefined),'*checking the time');
+});
+test('a gauge whose closest camera is somewhere else says where',()=>{for(const g of Object.values(GAUGES)){const c=CAMS.find(c=>c.id===g.cam);if(c&&c.usgs!==g.usgs)assert.ok(g.camAt,g.at);if(g.camFar)assert.ok(c)}});

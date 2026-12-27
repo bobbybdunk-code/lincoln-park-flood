@@ -6,7 +6,7 @@ import * as MAP from './map.js';
 import * as OUT from './outlook.js';
 import * as CHART from './chart.js';
 import {PAST,SEED,against,highest,shown,track} from './history.js';
-import {eye} from './cameras.js';
+import {CAMS,asOf,feed,old as stale,taken} from './cameras.js';
 import {phone} from './views.js';
 import {$,F,H,esc,ft,full,hm,icon,listed,pill,quarter,span,tag,when} from './util.js';
 
@@ -68,6 +68,27 @@ function post(g,was){
 }
 const opened=new Set();   // River cards someone has opened on a phone. On wider screens they're always open.
 function unfold(id,on){const c=$(`t${id}`).closest('.g');on?opened.add(id):opened.delete(id);c.classList.toggle('open',on);c.querySelector('[data-fold]').setAttribute('aria-expanded',on)}
+// River cameras on the river cards. stamp holds each camera's newest photo time, and feeds holds the photos someone has opened, so a refresh of the cards keeps them.
+const stamp={},feeds=new Map(),CAM='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3Z" fill="currentColor"/><circle cx="12" cy="13" r="4" fill="var(--card)"/></svg>';
+const camera=g=>CAMS.find(c=>c.id===g.cam);
+function camrow(g,cls){
+ const c=camera(g);if(!c)return '';
+ return `<p class="camrow ${cls}"><button type="button" data-feed="${g.id}" aria-expanded="${feeds.has(g.id)}">${CAM}<span><b>River camera feed</b> <span data-asof="${c.id}"${stale(stamp[c.id])?' class="old"':''}>${esc(asOf(stamp[c.id]))}</span>${g.camAt?`<small>${esc(g.camAt)}</small>`:''}</span></button></p>`;
+}
+function slots(){for(const [id,f] of feeds)document.querySelector(`[data-slot="${id}"]`)?.replaceChildren(f)}
+function watch(id){
+ const on=!feeds.has(id);on?feeds.set(id,feed(camera(GAUGES[id]))):feeds.delete(id);
+ if(on)slots();else document.querySelector(`[data-slot="${id}"]`).replaceChildren();
+ for(const b of document.querySelectorAll(`[data-feed="${id}"]`))b.setAttribute('aria-expanded',on);
+}
+// Asks when each gauge's camera last took a photo. A newer photo replaces one that's already open.
+function stamps(){
+ for(const c of new Set(Object.values(GAUGES).map(camera).filter(Boolean)))taken(c).then(t=>{
+  const was=stamp[c.id];stamp[c.id]=t;
+  for(const x of document.querySelectorAll(`[data-asof="${c.id}"]`)){x.textContent=asOf(t);x.className=stale(t)?'old':''}
+  if(t&&was&&t!==was){for(const id of feeds.keys())if(GAUGES[id].cam===c.id)feeds.set(id,feed(c));slots()}
+ });
+}
 function gauge(g){
  const was=$('cmpriver').checked?PAST.peak[g.id]:null,hi=was&&highest(g,flood);
  const n=g.now,p=g.crest&&g.pk&&g.crest[1]>g.pk[1]?g.crest:g.pk,past=n&&p&&p[0]<=n[0],pc=p&&S.cat(g,p[1]),old=n&&g.age>S.LIMIT.reading;
@@ -77,14 +98,14 @@ function gauge(g){
  const ahead=p&&(past?'Forecast peak was':n&&(n[1]>p[1]+.02||g.passed)&&g.trend!=='rising'?'Highest forecast ahead':g.held||g.open?'Forecast to reach':'Forecast peak'),on=opened.has(g.id),name=`${esc(g.at)} <span>at ${esc(g.river)}</span>`;
  // On phones each river is a short row that opens the rest of its card. Warnings about the gauge show either way.
  const row=`<h3 class="fold"><button type="button" data-fold="${g.id}" aria-expanded="${on}"><span class="who">${name}</span><b class="num">${n?`${icon(old?'gray':TONE[g.nc],12)}${n[1].toFixed(2)} ft <svg width="13" height="13" viewBox="0 0 16 16" role="img" aria-label="${g.trend}"><path d="${arrow}" fill="currentColor"/></svg>`:'No data'}</b><span class="sum">${n?`${WORD[g.nc]}. `:'No reading doesn\'t mean no risk. '}${p?`${past?'Forecast peak was':'Forecast:'} ${p[1].toFixed(1)}&nbsp;ft, ${when(p[0]).replaceAll(' ','&nbsp;')}`:'No current forecast'}${was?`<br>December 2023 peak: ${was[1].toFixed(2)}&nbsp;ft`:''}</span></button></h3>`;
- return `<article class="g${on?' open':''}">${row}${post(g,was?.[1])}<div><h3 class="wide">${name}</h3>
+ return `<article class="g${on?' open':''}">${row}${camrow(g,'low')}${post(g,was?.[1])}<div><h3 class="wide">${name}</h3>${camrow(g,'wide')}
  <p class="lvl"><b>${n?n[1].toFixed(2):'No data'}</b>${n?' ft':''}</p>
  ${n?`<p class="trend"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="${arrow}" fill="currentColor"/></svg>${g.trend==='steady'?'Steady':`${g.trend==='rising'?'Rising':'Falling'} ${Math.abs(g.rate).toFixed(2)} ft/hr`}</p>${pill(TONE[g.nc],WORD[g.nc])}<p class="soft small">${tag('Observed')} ${when(n[0])}</p>`:'<p class="soft small">No reading doesn\'t mean no risk.</p>'}
  <p class="pk">${p?`<b>${ahead} ${p[1].toFixed(1)}&nbsp;ft</b>, ${when(p[0]).replaceAll(' ','&nbsp;')}${past||p!==g.pk?'':g.open?', still rising when the forecast ends':g.held?', and still that high when the forecast ends':''}<br><span class="soft small">${tag('Forecast')} ${WORD[pc]}</span>`:'<b>No current forecast</b>'}</p>${was?`<p class="pk was"><svg width="24" height="8" aria-hidden="true"><path d="M0 4h24" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 3"/></svg> <b>December 2023 peak ${was[1].toFixed(2)}&nbsp;ft</b><br>${hi?`${flood?'Highest this flood':'Highest, past 3 days or forecast'}: ${shown(hi)}&nbsp;ft, ${against(hi.v,was[1]).toLowerCase()} ${tag(hi.tag)}`:'No current level to compare.'}</p>`:''}</div>
- ${flags.map(f=>`<div class="flag">${esc(f)}</div>`).join('')}
+ ${g.cam?`<div class="camslot" data-slot="${g.id}"></div>`:''}${flags.map(f=>`<div class="flag">${esc(f)}</div>`).join('')}
  <details id="t${g.id}"><summary>Forecast and stages</summary>${p?`<p class="small"><b>Forecast confidence: ${conf[0]}.</b> This page's judgment, because ${esc(conf[1])}. Issued ${full(g.issued)}.</p>`:''}
  <table><tr><th>Time</th><th>Level</th><th>Category</th></tr>${g.ahead.map(x=>`<tr><td>${when(x[0])}</td><td>${x[1].toFixed(1)} ft</td><td>${WORD[S.cat(g,x[1])]}</td></tr>`).join('')}</table>
- <p class="small soft">Near flood stage ${g.st.action} ft, minor ${g.st.minor}, moderate ${g.st.moderate}, major ${g.st.major}. NOAA gauge ${g.id}, USGS ${g.usgs}. <a href="${official(g)}">Official gauge page</a></p><button type="button" class="link" data-spot="${g.id}">Show on the map</button>${g.cam?`<br><button type="button" class="link" data-cam="${g.cam}">${esc(eye(g))}</button>`:''}</details></article>`;
+ <p class="small soft">Near flood stage ${g.st.action} ft, minor ${g.st.minor}, moderate ${g.st.moderate}, major ${g.st.major}. NOAA gauge ${g.id}, USGS ${g.usgs}. <a href="${official(g)}">Official gauge page</a></p><button type="button" class="link" data-spot="${g.id}">Show on the map</button></details></article>`;
 }
 
 // How much water is passing just below each upstream dam. It shows when someone turns it on, and never changes the flood status.
@@ -148,7 +169,7 @@ function render(){
  const open=[...document.querySelectorAll('details[id][open]')].map(e=>e.id);
  // Each part is drawn on its own, so a fault in one can't blank the rest. The yellow bar says when a part is missing.
  broke=0;const part=f=>{try{return f()}catch(e){broke++;console.error(e)}};
- part(()=>status(D,M));part(()=>warnings(D));part(()=>{$('riverlist').innerHTML=Object.values(M).map(gauge).join('')});part(dams);
+ part(()=>status(D,M));part(()=>warnings(D));part(()=>{$('riverlist').innerHTML=Object.values(M).map(gauge).join('');slots()});part(dams);
  const rows=part(()=>roads(M))||[];
  part(()=>next(M,W,rows));part(()=>MAP.update(M,rows));part(()=>OUT.update({M,W,rows}));part(()=>CHART.update({M,W,flood}));part(()=>sources(D,M,W));part(()=>fresh(D,M));
  open.forEach(i=>$(i)&&($(i).open=true));
@@ -173,7 +194,7 @@ $('damshow').onchange=dams;
 // The December 2023 comparison. The saved copy is read once, the first time either switch is turned on.
 for(const b of document.querySelectorAll('[data-compare]'))b.onchange=async()=>{if(D)render();if(memory===undefined){memory=null;memory=(await saved()).flood||null;if(D)render()}};
 const clock=()=>{$('clock').textContent=F(Date.now(),{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})};
-$('riverlist').onclick=e=>{const b=e.target.closest('[data-spot]'),c=e.target.closest('[data-cam]'),f=e.target.closest('[data-fold]');if(f)unfold(f.dataset.fold,!opened.has(f.dataset.fold));if(b)MAP.show(M[b.dataset.spot].spot);if(c)MAP.look(c.dataset.cam)};
+$('riverlist').onclick=e=>{const b=e.target.closest('[data-spot]'),c=e.target.closest('[data-feed]'),f=e.target.closest('[data-fold]');if(f)unfold(f.dataset.fold,!opened.has(f.dataset.fold));if(b)MAP.show(M[b.dataset.spot].spot);if(c)watch(c.dataset.feed)};
 // The levels in the phone's status box open that river's card.
 $('strip').onclick=e=>{const a=e.target.closest('[data-jump]');if(!a)return;e.preventDefault();unfold(a.dataset.jump,true);$(`t${a.dataset.jump}`).closest('.g').scrollIntoView({block:'start',behavior:'smooth'})};
 // The welcome box opens by itself once per browser. "About this page" opens it again. The current status stays at its top.
@@ -184,9 +205,9 @@ about.oncancel=done;about.onclick=e=>{if(e.target===about)done()};$('aboutclose'
 $('aboutopen').onclick=()=>{about.showModal();about.querySelector('.in').scrollTop=0};
 if(!seen)about.showModal?.();
 clock();setInterval(clock,1e4);
-MAP.start(()=>{if(D)render()});OUT.start();CHART.start();load();weather();
+MAP.start(()=>{if(D)render()});OUT.start();CHART.start();load();weather();stamps();
 // Rivers and warnings every 5 minutes, weather every 15, and nothing while the page is in the background.
-setInterval(()=>document.hidden||load(),3e5);setInterval(()=>document.hidden||weather(),9e5);
+setInterval(()=>document.hidden||load(),3e5);setInterval(()=>{if(!document.hidden){weather();stamps()}},9e5);
 setInterval(()=>{if(D){M=S.build(D);fresh(D,M);status(D,M)}},6e4);
 phone.addEventListener('change',()=>{if(D)render()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)return;clock();if(Date.now()-last>12e4)load();if(!W||Date.now()-Date.parse(W.checkedAt)>9e5)weather()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;clock();if(Date.now()-last>12e4)load();if(!W||Date.now()-Date.parse(W.checkedAt)>9e5)weather();stamps()});

@@ -1,10 +1,10 @@
 // The flood map: shading, gauges, roads, reports, and the report form.
 import {REPORTS_URL} from './config.js';
 import {closeup} from './aerial.js';
-import {CAMS,eye,photo as camPhoto,taken} from './cameras.js';
-import {TONE,WORD} from './gauges.js';
+import {CAMS,asOf,feed,old as stale,taken} from './cameras.js';
+import {GAUGES,TONE,WORD} from './gauges.js';
 import {LIMIT,listedAs,notices,reopened} from './status.js';
-import {$,el,senderCode,when} from './util.js';
+import {$,ago,el,senderCode,when} from './util.js';
 import {go,phone} from './views.js';
 const LEAFLET='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/';
 const TIGER='https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Transportation/MapServer';
@@ -23,7 +23,6 @@ export const KINDS={water:'Water on the road',deep:'Too deep to drive',blocked:'
 export const PREVIEW=new URLSearchParams(location.search).has('preview');
 export const REPORTS_ON=PREVIEW||!!REPORTS_URL;
 const HEX={green:'#3ECF7A',yellow:'#FFD23F',orange:'#FF9440',red:'#E5484F',gray:'#8FA2B1'},PURPLE='#B79CFF',DARK='#0A1420';
-const ago=t=>{const m=Math.max(1,Math.round((Date.now()-t)/6e4));return m<60?`${m} min ago`:`${Math.round(m/60)} hr ago`};
 
 // The map step at or just above a level, so the shading errs toward showing more water.
 export function step(id,ft,action){
@@ -80,13 +79,13 @@ function line(group,parts,kind,html){
 const drawn={};
 function layer(name,key,fill){const k=JSON.stringify(key);if(drawn[name]===k)return;drawn[name]=k;layers[name].clearLayers();fill(layers[name])}
 
-// What a gauge's box on the map says: its level, its forecast, where both come from, and the closest camera.
-function about(g){
- const falls=g.now&&g.pk&&(g.now[1]>g.pk[1]+.02||g.passed)&&g.trend!=='rising';
+// What a gauge's box on the map says: its level, its camera's newest photo if it has one, its forecast, and where they come from.
+function about(g,fit){
+ const c=CAMS.find(x=>x.id===g.cam),falls=g.now&&g.pk&&(g.now[1]>g.pk[1]+.02||g.passed)&&g.trend!=='rising';
  return pop(`${g.river} ${g.place}`,g.now?`${g.now[1].toFixed(2)} ft at ${when(g.now[0])}, ${g.trend}. ${WORD[g.nc]}.${g.age>LIMIT.reading?' This reading is old.':''}`:'No current reading. That doesn\'t mean there is no risk.',
+  ...(c?[camTitle(c,g.camAt),feed(c,fit)]:[]),
   g.pk?`${falls?'Highest forecast ahead':g.open?'Forecast':'Forecast peak'}: ${g.pk[1].toFixed(1)} ft at ${when(g.pk[0])}${g.open?', still rising when the forecast ends':''}.`:'No current forecast.',
   `Flood stage is ${g.st.minor} ft, and major flooding starts at ${g.st.major} ft.${g.down?' This gauge is downstream of Lincoln Park.':''}`,
-  ...(g.cam?[el('p',{},el('button',{type:'button',className:'link',textContent:eye(g),onclick:()=>look(g.cam)}))]:[]),
   el('p',{},'Sources: ',el('a',{href:usgs(g.usgs),textContent:`USGS gauge ${g.usgs}`}),' and ',el('a',{href:`https://water.noaa.gov/gauges/${g.id.toLowerCase()}`,textContent:'National Weather Service'}),g.issued?`, forecast issued ${when(g.issued)}.`:'.'));
 }
 // Official notices, and whether the last try to load them failed. The dashboard's road lists use them too.
@@ -107,10 +106,13 @@ function draw(){
  });
  layer('gauges',M&&Object.values(M).map(g=>[g.now,g.pk,g.age>LIMIT.reading]),group=>{
   for(const g of M?Object.values(M):[]){
-   const old=!g.now||g.age>LIMIT.reading,tone=old?'gray':TONE[g.nc],right=g.id==='PINN4'||g.id==='LTFN4';
-   L.circleMarker(g.spot,{radius:9,color:'#fff',weight:3,fillColor:HEX[tone],fillOpacity:1,pane:'marks'}).addTo(group)
+   const old=!g.now||g.age>LIMIT.reading,tone=old?'gray':TONE[g.nc],right=g.id==='PINN4'||g.id==='LTFN4',wide=Math.min(300,innerWidth-120);
+   // One pin for a gauge and its camera. A gauge with no camera close by is a plain dot.
+   (g.cam&&!g.camFar?L.marker(g.spot,{pane:'marks',alt:`${g.river} ${g.place}: gauge and camera`,title:`${g.river} ${g.place}`,icon:L.divIcon({className:'campin both',html:`<svg viewBox="0 0 36 50" width="36" height="50" aria-hidden="true">${PIN}<circle cx="18" cy="40" r="8" fill="${HEX[tone]}" stroke="#fff" stroke-width="3"/></svg>`,iconSize:[36,50],iconAnchor:[18,40],popupAnchor:[0,-38]})})
+    :L.circleMarker(g.spot,{radius:9,color:'#fff',weight:3,fillColor:HEX[tone],fillOpacity:1,pane:'marks'})).addTo(group)
     .bindTooltip(`${g.at} ${g.now?g.now[1].toFixed(1)+' ft':'no data'}`,{permanent:true,direction:right?'right':'left',offset:[right?10:-10,0],className:'glabel'})
-    .bindPopup(about(g),{maxWidth:Math.min(300,innerWidth-120)});
+    .bindPopup('',{minWidth:g.cam?wide:50,maxWidth:wide,maxHeight:Math.max(260,$('map').clientHeight-(g.cam&&!g.camFar?100:70))})
+    .on('popupopen',e=>e.popup.setContent(about(M[g.id]||g,()=>e.popup.isOpen()&&e.popup.update())));   // Filled in when it opens, so camera photos load only when someone looks.
   }
  });
  const show=roads.filter(r=>r.lines&&!r.rule&&(r.k===0||mode==='peak'&&r.k===1)),told=notices(official);   // An official notice replaces the yellow line.
@@ -123,24 +125,17 @@ function draw(){
   L.marker([r.lat,r.lon],{icon:L.divIcon({className:'pin',html:`<svg viewBox="0 0 26 26" width="26" height="26" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="${PURPLE}" stroke="${DARK}" stroke-width="2.5"/><path d="M13 7v7.5M13 17.6v1.8" stroke="${DARK}" stroke-width="2.8" stroke-linecap="round"/></svg>`,iconSize:[26,26],iconAnchor:[13,13]}),alt:`Community report: ${r.road}`}).addTo(group).bindPopup(h);
  }});
 }
-// River cameras. The photo and its time load only when someone opens one.
-const pins={};
-function camera(c){
- const time=el('p',{textContent:'Checking when this was taken\u2026'}),img=el('img',{alt:`Latest camera photo of the ${c.name}`}),full=el('a',{textContent:'Full-size photo',href:camPhoto(c,0,'overlay'),target:'_blank',rel:'noopener'});
- // The closest gauge that points here.
- const g=Object.values(M||{}).filter(g=>g.cam===c.id&&g.now).sort((a,b)=>Math.hypot(a.spot[0]-c.spot[0],a.spot[1]-c.spot[1])-Math.hypot(b.spot[0]-c.spot[0],b.spot[1]-c.spot[1]))[0];
- const box=el('div',{className:'cam'},el('strong',{textContent:c.name}),img,time,...(g?[el('p',{textContent:`${g.at} gauge: ${g.now[1].toFixed(2)} ft at ${when(g.now[0])}. ${WORD[g.nc]}.`})]:[]),el('p',{},full,' and ',el('a',{href:usgs(c.usgs),textContent:`USGS site ${c.usgs}`,target:'_blank',rel:'noopener'}))),fit=()=>pins[c.id].getPopup()?.update();
- img.onload=fit;img.onerror=()=>{img.remove();time.textContent='The camera photo isn\'t loading. That doesn\'t mean the river is safe.';fit()};
- taken(c).then(t=>{
-  img.src=camPhoto(c,t||Date.now());if(t)full.href=camPhoto(c,t,'overlay');if(!img.isConnected)return;
-  time.textContent=!t?'We couldn\'t confirm when this was taken. Check the time printed on the photo.':Date.now()-t>LIMIT.camera?`This photo is old, from ${when(t)}. The river may look different now.`:`Taken ${when(t)}, ${ago(t)}.`;
-  time.className=t&&Date.now()-t<=LIMIT.camera?'':'old';fit();
- });
- return box;
+const PIN='<path d="M5 1.5h26a3.5 3.5 0 0 1 3.5 3.5v22a3.5 3.5 0 0 1-3.5 3.5h-8.5L18 40l-4.5-9.5H5A3.5 3.5 0 0 1 1.5 27V5A3.5 3.5 0 0 1 5 1.5Z" fill="#fff" stroke="#0A1420" stroke-width="2"/><path d="M8 11.5h4.5l2-3h7l2 3H28v12.5H8Z" fill="#0A1420"/><circle cx="18" cy="17.3" r="3.8" fill="#fff"/>';
+// "River camera feed *as of 3 PM Sun", and where the camera is when it isn't at the gauge.
+function camTitle(c,where){
+ const t=el('span',{textContent:asOf()});taken(c).then(x=>{t.textContent=asOf(x);t.className=stale(x)?'old':''});
+ return el('p',{className:'camtitle'},el('b',{textContent:'River camera feed'}),' ',t,...(where?[el('br'),where]:[]));
 }
+// Cameras that aren't at one of the flood gauges get their own pins. The photo and its time load only when someone opens one.
 function cameras(){
- for(const c of CAMS)pins[c.id]=L.marker(c.spot,{icon:L.divIcon({className:'campin',html:'<svg viewBox="0 0 36 42" width="36" height="42" aria-hidden="true"><path d="M5 1.5h26a3.5 3.5 0 0 1 3.5 3.5v22a3.5 3.5 0 0 1-3.5 3.5h-8.5L18 40l-4.5-9.5H5A3.5 3.5 0 0 1 1.5 27V5A3.5 3.5 0 0 1 5 1.5Z" fill="#fff" stroke="#0A1420" stroke-width="2"/><path d="M8 11.5h4.5l2-3h7l2 3H28v12.5H8Z" fill="#0A1420"/><circle cx="18" cy="17.3" r="3.8" fill="#fff"/></svg>',iconSize:[36,42],iconAnchor:[18,40],popupAnchor:[0,-38]}),alt:`River camera: ${c.name}`,title:c.name})
-  .bindPopup('',{minWidth:Math.min(300,innerWidth-120),maxWidth:Math.min(300,innerWidth-120)}).on('popupopen',e=>e.popup.setContent(camera(c))).addTo(layers.cameras);   // Set once per opening, so resizing the popup doesn't ask for the photo again.
+ const wide=Math.min(300,innerWidth-120),own=Object.values(GAUGES).map(g=>g.cam);
+ for(const c of CAMS.filter(c=>!own.includes(c.id)))L.marker(c.spot,{icon:L.divIcon({className:'campin',html:`<svg viewBox="0 0 36 42" width="36" height="42" aria-hidden="true">${PIN}</svg>`,iconSize:[36,42],iconAnchor:[18,40],popupAnchor:[0,-38]}),alt:`River camera: ${c.name}`,title:c.name})
+  .bindPopup('',{minWidth:wide,maxWidth:wide}).on('popupopen',e=>e.popup.setContent(el('div',{},el('strong',{textContent:c.name}),camTitle(c),feed(c,()=>e.popup.isOpen()&&e.popup.update())))).addTo(layers.cameras);   // Set once per opening, so resizing the popup doesn't ask for the photo again.
 }
 function list(){
  const box=$('closures');box.replaceChildren();
@@ -151,14 +146,6 @@ function list(){
  $('noclose').textContent=REPORTS_ON?'No official closures or community reports are listed right now. That doesn\'t mean roads are clear.':'This page doesn\'t receive official closures or community reports yet, so none are listed. That doesn\'t mean roads are clear.';
 }
 export function update(gauges,rows){M=gauges;roads=rows;draw();list()}
-// Moves the map to a river camera and opens its photo.
-export function look(id){
- const c=CAMS.find(x=>x.id===id);go('map');if(!map)return;map.invalidateSize();
- const box=document.querySelector('[data-layer=cameras]');if(!box.checked){box.checked=true;box.onchange()}
- // One move without animation, leaving room for the photo above the pin and clear of the layers panel. Two moves at once would draw the gauges off their spots.
- map.setView(map.unproject(map.project(c.spot,15).add([!phone.matches&&$('panel').open?110:0,-110]),15),15,{animate:false});
- pins[id].openPopup();if(!phone.matches)setTimeout(()=>pins[id].getPopup().getElement()?.scrollIntoView({block:'center',behavior:'smooth'}),600);   // Once the photo has a size.
-}
 // Moves the map to a gauge or a listed road.
 export function show(at){
  go('map');if(!phone.matches)$('map-card').scrollIntoView({block:'nearest',behavior:'smooth'});if(!map)return;map.invalidateSize();

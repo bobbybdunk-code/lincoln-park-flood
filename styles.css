@@ -61,7 +61,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 .mapbox{position:relative;flex:1;min-height:640px;margin-top:10px;display:flex;flex-direction:column}
 #map{flex:1;min-height:420px;background:#1B2C3B;border-radius:4px;isolation:isolate;font-family:Overpass,Arial,sans-serif}
 #map.picking{cursor:crosshair;outline:3px solid var(--yellow)}/* While someone picks a road to report, marks already on the map let the tap through, so a marked road can be reported too. */
-#map.picking .leaflet-interactive{pointer-events:none}#map.picking .campin,#map.picking .leaflet-popup-pane{display:none}#map.picking .pin{opacity:.6}.mapfail{padding:60px 20px;text-align:center}
+#map.picking .leaflet-interactive{pointer-events:none}#map.picking .campin:not(.both),#map.picking .leaflet-popup-pane{display:none}#map.picking .pin{opacity:.6}.mapfail{padding:60px 20px;text-align:center}
 #floodnote{margin-top:9px}
 .leaflet-names-pane{filter:grayscale(1) contrast(1.1) brightness(1.2);opacity:.6}
 .leaflet-likely-pane{opacity:.6}.leaflet-flood-pane{opacity:.5;filter:brightness(.66) saturate(5) hue-rotate(-24deg)}
@@ -80,7 +80,9 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 .k{display:block;width:34px;height:12px;border-radius:2px}.k.flood{background:#2D6BE0}.k.gauge{width:16px;height:16px;border-radius:50%;background:var(--green);border:3px solid #fff;margin:auto}
 .k.likely{height:7px;background:#FFD23F;opacity:.75}.k.closed{height:9px;background:#E02B3C;border:2px solid #fff}.k.cam{width:24px;height:24px;margin:auto}
 .cam img{display:block;width:100%;min-height:120px;margin:8px 0;border-radius:4px;background:var(--bg)}
-.cam .old{color:var(--yellow)}
+.cam .old,.camtitle .old,.camrow .old{color:var(--yellow)!important}.camtitle{margin-top:9px!important;padding-top:8px;border-top:1px solid var(--line);color:var(--soft)}.camtitle b{color:var(--ink)}
+.camrow button{display:inline-flex;align-items:center;gap:9px;min-height:40px;padding:5px 11px;background:var(--raised);border:1px solid #35506A;border-radius:4px;color:var(--ink);font:inherit;font-size:14.5px;line-height:1.3;text-align:left;cursor:pointer}.camrow button:hover{border-color:var(--accent)}.camrow button>svg{flex:none;color:var(--accent)}.camrow [data-asof]{color:var(--soft);white-space:nowrap}.camrow small{display:block;font-size:13px;color:var(--soft)}
+.g .camrow{margin:7px 0 4px}.camrow.low{display:none}.camslot{grid-column:1/-1}.camslot .cam{margin:4px 0 10px;font-size:14.5px;line-height:1.4}.camslot .cam p{margin-top:3px}
 .k.report{width:17px;height:17px;border-radius:50%;background:var(--purple);margin:auto}
 #repform{position:absolute;left:10px;bottom:10px;z-index:600;width:min(330px,calc(100% - 20px));background:var(--card);border:1px solid #35506A;border-radius:6px;padding:14px 16px}
 .road{font-size:22px;font-weight:800;line-height:1.15}#repform fieldset{border:0;padding:0;margin:10px 0 0}#repform legend{font-weight:600;padding:0}
@@ -156,7 +158,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
  #riverlist{grid-template-columns:minmax(0,1fr)}.g,.g:first-child{grid-template-columns:62px minmax(0,1fr);gap:0 10px;padding:12px 0 0;margin-top:10px}.g>div:not(.flag){display:flex;flex-wrap:wrap;gap:0 14px;align-items:center;align-content:start}
  .g .pk{flex-basis:100%}.lvl{margin:0}.lvl b{font-size:30px}.trend{margin:3px 0 0;font-size:15px;white-space:nowrap}.g>div>.pill{margin-right:20px}.pk{margin-top:6px;padding-top:6px}.g details table{font-size:15px}
  /* Each river folds to a short row. Its flags stay in view. */
- .g:not(.open)>:not(.fold,.flag){display:none}.fold{display:block;grid-column:1/-1}.g,.g:first-child{padding:0;margin:0}#riverlist{margin-top:8px}.g>.flag{margin:0 0 10px}.g.open{padding-bottom:8px}
+ .g:not(.open)>:not(.fold,.flag,.camrow,.camslot){display:none}.camrow.low{display:block;grid-column:1/-1}.g .camrow{margin:0 0 11px}.camrow button{min-height:44px}.g>.fold{order:-3}.g>.camrow{order:-2}.g>.camslot{order:-1}.fold{display:block;grid-column:1/-1}.g,.g:first-child{padding:0;margin:0}#riverlist{margin-top:8px}.g>.flag{margin:0 0 10px}.g.open{padding-bottom:8px}
  .fold button{display:grid;grid-template-columns:minmax(0,1fr) auto 14px;gap:2px 10px;align-items:center;width:100%;min-height:62px;padding:10px 0;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
  .g .fold .who{font-size:17px;font-weight:800;color:var(--ink)}.g .fold .who span{display:inline;font-size:14.5px;color:var(--soft)}.fold .num{font-size:17px;white-space:nowrap;font-variant-numeric:tabular-nums}.fold .num svg:first-child{margin-right:5px}.fold .num svg+svg{margin-left:3px}.g .fold .sum{grid-column:1/3;font-weight:400;font-size:14.5px;line-height:1.35;color:var(--soft)}
  .fold button::after{content:"";grid-area:1/3/span 2;width:8px;height:8px;margin:-4px 2px 0 auto;border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(45deg)}.open .fold button::after{transform:rotate(-135deg);margin-top:4px}.g.open :is(.num,.sum){display:none}.open .fold button{min-height:46px}

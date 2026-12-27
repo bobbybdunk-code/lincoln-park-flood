@@ -15,6 +15,7 @@ export const quarter=t=>Math.round(t/9e5)*9e5;
 export const part=t=>{const h=hourOf(t);return `${h<5?'early ':''}${F(t,{weekday:'long'})}${h<12?' morning':h<18?' afternoon':' evening'}`};
 export const ft=v=>(Math.round(v*100)/100).toString();
 export const span=ms=>ms<H?`${Math.max(1,Math.round(ms/6e4))} min`:ms<48*H?`${(ms/H).toFixed(ms<10*H?1:0).replace('.0','')} hours`:`${Math.round(ms/864e5)} days`;
+export const ago=t=>{const m=Math.max(1,Math.round((Date.now()-t)/6e4));return m<60?`${m} min ago`:`${Math.round(m/60)} hr ago`};
 export const listed=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
 // A small label that says where a value comes from: Observed, Forecast, Calculated, Modeled, Official, Community or Experimental.
 export const tag=t=>`<span class="tag ${t.toLowerCase()}">${t}</span>`;
