@@ -129,7 +129,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
  html{scroll-padding-top:12px}body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
  .w{padding-inline:12px}main.w{padding-block:10px 18px;gap:10px}.card{padding:13px}
  .deck,.mid,.pair,.stack{display:contents}
- #status{order:-3}#rivers{order:-2}#map-card{order:-1}   /* Then official warnings, and weather and rain. The status box links to the warnings. */
+ #status{order:-3}#rivers{order:-2}#map-card{order:-1}   /* Then official warnings. The status box links to them. */
  .do .towarn{display:block;margin:-2px 0 -4px}.towarn a{display:inline-flex;align-items:center;min-height:36px;color:var(--accent);font-weight:600}
  body[data-view=dash] [data-in]:not([data-in~=dash]),body[data-view=map] [data-in]:not([data-in~=map]),body[data-view=outlook] [data-in]:not([data-in~=outlook]),body[data-view=community] [data-in]:not([data-in~=community]){display:none!important}
  [data-view=dash] #avoid-card{display:block}
@@ -163,7 +163,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
  [data-view=dash] #openmap{position:absolute;inset:0;z-index:650;display:flex;align-items:flex-end;justify-content:center;padding-bottom:12px;text-decoration:none}#openmap span{background:var(--accent);color:#06222A;font-weight:800;border-radius:4px;padding:11px 18px}
  #repform{position:fixed;inset:auto 0 calc(60px + env(safe-area-inset-bottom));width:auto;z-index:1400;border-radius:10px 10px 0 0;border-width:1px 0 0;padding:14px 16px;max-height:calc(100dvh - 80px);overflow:auto;box-shadow:0 -10px 30px rgba(0,0,0,.5)}
 
- [data-view=dash] :is(.wxb,#rsrc),[data-view=outlook] :is(.wxa,.t1){display:none}[data-view=outlook] .t2{display:inline}.wxa,.wxb{display:block}#weather{display:block}#radar{height:250px}
+ .t2,.wxa,.wxb,#weather{display:block}#radar{height:250px}
  .next{grid-template-columns:minmax(0,1fr);gap:0}.next li{display:grid;grid-template-columns:82px minmax(0,1fr);gap:10px;padding:10px 0}
  .days{gap:0 10px}.day h3{font-size:15px;min-height:2.5em}.day dd b{font-size:16px;margin-left:4px}.day dd,.day dt{font-size:14px}.day dd small{font-size:13px;line-height:1.25}
  #chart-card .seg{width:100%}#chart-card .seg button{flex:1 1 auto;padding:0 3px;font-size:14px;white-space:nowrap}
