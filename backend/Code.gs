@@ -9,6 +9,8 @@ const MAX_TOTAL_10_MIN = 60;     // Stops a flood of fake reports.
 const BOX = {s: 40.885, n: 40.975, w: -74.345, e: -74.245};
 const KINDS = {water: 'Water on the road', deep: 'Too deep to drive', blocked: 'Barricaded or blocked'};
 const TIGER = 'https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Transportation/MapServer/';
+const LOOKUP_SECONDS = 6;        // The page waits 25 seconds for an answer, and this can run twice for one report.
+const NO_NAME = 'Road name unavailable';   // Shown in place of the road when the Census doesn't answer.
 const REPORTS = 'Local reports', OFFICIAL = 'Official closures';
 
 /** Makes the "Flood reports" sheet and its two tabs. It runs by itself on the first visit, and running it again is harmless. */
@@ -82,7 +84,8 @@ function official_() {
 }
 function parse_(v) { try { return v ? JSON.parse(v) : null; } catch (e) { return null; } }
 
-/** A neighbor sends a spot and what they saw. The road name comes from the Census, never from the sender. */
+/** A neighbor sends a spot and what they saw. The road name comes from the Census, never from the sender.
+ * If the Census doesn't answer, the report is saved as a spot with no road name or line, so an outage there never turns a report away. */
 function doPost(e) {
   let b;
   try { b = JSON.parse(e.postData.contents); } catch (x) { return json_({ok: false, error: 'The report could not be read.'}); }
@@ -96,15 +99,15 @@ function doPost(e) {
   let road;
   if (Number(cache.get(all)) >= MAX_TOTAL_10_MIN) return json_({ok: false, error: 'Too many reports at once. Try again in 10 minutes.'});
   if (Number(cache.get(mine)) >= MAX_PER_PERSON_HOUR) return json_({ok: false, error: 'You have sent several reports. Try again in an hour.'});
-  try { road = roadAt_(lat, lon); } catch (x) { return json_({ok: false, error: 'The road lookup is down. Try again in a minute.'}); }
-  if (!road) return json_({ok: false, error: 'Tap closer to a road.'});
+  try { road = roadAt_(lat, lon); } catch (x) { console.warn('Road lookup failed: ' + x); road = {name: NO_NAME, line: null}; }
+  if (!road) return json_({ok: false, error: 'Tap closer to a road.'});   // The Census answered, and there's no road there.
   book_();   // Makes the sheet if needed, before taking the lock below.
   const lock = LockService.getScriptLock();
   try { lock.waitLock(10000); } catch (x) { return json_({ok: false, error: 'The server is busy. Try again in a minute.'}); }
   try {
     const t = Date.now();
     const s = book_().getSheetByName(REPORTS);
-    s.appendRow([false, new Date(t), road.name, kind, lat, lon, JSON.stringify(road.line), who]);
+    s.appendRow([false, new Date(t), road.name, kind, lat, lon, road.line ? JSON.stringify(road.line) : '', who]);
     s.getRange(s.getLastRow(), 1).insertCheckboxes();   // One at a time: a whole column of checkboxes counts as filled rows.
     cache.put(all, String(Number(cache.get(all) || 0) + 1), 600);
     cache.put(mine, String(Number(cache.get(mine) || 0) + 1), 3600);
@@ -114,7 +117,7 @@ function doPost(e) {
 }
 
 function ask_(layer, query) {
-  const r = UrlFetchApp.fetch(TIGER + layer + '/query?' + query + '&inSR=4326&outSR=4326&spatialRel=esriSpatialRelIntersects&outFields=NAME&geometryPrecision=5&f=json', {muteHttpExceptions: true});
+  const r = UrlFetchApp.fetch(TIGER + layer + '/query?' + query + '&inSR=4326&outSR=4326&spatialRel=esriSpatialRelIntersects&outFields=NAME&geometryPrecision=5&f=json', {muteHttpExceptions: true, timeoutSeconds: LOOKUP_SECONDS});
   if (r.getResponseCode() !== 200) throw new Error('lookup failed');
   const j = JSON.parse(r.getContentText());
   if (!j.features) throw new Error('lookup failed');

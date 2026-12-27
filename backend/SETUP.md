@@ -21,11 +21,11 @@ Both tabs work from the Google Sheets phone app.
 
 Changes reach the page within about 3 minutes.
 
-If you edit `Code.gs` later, use **Deploy > Manage deployments > Edit > New version**, so the address stays the same.
+If you edit `Code.gs` later, use **Deploy > Manage deployments > Edit > New version**, so the address stays the same. Pasting alone changes nothing on the page until you do that.
 
 ## Limits built in
 
-- Senders can't type anything. They tap a road, or use their location, and pick one of three choices, and the road name comes from the Census.
+- Senders can't type anything. They tap a road, or use their location, and pick one of three choices, and the road name comes from the Census. If the Census doesn't answer within a few seconds, the report is saved as a pin marked "Road name unavailable", with no road line.
 - 60 reports every 10 minutes from everyone, and 40 an hour from one browser.
 - The script first published on December 26, 2026 allows five for each sender code. The page works around that by changing the code every 30 seconds, so the 40 an hour only counts once the newer `Code.gs` is published in Google.
 - No names or contact details are collected. The sheet keeps a random code for each browser.
