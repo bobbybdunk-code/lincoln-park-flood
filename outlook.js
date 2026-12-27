@@ -1,7 +1,7 @@
 // Rain, the next three days, radar and the If/Then table.
 import {leaflet} from './map.js';
 import {RANK,TONE,WORD} from './gauges.js';
-import {cat} from './status.js';
+import {cat,listedAs} from './status.js';
 import {$,H,esc,when,tag,icon} from './util.js';
 import {phone} from './views.js';
 export const BIN=6*H,PAST=72*H;
@@ -60,7 +60,7 @@ export function whatIfs({M,W,rows,now}){
  if(near){
   const same=rows.filter(x=>x.at===near.g.at&&x.lv===near.q.lv);
   out.push({c:`${near.g.river} at ${near.g.at} goes ${near.m<.1?'less than 0.1':near.m.toFixed(1)} ft higher than ${near.g.pk&&near.g.pk[1]>=near.v?near.g.open?'the last level in its forecast':'its forecast peak':'it is now'}`,
-   t:`It reaches ${near.q.lv} ft.${list(same.map(x=>`${x.name}: ${x.what.toLowerCase()}`))}`,
+   t:`It reaches ${near.q.lv} ft.${list(same.map(x=>`${x.name}: ${listedAs(x).toLowerCase()}`))}`,
    w:`${near.g.pk?near.g.open&&near.g.top[0]===near.g.pk[0]?`The forecast ends at ${near.g.top[1].toFixed(1)} ft, still rising. `:`The forecast peak ${near.g.top[0]>now?'is':'was'} ${near.g.top[1].toFixed(1)} ft. `:''}${near.q.lv} ft is the next level on the National Weather Service's list.${near.g.now?` The river was at ${near.g.now[1].toFixed(2)} ft at ${when(near.g.now[0])}${Math.abs(near.g.rate)>=.02?`, ${near.g.rate>0?'rising':'falling'} ${Math.abs(near.g.rate).toFixed(2)} ft an hour`:''}.${near.q.early?` At that rate it gets there about ${when(Math.round(near.q.early/9e5)*9e5)}.`:''}`:''}`,s:near.q.early?'Official levels. The time is this page\'s estimate.':'Official levels, simple subtraction',x:'Calculated'});
  }
  const v=top(P),ups=W?.upstream&&now-Date.parse(W.upstream.at)<6*H?W.upstream:null;
@@ -70,7 +70,7 @@ export function whatIfs({M,W,rows,now}){
    const per=rise/rain,mid=flow(v)+per,lo=Math.floor(level(flow(v)+per*.7)*2)/2,hi=Math.ceil(level(flow(v)+per*1.3)*2)/2,over=hi>TOP;
    const hit=rows.filter(x=>x.at===P.at&&x.lv>v&&x.lv<=level(mid));
    out.push({c:'1 inch more rain than forecast falls on the hills upstream, near the peak',
-    t:`<b>Pompton Plains:</b> ${over?`above ${lo} ft`:`roughly ${lo} to ${hi} ft`} instead of ${v.toFixed(1)} (${word(P,level(mid)).toLowerCase()}).${hit.length?list(hit.map(x=>`${x.name}: ${x.what.toLowerCase()}`)):''}<p>The Passaic would also crest higher and stay up longer. This page can't put a number on that.</p>`,
+    t:`<b>Pompton Plains:</b> ${over?`above ${lo} ft`:`roughly ${lo} to ${hi} ft`} instead of ${v.toFixed(1)} (${word(P,level(mid)).toLowerCase()}).${hit.length?list(hit.map(x=>`${x.name}: ${listedAs(x).toLowerCase()}`)):''}<p>The Passaic would also crest higher and stay up longer. This page can't put a number on that.</p>`,
     w:`This storm's rain upstream is about ${rain.toFixed(1)} in (${ups.avg.toFixed(1)} fallen, ${R.next.toFixed(1)} forecast). It's expected to lift the river from ${num(round(flow(Math.max(9,start)),100))} to ${num(round(flow(v),100))} cubic feet a second, or about ${num(round(per,100))} for each inch. One more inch makes about ${num(round(mid,100))}, and past floods show what level that is. The range allows 30% either way. Soaked ground could push it higher.`,s:'Rough estimate by this page. Not tested against past floods yet.',x:'Experimental'});
   }
  }
@@ -83,7 +83,7 @@ export function whatIfs({M,W,rows,now}){
  if(v!=null&&W?.dam&&now-Date.parse(W.dam.last)<3*H){
   const q=W.dam.now,F=flow(v),pc=x=>x/F*100,p1=pc(DAM_KNOWN[1]),l2=level(F+q),hit=rows.filter(x=>x.at===P.at&&x.lv>v&&x.lv<=l2),tr=W.dam.before?(q-W.dam.before)/W.dam.before:0;
   out.push({c:'Newark releases extra water from Charlotteburg Reservoir',
-   t:`<b>At the release rates on record</b> (${DAM_KNOWN.join(' to ')} cubic feet a second): ${p1<1.5?'about 1%':`up to ${Math.round(p1)}%`} more water in the Pompton, ${level(F+DAM_KNOWN[1])-v<.1?'less than 0.1 ft':`about ${(level(F+DAM_KNOWN[1])-v).toFixed(1)} ft`}.<p><b>If the flow below the dam doubled:</b> about ${Math.round(pc(q))}% more water${F+q>17710?', to a level above this page\'s records':`, or roughly ${(l2-v).toFixed(1)} ft, to about ${l2.toFixed(1)} ft`}.</p>${hit.length?list(hit.map(x=>`${x.name}: ${x.what.toLowerCase()}`)):''}`,
+   t:`<b>At the release rates on record</b> (${DAM_KNOWN.join(' to ')} cubic feet a second): ${p1<1.5?'about 1%':`up to ${Math.round(p1)}%`} more water in the Pompton, ${level(F+DAM_KNOWN[1])-v<.1?'less than 0.1 ft':`about ${(level(F+DAM_KNOWN[1])-v).toFixed(1)} ft`}.<p><b>If the flow below the dam doubled:</b> about ${Math.round(pc(q))}% more water${F+q>17710?', to a level above this page\'s records':`, or roughly ${(l2-v).toFixed(1)} ft, to about ${l2.toFixed(1)} ft`}.</p>${hit.length?list(hit.map(x=>`${x.name}: ${listedAs(x).toLowerCase()}`)):''}`,
    w:`About ${num(round(q,10))} cubic feet a second is passing just below the dam now${W.dam.before?` (${Math.abs(tr)<.05?'steady':`${tr>0?'up':'down'} ${Math.round(Math.abs(tr)*100)}%`} over 3 hours)`:''}. That compares with ${num(round(F,100))} in the Pompton at its peak. It assumes the extra water arrives right at the peak. The percent is water, not damage. A 1978 inspection describes a spillway gate that opened automatically as the lake rose. This page doesn't know if it still does, so a large flow could come without a notice.`,s:'What-if. This page gets no release notices.',x:'Experimental'});
  }
  return out;

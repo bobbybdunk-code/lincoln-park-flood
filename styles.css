@@ -105,7 +105,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 .days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 16px;margin-top:12px}.day dl>div{border-top:1px solid var(--line);padding:7px 0}.day dl{margin-top:9px}.day dt{font-size:13.5px;color:var(--soft)}.day dd{font-weight:600}.day dd b{font-size:18px;font-weight:800;margin-left:6px}.day dd small{display:block;font-weight:400;font-size:13.5px;color:var(--soft)}
 
 .rows{margin-top:10px}.rows td:first-child{width:27%}.rows td:nth-child(2){width:36%}.rows td:nth-child(4){white-space:nowrap}
-#closures{list-style:none;padding:0;margin-top:10px}#closures li{border-left:5px solid;padding:2px 0 2px 11px;margin-bottom:10px}#closures b{display:block}#closures span{color:var(--soft);font-size:15px}#closures .official{border-color:#E02B3C}#closures .community{border-color:var(--purple)}#noclose{margin-top:10px}
+#closures{list-style:none;padding:0;margin-top:10px}#closures li{border-left:5px solid;padding:2px 0 2px 11px;margin-bottom:10px}#closures b{display:block}#closures span{color:var(--soft);font-size:15px}#closures .official{border-color:#E02B3C}#closures .open{border-color:#6A869E}#closures .community{border-color:var(--purple)}#noclose{margin-top:10px}
 .ask{border-bottom:1px solid var(--line);margin:4px 0 14px;padding-bottom:14px;display:grid;gap:8px;justify-items:start}#repmsg:empty,#formmsg:empty{display:none}#repmsg,#formmsg{font-weight:600;margin-top:8px}#repmsg.bad,#formmsg.bad{color:var(--redtext)}#repmsg.good{color:var(--green)}
 #future>p{max-width:92ch;margin:5px 0 8px}.ifs td{padding:13px 26px 13px 0;font-size:15.5px}.ifs td:nth-child(1){width:24%}.ifs td:nth-child(2){width:36%}.ifs td p{margin-top:6px}.ifs ul{margin:4px 0 0;padding-left:18px}.sure{font-weight:600;font-size:14px;color:var(--soft)}
 #src p{margin-top:10px}.limits{padding-left:19px}.limits li{margin-top:8px}.links{list-style:none;padding:0;margin:2px 0 0}.links li{padding:7px 0}.links li+li{border-top:1px solid var(--line)}.links a{display:block;padding:3px 0;font-weight:600}.links span{display:block;font-size:14px;color:var(--soft)}#links h3{margin-top:14px}
@@ -119,7 +119,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 #about ul{padding-left:19px;margin-top:6px}#about li{margin-top:6px}#about details{margin-top:8px}#about .sign{border-top:1px solid var(--line);margin:18px 0 14px;padding-top:14px}
 #about a{white-space:nowrap}#about .end{padding:12px 20px;border-top:1px solid var(--line);flex:none}#about .end .btn{width:100%}.aboutrow{text-align:center}
 
-.ph,.do .towarn,#strip,.top nav svg,#openmap,#floodshort,#avoid-card,.t2{display:none}
+.ph,.do .towarn,#strip,.top nav svg,#openmap,#floodshort,#avoid-card,.t2,.fold{display:none}
 #tapmsg{display:flex;align-items:center;justify-content:space-between;gap:12px}#tapmsg button{background:none;border:0;color:inherit;font-weight:800;text-decoration:underline;padding:8px;margin:-8px;cursor:pointer}
 .wxa,.wxb{display:contents}
 @media(max-width:1279px){.deck{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mid,#rivers,.side{grid-column:1/-1}#riverlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}.g,.g:first-child{margin-top:10px;align-content:start}.mapbox{min-height:560px}
@@ -131,7 +131,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
  .deck,.mid,.pair,.stack{display:contents}
  #status{order:-3}#rivers{order:-2}#map-card{order:-1}   /* Then official warnings. The status box links to them. */
  .do .towarn{display:block;margin:-2px 0 -4px}.towarn a{display:inline-flex;align-items:center;min-height:36px;color:var(--accent);font-weight:600}
- body[data-view=dash] [data-in]:not([data-in~=dash]),body[data-view=map] [data-in]:not([data-in~=map]),body[data-view=outlook] [data-in]:not([data-in~=outlook]),body[data-view=community] [data-in]:not([data-in~=community]){display:none!important}
+ body[data-view=dash] [data-in]:not([data-in~=dash]),body[data-view=map] [data-in]:not([data-in~=map]),body[data-view=outlook] [data-in]:not([data-in~=outlook]),body[data-view=community] [data-in]:not([data-in~=community]),body[data-view=roads] [data-in]:not([data-in~=roads]){display:none!important}
  [data-view=dash] #avoid-card{display:block}
  .top{border:0}.top .w{min-height:0;gap:5px 12px;padding-top:max(8px,env(safe-area-inset-top));padding-bottom:7px}
  .brand{gap:9px}.brand img{width:34px;height:34px}.brand b{font-size:clamp(14.5px,3.95vw,17px);text-wrap:balance}.brand small{font-size:13px;display:block;line-height:1.25}
@@ -153,7 +153,12 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
  .wide{display:none!important}.ph{display:inline}.al{padding:9px 0 0;margin-top:9px}.al h3{font-size:15.5px}.al p{font-size:15px;margin-top:2px}.al p.small{font-size:13.5px}
 
  #riverlist{grid-template-columns:minmax(0,1fr)}.g,.g:first-child{grid-template-columns:62px minmax(0,1fr);gap:0 10px;padding:12px 0 0;margin-top:10px}.g>div:not(.flag){display:flex;flex-wrap:wrap;gap:0 14px;align-items:center;align-content:start}
- .g h3,.g .pk{flex-basis:100%}.g h3 span{display:inline;font-size:15px}.lvl{margin:0}.lvl b{font-size:30px}.trend{margin:3px 0 0;font-size:15px;white-space:nowrap}.g>div>.pill{margin-right:20px}.pk{margin-top:6px;padding-top:6px}.g details table{font-size:15px}
+ .g .pk{flex-basis:100%}.lvl{margin:0}.lvl b{font-size:30px}.trend{margin:3px 0 0;font-size:15px;white-space:nowrap}.g>div>.pill{margin-right:20px}.pk{margin-top:6px;padding-top:6px}.g details table{font-size:15px}
+ /* Each river folds to a short row. Its flags stay in view. */
+ .g:not(.open)>:not(.fold,.flag){display:none}.fold{display:block;grid-column:1/-1}.g,.g:first-child{padding:0;margin:0}#riverlist{margin-top:8px}.g>.flag{margin:0 0 10px}.g.open{padding-bottom:8px}
+ .fold button{display:grid;grid-template-columns:minmax(0,1fr) auto 14px;gap:2px 10px;align-items:center;width:100%;min-height:62px;padding:10px 0;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+ .g .fold .who{font-size:17px;font-weight:800;color:var(--ink)}.g .fold .who span{display:inline;font-size:14.5px;color:var(--soft)}.fold .num{font-size:17px;white-space:nowrap;font-variant-numeric:tabular-nums}.fold .num svg:first-child{margin-right:5px}.fold .num svg+svg{margin-left:3px}.g .fold .sum{grid-column:1/3;font-weight:400;font-size:14.5px;line-height:1.35;color:var(--soft)}
+ .fold button::after{content:"";grid-area:1/3/span 2;width:8px;height:8px;margin:-4px 2px 0 auto;border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(45deg)}.open .fold button::after{transform:rotate(-135deg);margin-top:4px}.g.open :is(.num,.sum){display:none}.open .fold button{min-height:46px}
 
  .mapbox{min-height:0;margin-top:9px}#map{flex:none;min-height:0;height:max(340px,calc(100dvh - 398px))}#panel,#panel ul{max-width:none;max-height:none}#panel{position:static;margin-top:8px}#panel label{min-height:46px;font-size:15px}.tools button{min-height:44px}
  [data-view=map] #map-card h2{position:absolute;clip-path:inset(50%)}[data-view=map] .hd{gap:8px}[data-view=map] .hd .seg{flex-basis:100%}[data-view=map] .hd .seg button{flex:1;white-space:nowrap;padding:0 7px}
@@ -167,7 +172,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
  .next{grid-template-columns:minmax(0,1fr);gap:0}.next li{display:grid;grid-template-columns:82px minmax(0,1fr);gap:10px;padding:10px 0}
  .days{gap:0 10px}.day h3{font-size:15px;min-height:2.5em}.day dd b{font-size:16px;margin-left:4px}.day dd,.day dt{font-size:14px}.day dd small{font-size:13px;line-height:1.25}
  #chart-card .seg{width:100%}#chart-card .seg button{flex:1 1 auto;padding:0 3px;font-size:14px;white-space:nowrap}
- #avoid ul{list-style:none;padding:0;margin-top:9px}#avoid li{display:grid;grid-template-columns:14px 1fr;gap:10px;border-top:1px solid var(--line);padding:9px 0;line-height:1.3}#avoid li svg{margin-top:3px}#avoid b,#avoid span{display:block}#avoid span{color:var(--soft);font-size:14.5px;margin-top:2px}#avoid p{margin-top:9px}
+ #avoid ul{list-style:none;padding:0;margin-top:9px}#avoid li{display:grid;grid-template-columns:14px 1fr;gap:10px;border-top:1px solid var(--line);padding:9px 0;line-height:1.3}#avoid li svg{margin-top:3px}#avoid b,#avoid div>span{display:block}#avoid div>span{color:var(--soft);font-size:14.5px;margin-top:2px}#avoid p{margin-top:9px}
  .more{display:flex;align-items:center;justify-content:center;min-height:46px;margin-top:4px;border:1px solid #35506A;border-radius:4px;background:var(--raised);color:var(--ink);font-weight:600;text-decoration:none}
  .rows thead,.ifs thead{display:none}.rows,.rows tbody,.rows tr,.rows td,.ifs,.ifs tbody,.ifs tr,.ifs td{display:block;width:auto!important}.rows tr,.ifs tr{border-top:1px solid var(--line);padding:11px 0}.rows td,.ifs td{border:0;padding:2px 0}.rows td:nth-child(4){color:var(--soft);font-size:14px}.ifs td{padding-left:54px;position:relative;margin-bottom:8px}.ifs td::before{content:attr(data-l);position:absolute;left:0;font-weight:800;color:var(--soft)}.ifs details:not([open]){display:inline-block;vertical-align:middle;margin-left:6px}.ifs td:last-child::before{top:13px}
  #sources table,#sources tbody{display:block}#sources tr{display:grid;align-items:center;grid-template-columns:1fr auto;border-bottom:1px solid var(--line);padding:9px 0;gap:0 12px}#sources tr:first-child{display:none}#sources td{border:0;padding:0}#sources td:nth-child(2){grid-row:2;color:var(--soft);font-size:14px}#sources td a{display:inline-block;padding:9px 0}

@@ -86,12 +86,24 @@ Every value says what kind it is: **Observed** (measured), **Forecast** (NWS), *
 ## Map colors
 
 - **Solid red:** closed, announced by police, the borough, the county or NJDOT, with a source.
+- An official notice always comes first. See "Official notices and river gauges" below.
 - **See-through yellow:** the river has reached the level where NWS lists the road as closed or flooding. Nobody has confirmed it. The line stays for up to two days after the river drops. The info button beside "Road closure risk" explains this.
 - **Purple:** reported by a neighbor. Not confirmed. Clears after 6 hours.
 
 The aerial photos are the State of New Jersey's and show the ground before the flood, not the flood. The 2020 set (1 foot to a pixel) comes as ready-made map tiles. The 2025 set (6 inches) is only offered as large uncompressed files, so `aerial.js` reads small pieces of them, and only at the two closest zooms. Each piece is half a megabyte: about 3 to 6 MB for a phone screen. The "2025 high-resolution photos" switch turns that off, and it starts off when the browser asks to save data. If the state's 2020 photos don't load, the coarser USGS ones take over. The credit at the bottom of the map gives the year of the photo on screen.
 
 **River cameras** are white camera pins at the cameras' real positions. A photo loads only when someone opens a pin. Its time comes from USGS, and a photo older than 2.5 hours is marked as old.
+
+## Official notices and river gauges
+
+Two sources can speak about a road: an official notice from the sheet, and the river gauge. `settle()` in `status.js` decides, and every list and the map use its answer.
+
+1. **Official first.** The newest notice for a road decides. A closure shows in red, above everything else, with its source and time. The gauge estimate stays underneath as the second source, and the yellow line gives way to the red one.
+2. **Gauge second.** With no notice, the road shows as at risk from the river level. "Closed" from the National Weather Service's list reads "Listed as closed at this river level".
+3. **Reopened.** A notice with the status "Open" or "Reopened" takes the yellow line away and moves the road to the end of the list, with the gauge level still shown. It stops deciding if the river falls below the road's level and comes back up to it after the notice.
+4. **Only as far as it goes.** A notice for one road doesn't speak for a row that lists several. A reopening for one direction or one stretch doesn't clear the whole road. "One lane open" counts as a restriction, not as open.
+
+If the notices can't be loaded, the road lists say so.
 
 ## Welcome box
 
@@ -125,7 +137,7 @@ The rain and river chart and the river cards each have a "Compare to recent majo
 ## Known gaps
 
 - There's no public feed of dam release notices. The page only shows the flow just below Charlotteburg Reservoir.
-- Official closures are entered by hand. The state's 511NJ feed blocks automated access.
+- Official closures and reopenings are entered by hand, so the page only knows the ones someone has typed in. The state's 511NJ feed blocks automated access.
 - Beaver Dam Brook, storm drains and street flooding have no official forecast and aren't covered.
 - Road triggers haven't been checked by residents or the borough yet.
 
@@ -142,7 +154,7 @@ The rain and river chart and the river cards each have a "Compare to recent majo
 - `outlook.js`: rain, the three-day cards, radar and the If/Then table
 - `chart.js`: the rain and river timeline
 - `history.js`: the December 2023 flood, and how it's lined up with the one happening now
-- `views.js`: the four phone views (Dashboard, Flood map, Outlook, Community) and the bar at the bottom
+- `views.js`: the four phone views (Dashboard, Flood map, Outlook, Community), the full road list that opens from the dashboard, and the bar at the bottom
 - `util.js`: dates, icons and labels
 - `roads.js`: road triggers and road lines
 - `config.js`: the address of the report storage

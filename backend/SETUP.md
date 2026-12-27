@@ -17,7 +17,7 @@ The first visit to that address makes a sheet called "Flood reports" in your Goo
 Both tabs work from the Google Sheets phone app.
 
 - **Local reports:** neighbors' reports, shown in purple for 6 hours. Tick **Hide** to take one off the map.
-- **Official closures:** shown in solid red. Add a row only for a closure that police, the borough, the county or NJDOT has announced. Fill in the road, status, who announced it, a link, and the time. Tick **Reopened** when it opens. A row without a road, a source and a time is ignored. Write the full name, such as "Lincoln Boulevard". If two towns share a road name, both light up.
+- **Official closures:** shown in solid red. Add a row only for a closure that police, the borough, the county or NJDOT has announced. Fill in the road, status, who announced it, a link, and the time. When officials say it's open again, change the status to `Reopened` and update who announced it and the time. The page then puts that ahead of the river gauge. Tick the **Reopened** box to take the row off the page: from then on, only the gauge speaks for that road. A row without a road, a source and a time is ignored. Write the full name, such as "Lincoln Boulevard". If two towns share a road name, both light up.
 
 Changes reach the page within about 3 minutes.
 

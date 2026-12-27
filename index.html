@@ -110,9 +110,10 @@
   </div>
 
   <div class="pair" id="impacts">
-    <section class="card" id="avoid-card" data-in="dash"><h2>Roads to avoid</h2><p class="soft small"><span class="tag calculated">Calculated</span> What the National Weather Service lists for these river levels. Not confirmed closures or evacuation orders.</p><div id="avoid"></div><a class="more" href="#road-list" id="avoidall">Road times and trigger levels</a></section>
-    <section class="card" id="road-list" data-in="outlook"><h2>Road impacts</h2>
-      <p class="soft small"><span class="tag calculated">Calculated</span> The trigger levels are the National Weather Service's. The times are this page's estimates, read between the forecast's six-hour steps. These aren't confirmed closures, and roads can close earlier.</p>
+    <section class="card" id="avoid-card" data-in="dash"><h2>Roads to avoid</h2><p class="soft small">Official closures come first when this page has one. The rest is <span class="tag calculated">Calculated</span> from river levels. It isn't a confirmed closure or an evacuation order.</p><p class="flag" id="avoidbad" hidden>Official closures couldn't be loaded, so some may be missing.</p><div id="avoid"></div><a class="more" href="#road-list" id="avoidall">Road times and trigger levels</a></section>
+    <section class="card" id="road-list" data-in="roads"><h2>Road impacts</h2>
+      <p class="soft small"><span class="tag calculated">Calculated</span> The trigger levels are the National Weather Service's. The times are this page's estimates, read between the forecast's six-hour steps. These aren't confirmed closures, and roads can close earlier. When this page has an official notice for a road, that comes first.</p>
+      <p class="flag" id="roadsbad" hidden>Official closures couldn't be loaded, so some may be missing.</p>
       <div id="roads"></div></section>
     <div class="stack" id="community"><section class="card" id="reports" data-in="community"><h2>Closures and reports</h2>
       <div class="ask"><h3>See flooding on a road?</h3>

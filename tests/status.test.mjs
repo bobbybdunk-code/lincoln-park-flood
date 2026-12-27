@@ -7,7 +7,7 @@ import {GAUGES} from '../gauges.js';
 import {ROADS} from '../roads.js';
 import {readFeeds,said} from '../feeds.js';
 import {CAMS} from '../cameras.js';
-import {active,blind,build,cat,gaps,jumpNote,jumps,overall,roadRows,upcoming} from '../status.js';
+import {active,blind,build,cat,gaps,jumpNote,jumps,listedAs,notices,overall,reopened,roadRows,settle,upcoming} from '../status.js';
 
 const flood=JSON.parse(readFileSync(new URL('./flood-dec-25.json',import.meta.url)));
 const NOW=Date.parse(flood.checkedAt),copy=()=>structuredClone(flood),H=36e5;
@@ -128,4 +128,46 @@ test('the first point of a falling forecast is never called the peak, before or 
  // Issued on the way up, the same first point is a real forecast peak, and stays one after its time.
  const rise=Array.from({length:19},(_,i)=>[z(at-(18-i)*36e5),+(8.3+i*.06).toFixed(2)]),r=lf(at-5*36e5,rise,[9.4,9.2,9,8.8]);
  assert.equal(r.crest[1],9.4);
+});
+
+// Official notices against the gauges.
+const note=(road,status,t=NOW-H,source='Test police')=>({road,status,source,t,link:'',lines:[]});
+const pickRow=(rows,name)=>rows.find(r=>r.name.startsWith(name));
+const judge=(list,d=copy())=>{const {M,rows}=see(d);return settle(rows,list,M)};
+test('with no official notices, the road list is the gauges\' alone',()=>{const {M,rows}=see(copy());assert.deepEqual(settle(rows,[],M).map(({said,lead,rule,again,...r})=>r),rows);assert.ok(settle(rows,[],M).every(r=>!r.rule&&!r.lead&&!r.said.length))});
+test('an official closure decides for its road, whatever the gauge says',()=>{
+ const n=note('Two Bridges Rd','Closed'),low=quiet();
+ for(const d of [copy(),low]){const r=pickRow(judge([n],d),'Two Bridges Road');assert.equal(r.rule,'closed');assert.equal(r.lead,n)}
+ assert.equal(judge([n]).filter(r=>r.said.length).length,1);
+});
+test('road names match however they are written, and only the same road',()=>{
+ for(const x of ['Route 23','Rt. 23','NJ 23','State Route 23','Rte 23 North'])assert.equal(pickRow(judge([note(x,'Closed')]),'Route 23, north').rule,'closed',x);
+ for(const x of ['Route 230','Bridges','Fairfield','Main Street'])assert.ok(!judge([note(x,'Closed')]).some(r=>r.rule),x);
+ assert.ok(!judge([note('Fairfield Road','Closed')]).some(r=>r.name==='Fairfield'&&r.said.length));
+ assert.equal(pickRow(judge([note('Route 46 West','Closed')]),'Route 46 East').said.length,0);
+});
+test('a notice for one road never speaks for a list of roads',()=>{
+ for(const s of ['Closed','Reopened']){const r=pickRow(judge([note('Fairfield Road',s)]),'Fairfield Road');assert.equal(r.said.length,1);assert.equal(r.rule,'')}
+});
+test('the newest notice wins',()=>{
+ const shut=note('Two Bridges Road','Closed',NOW-5*H),open=note('Two Bridges Road','Reopened',NOW-H);
+ assert.equal(pickRow(judge([shut,open]),'Two Bridges').rule,'open');
+ assert.equal(pickRow(judge([{...shut,t:NOW},open]),'Two Bridges').rule,'closed');
+ assert.deepEqual(notices([shut,open]),[open]);
+});
+test('a road only counts as reopened when the notice plainly says so',()=>{
+ for(const s of ['Open','Reopened','re-opened.','Fully open','Now open'])assert.ok(reopened({status:s}),s);
+ for(const s of ['One lane open','Closed, may reopen at 5','Not open','Open to local traffic only','Closed','Flooded',''])assert.ok(!reopened({status:s}),s);
+ assert.equal(pickRow(judge([note('Two Bridges Road at Fairfield Road','Reopened')]),'Two Bridges').rule,'');
+ assert.equal(pickRow(judge([note('Route 46 East','Reopened')]),'Route 46 in Wayne').rule,'');
+});
+test('a reopening gives way when the river comes back up to the road\'s level',()=>{
+ const d=copy(),g=d.gauges.PINN4,last=Date.parse(g.observed.at(-1)[0]);
+ g.observed=[18.2,18.6,19.3,18.7,18.8,19.2].map((v,i)=>[new Date(last-(5-i)*H).toISOString(),v]);
+ const before=pickRow(judge([note('Two Bridges Road','Reopened',last-1.5*H)],d),'Two Bridges'),after=pickRow(judge([note('Two Bridges Road','Reopened',last+6e4)],d),'Two Bridges');
+ assert.equal(before.k,0);assert.equal(before.rule,'');assert.equal(before.again,true);assert.equal(before.said.length,1);assert.equal(after.rule,'open');
+});
+test('a listed closure never reads like a confirmed one',()=>{
+ const {rows}=see(copy());for(const r of rows)assert.doesNotMatch(listedAs(r),/^(Closed|Shut down|Impassable)/);
+ assert.equal(listedAs({what:'Impassable; golf club floods'},' at 10 ft'),'Listed as impassable at 10 ft; golf club floods');assert.equal(listedAs({what:'Can flood'},' x'),'Can flood');
 });

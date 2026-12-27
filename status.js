@@ -144,6 +144,41 @@ export function roadRows(M,now=Date.now()){
  // A milder line about an area gives way once the river has reached the level of the line that replaces it.
  return all.filter(r=>!r.until||!all.some(q=>q.id===r.id&&q.lv===r.until&&q.k===0)).sort((a,b)=>a.k-b.k||a.o-b.o);
 }
+// "Closed" on its own would read like a confirmed closure, so the page says where it comes from.
+export const listedAs=(r,where='')=>r.what.replace(/^(Closed|Shut down|Impassable)/,w=>`Listed as ${w.toLowerCase()}${where}`);
+
+// Official road notices, from the sheet. They come first, and the river gauge comes second.
+const LONG={rd:'road',st:'street',ave:'avenue',av:'avenue',dr:'drive',ln:'lane',blvd:'boulevard',ct:'court',pl:'place',tpke:'turnpike',ter:'terrace',cir:'circle'};
+const tidy=s=>String(s).toLowerCase().replace(/\b(?:(?:us|nj|state)\s+)?(?:route|rte|rt|highway|hwy|us|nj)[\s.-]*(\d+)/g,'route $1').replace(/bound\b/g,'').replace(/[^a-z0-9]+/g,' ').trim().replace(/\w+/g,w=>LONG[w]||w);
+const ways=s=>s.match(/\b(?:north|south|east|west)\b/g)||[];
+const KIND=/\b(?:road|street|avenue|drive|lane|boulevard|route \d+)\b/g,single=r=>(tidy(r.name).match(KIND)||[]).length===1;
+// Only a plain "Open" or "Reopened" counts as open. "One lane open" or "Closed, may reopen at 5" doesn't.
+export const reopened=n=>/^\s*(?:now |fully )?(?:re-?)?open(?:ed)?[\s.!]*$/i.test(n.status);
+// The newest notice for each road.
+export function notices(official){
+ const last=new Map();
+ for(const n of [...official].sort((a,b)=>b.t-a.t)){const k=tidy(n.road);if(!last.has(k))last.set(k,n)}
+ return[...last.values()];
+}
+// Matches notices to the listed roads. lead is the notice that decides for a road, and rule is what it says: closed, open or nothing.
+// An "open" notice only decides if it covers the whole road and the river hasn't come back up to the road's level since.
+export function settle(rows,official,M){
+ const all=notices(official);
+ return rows.map(r=>{
+  const name=tidy(r.name),R=ways(name),said=[];let lead=null,rule='',again=false;
+  for(const n of all){
+   const [head,...rest]=n.road.split(/\s+(?:at|between|from|near|in)\s+|[,(;]/i),road=tidy(head),N=ways(road),base=road.replace(/\b(?:north|south|east|west)\b/g,'').replace(/ +/g,' ').trim();
+   if(!base.match(KIND)||!` ${name} `.includes(` ${base} `)||N.length&&R.length&&!N.some(x=>R.includes(x)))continue;
+   said.push(n);if(lead||!single(r))continue;
+   if(!reopened(n)){lead=n;rule='closed'}
+   else if(!rest.length&&(!N.length||R.length&&R.every(x=>N.includes(x)))){
+    const o=M[r.id]?.o||[];again=o.some((p,i)=>i&&p[0]>n.t&&p[1]>=r.lv&&o[i-1][1]<r.lv);
+    if(r.k===0&&!again){lead=n;rule='open'}else break;   // Older notices don't count once a newer one says the road is open.
+   }
+  }
+  return{...r,said,lead,rule,again};
+ });
+}
 // Gauges with no forecast ahead. Lists built from forecasts must say so instead of looking empty.
 export const blind=M=>Object.values(M).filter(g=>!g.ahead.length);
 
@@ -152,7 +187,7 @@ export function upcoming(M,rows,rain,now=Date.now()){
  const out=[];
  for(const g of Object.values(M))if(g.pk&&g.now&&g.pk[0]>now&&g.pk[1]>g.now[1]+.02&&!g.passed)out.push({t:g.pk[0],what:g.open?`${g.river} ${g.place} near ${g.pk[1].toFixed(1)} ft and still rising`:`${g.river} ${g.place} peaks near ${g.pk[1].toFixed(1)} ft`,note:g.open?`${WORD[g.pc]}. The forecast ends here, so the peak isn't known yet`:WORD[g.pc],tone:TONE[g.pc],tag:'Forecast'});
  for(const g of Object.values(M))if(g.again?.to[0]>now)out.push({t:g.again.to[0],what:`${g.river} ${g.place} back up near ${g.again.to[1].toFixed(1)} ft${g.again.open?' and still rising':''}`,note:WORD[cat(g,g.again.to[1])]+(g.again.open?'. The forecast ends here, so the peak isn\'t known yet':''),tone:TONE[cat(g,g.again.to[1])],tag:'Forecast'});
- for(const r of rows)if(r.k===1&&r.o>now)out.push({t:r.o,what:r.name,note:`${r.what}. ${r.at} reaches ${r.lv} ft`,tone:'orange',tag:'Calculated'});
+ for(const r of rows)if(r.k===1&&r.o>now)out.push({t:r.o,what:r.name,note:r.rule==='closed'?`Official notice now: ${r.lead.status}. ${r.at} reaches ${r.lv} ft`:/^Listed/.test(listedAs(r))?listedAs(r,` when ${r.at} reaches ${r.lv} ft`):`${r.what}. ${r.at} reaches ${r.lv} ft`,tone:'orange',tag:'Calculated'});
  if(rain?.starts>now+H)out.push({t:rain.starts,what:'Rain starts',note:rain.ends?`About ${(rain.next??rain.known).toFixed(1)} in by ${when(quarter(rain.ends))}`:rain.next==null?`About ${rain.known.toFixed(1)} in by ${when(rain.reach)}, when the rain forecast ends`:`About ${rain.next.toFixed(1)} in within 72 hours from now, and it may continue`,tone:null,tag:'Forecast'});
  if(rain?.ends>now)out.push({t:rain.ends,what:'Most of the forecast rain is over',note:'The Passaic keeps rising after the rain stops',tone:null,tag:'Forecast'});
  if(rain?.cold?.[0]>now)out.push({t:rain.cold[0],what:'Below freezing',note:'Water left on roads can turn to ice',tone:null,tag:'Forecast'});

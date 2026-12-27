@@ -3,7 +3,7 @@ import {REPORTS_URL} from './config.js';
 import {closeup} from './aerial.js';
 import {CAMS,eye,photo as camPhoto,taken} from './cameras.js';
 import {TONE,WORD} from './gauges.js';
-import {LIMIT} from './status.js';
+import {LIMIT,listedAs,notices,reopened} from './status.js';
 import {$,el,senderCode,when} from './util.js';
 import {go,phone} from './views.js';
 const LEAFLET='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/';
@@ -89,6 +89,8 @@ function about(g){
   ...(g.cam?[el('p',{},el('button',{type:'button',className:'link',textContent:eye(g),onclick:()=>look(g.cam)}))]:[]),
   el('p',{},'Sources: ',el('a',{href:usgs(g.usgs),textContent:`USGS gauge ${g.usgs}`}),' and ',el('a',{href:`https://water.noaa.gov/gauges/${g.id.toLowerCase()}`,textContent:'National Weather Service'}),g.issued?`, forecast issued ${when(g.issued)}.`:'.'));
 }
+// Official notices, and whether the last try to load them failed. The dashboard's road lists use them too.
+export const announced=()=>({official,failed});
 function draw(){
  const notes=[],shapes=[],aged=M?Object.values(M).filter(g=>g.now&&g.age>LIMIT.reading).map(g=>g.at):[],quiet=M?Object.values(M).filter(g=>!g.now).map(g=>g.at):[];
  if(M&&mode!=='off')for(const id in MAPS){
@@ -111,9 +113,10 @@ function draw(){
     .bindPopup(about(g),{maxWidth:Math.min(300,innerWidth-120)});
   }
  });
- const show=roads.filter(r=>r.lines&&(r.k===0||mode==='peak'&&r.k===1));
+ const show=roads.filter(r=>r.lines&&!r.rule&&(r.k===0||mode==='peak'&&r.k===1)),told=notices(official);   // An official notice replaces the yellow line.
  layer('roads',show.map(r=>[r.name,r.t]),group=>{for(const r of show)line(group,r.lines,'likely',pop(r.name,el('p',{},el('b',{textContent:'At risk of flooding or closing. Not a confirmed closure.'})),`${r.t}: ${r.lv} ft on the ${r.at} gauge. For that level, the National Weather Service lists "${r.what}".`,'It may already be flooded or closed. Never drive through water or around barricades.'))});
- layer('closures',official,group=>{for(const o of official)if(o.lines?.length)line(group,o.lines,'official',pop(o.road,`${o.status}. Announced ${when(o.t)}.`,el('p',{},'Source: ',o.link?el('a',{href:o.link,textContent:o.source}):o.source)))});
+ const shut=told.filter(o=>!reopened(o)).map(o=>{const r=roads.filter(r=>r.lead===o);return{o,r,lines:o.lines?.length?o.lines:r.flatMap(r=>r.lines||[])}});
+ layer('closures',shut.map(({o,r,lines})=>[o,lines.length,r.map(r=>r.t)]),group=>{for(const {o,r,lines} of shut)if(lines.length)line(group,lines,'official',pop(o.road,`Official: ${o.status}. Announced ${when(o.t)}.`,el('p',{},'Source: ',o.link?el('a',{href:o.link,textContent:o.source}):o.source),...r.map(r=>`River gauge: ${r.t}, ${r.lv} ft at ${r.at}.`)))});
  layer('reports',reports,group=>{for(const r of reports){
   const h=()=>pop(r.road,`${KINDS[r.kind]}. Reported ${when(r.t)}, ${ago(r.t)}.`,r.sample?'Sample report, not real.':'Reported by a neighbor. Not confirmed.');
   if(r.line?.length>1)line(group,[r.line],'report',h);
@@ -141,8 +144,8 @@ function cameras(){
 }
 function list(){
  const box=$('closures');box.replaceChildren();
- const item=(c,t,s,l)=>el('li',{className:c},el('b',{textContent:t}),el('span',{textContent:s}),...(l?[l]:[]));
- for(const o of official)box.append(item('official',o.road,`${o.status}. Announced ${when(o.t)} by ${o.source}.`,o.link?el('a',{href:o.link,textContent:'See the announcement'}):null));
+ const item=(c,t,s,l)=>el('li',{className:c},el('b',{textContent:t}),el('span',{textContent:s}),...(l?[' ',l]:[]));
+ for(const o of notices(official))box.append(item(reopened(o)?'official open':'official',o.road,`${o.status}. Announced ${when(o.t)} by ${o.source}.`,o.link?el('a',{href:o.link,textContent:'See the announcement'}):null));
  for(const r of [...reports].sort((a,b)=>b.t-a.t))box.append(item('community',r.road,`${KINDS[r.kind]}. ${r.sample?'Sample report, not real':'From a neighbor, not confirmed'}, ${ago(r.t)}.`));
  $('noclose').hidden=!!box.children.length;
  $('noclose').textContent=REPORTS_ON?'No official closures or community reports are listed right now. That doesn\'t mean roads are clear.':'This page doesn\'t receive official closures or community reports yet, so none are listed. That doesn\'t mean roads are clear.';
@@ -162,10 +165,11 @@ export function show(at){
  if(Array.isArray(at[0]))map.fitBounds(L.latLngBounds(at.flat()),{maxZoom:15,padding:[50,50]});else map.setView(at,15);
 }
 
+let heard=null;   // Runs after each load, so the road lists can put official notices first.
 async function refresh(){
  if(PREVIEW){if(!reports.length)reports=[{t:Date.now()-12*6e4,road:'Lincoln Blvd',kind:'deep',lat:40.9052,lon:-74.27644,line:[[40.90368,-74.27389],[40.90462,-74.2758],[40.9052,-74.27644],[40.90582,-74.27551],[40.90615,-74.27477],[40.90635,-74.27466]],sample:1},{t:Date.now()-41*6e4,road:'Comly Rd',kind:'water',lat:40.92621,lon:-74.30216,line:[[40.924,-74.30264],[40.92513,-74.30221],[40.92621,-74.30216],[40.92834,-74.3018],[40.92915,-74.30167]],sample:1}]}
  else if(REPORTS_URL)try{const d=await(await fetch(REPORTS_URL)).json();reports=d.reports||[];official=d.official||[];failed=false}catch{failed=true}
- $('reperr').hidden=!failed;draw();list();
+ $('reperr').hidden=!failed;draw();list();heard?.();
 }
 // Messages show in the form while it's open, and above the map otherwise.
 const say=(t,c='')=>{const open=!$('repform').hidden;for(const [id,on] of [['formmsg',open],['repmsg',!open]]){$(id).textContent=on?t:'';$(id).className=c}};
@@ -175,7 +179,7 @@ async function lookup({latlng:p}){
  const box=L.popup().setLatLng(p).setContent('Finding the road\u2026').openOn(map),o=[p.lat,p.lng],close=l=>(l||[]).some(q=>near(q,o).d<60);
  let r=null,bad=false;try{r=await roadAt(p.lat,p.lng)}catch{bad=true}
  if(!r){box.setContent(bad?'The road name service isn\'t responding.':'No road right here. Tap closer to one.');return}
- const found=[...official.filter(x=>close(x.lines)).map(x=>`Official: ${x.status}, announced by ${x.source}.`),...roads.filter(x=>close(x.lines)).map(x=>`Calculated: ${x.what}, at ${x.lv} ft on the ${x.at} gauge. ${x.t}.`),...reports.filter(x=>x.line?.length>1?close([x.line]):Math.hypot(...xy([x.lat,x.lon],o))<80).map(x=>`Community${x.sample?' sample':''}: ${KINDS[x.kind]}, ${ago(x.t)}.`)];
+ const found=[...notices(official).filter(x=>close(x.lines)).map(x=>`Official: ${x.status}, announced by ${x.source}.`),...roads.filter(x=>close(x.lines)).map(x=>`Calculated: ${listedAs(x)}, at ${x.lv} ft on the ${x.at} gauge. ${x.t}.`),...reports.filter(x=>x.line?.length>1?close([x.line]):Math.hypot(...xy([x.lat,x.lon],o))<80).map(x=>`Community${x.sample?' sample':''}: ${KINDS[x.kind]}, ${ago(x.t)}.`)];
  box.setContent(pop(r.name,...(found.length?found:['Nothing is listed here. That doesn\'t mean it\'s dry.'])));
 }
 // `snap` moves a phone's own position to the nearest spot on the road, so a report never marks someone's house.
@@ -245,7 +249,8 @@ function locate(){
   map.setView([c.latitude,c.longitude],15);note('');
  },()=>note('Location is off or unavailable.'),{enableHighAccuracy:true,timeout:12000,maximumAge:6e4});
 }
-export async function start(){
+export async function start(then){
+ heard=then;
  for(const b of document.querySelectorAll('[data-report]')){b.hidden=!REPORTS_ON;b.onclick=report}$('repoff').hidden=REPORTS_ON;$('sample').hidden=!PREVIEW;
  for(const b of document.querySelectorAll('[data-flood]'))b.onclick=()=>{mode=b.dataset.flood;document.querySelectorAll('[data-flood]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()};
  $('panel').open=innerWidth>=1180;
