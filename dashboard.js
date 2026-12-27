@@ -115,8 +115,9 @@ function dams(){
  // A fast climb opens the section by itself. Once someone closes it, the same climb can't open it again, but the note stays.
  const now=Date.now(),fast=S.climbing(W?.dams,now),note=$('damfast'),said=fast.map(x=>`Outflow below ${x.name} is climbing fast: ${Math.round(x.from).toLocaleString('en-US')} to ${Math.round(x.to).toLocaleString('en-US')} cu ft/s in 3 hours, as of ${when(x.t)}.`).join(' ');
  for(const x of fast){if(now-(climbs.get(x.id)??-Infinity)>3*H)$('damshow').checked=true;climbs.set(x.id,now)}
- note.hidden=!said;if(note.dataset.said!==said){note.dataset.said=said;note.textContent=said&&`${said} This isn't an official dam announcement.`}
+ note.hidden=!said;if(note.dataset.said!==said){note.dataset.said=said;note.textContent=said&&`${said}*`}
  const on=$('damshow').checked,was=$('cmpriver').checked,P=M?.PPPN4,pompton=P?.now&&P.age<=S.LIMIT.reading?OUT.flow(P.now[1]):null,num=v=>Math.round(v).toLocaleString('en-US');
+ $('damfoot').hidden=!on&&!said;$('damfoot').querySelector('a').href=`https://waterdata.usgs.gov/monitoring-location/USGS-${DAMS[fast[0]?.id||'DAM'].usgs}/`;
  $('dams').hidden=!on;if(!on)return;
  const row=([id,x])=>{
   const d=W?.dams?.[id],name=`<b>${esc(x.name)}</b> <span>${esc(x.river)}</span>`,then=was?`<p>December 2023 peak: ${num(PAST.flow[id][1])}, about ${Math.round(PAST.flow[id][1]/PAST.flow.pompton[1]*100)}% of the Pompton's peak</p>`:'';
@@ -126,7 +127,7 @@ function dams(){
   return `<li><h3>${name}</h3><strong>${num(d.now)} cu ft/s <svg width="13" height="13" viewBox="0 0 16 16" role="img" aria-label="${trend}"><path d="${path}" fill="currentColor"/></svg></strong>
   <p>${when(t)}${old?`, <b>${span(Date.now()-t)} old</b>`:''}. ${trend==='steady'?'Steady':`${p>0?'Up':'Down'} ${Math.round(Math.abs(p)*100)}% in 3 hours`}.${share&&share<1?` About ${Math.round(share*100)}% of the Pompton's water.`:''}</p>${top?`<p>${mine?'Highest this flood':'Highest, past 3 days'}: ${num(top[1])}, ${when(Date.parse(top[0]))}</p>`:''}${then}</li>`};
  const known=PAST.release;
- $('dams').innerHTML=`<h3 class="dh">Outflow below upstream dams ${tag('Observed')}</h3><ul>${Object.entries(DAMS).map(row).join('')}</ul>
+ $('dams').innerHTML=`<h3 class="dh">Outflow below upstream dams* ${tag('Observed')}</h3><ul>${Object.entries(DAMS).map(row).join('')}</ul>
  <p class="small"><b>This isn't an official dam announcement.</b> A sharp rise in outflow can be a sign of a dam release, but a full reservoir spilling over looks the same. Either way, more water is heading downstream, and it can make rising rivers here worse.</p>
  <p class="small soft">${was?`Dam releases in December 2023: ${known?`${esc(known.text)}${known.link?` <a href="${esc(known.link)}">Source</a>`:''}`:'not known'}. `:''}Cu ft/s is cubic feet of water a second. Shares are this page's math. USGS gauges: ${Object.values(DAMS).map(x=>`<a href="https://waterdata.usgs.gov/monitoring-location/USGS-${x.usgs}/">${esc(x.name)}</a>`).join(', ')}.</p>`;
 }

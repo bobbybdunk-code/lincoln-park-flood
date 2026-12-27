@@ -132,6 +132,17 @@ The gauges can't show why a flow changed: a full reservoir spilling over looks t
 
 If someone closes the section, the same climb doesn't open it again. The yellow note stays until the climb ends. The numbers are this page's choice, not an official threshold. They were picked by replaying USGS records from October 2023 to December 27, 2026. The rule would have opened the section in 8 storms. The Pompton reached flood stage in 3 of them, on December 18, 2023, January 10, 2024 and December 24, 2026, and those were its only 3 floods in that time. The first climb came 4.0, 4.5 and 8.3 hours before flood stage. USGS posts readings late, sometimes by an hour, so the live page has less notice than that. A quiet section doesn't mean the river won't flood.
 
+**The footnote** under the section says past floods show a correlation between high outflow and how severe flooding is downstream. That was checked on December 27, 2026 against every rise since October 2023 that took the Pompton to 10 ft or more at Pompton Plains, 31 in all. Peak outflow below each dam in the 36 hours before the crest was compared with the height of the crest:
+
+| Dam | Correlation (1 is perfect) |
+| --- | --- |
+| Charlotteburg | 0.96 |
+| Pompton Lakes | 0.96 |
+| Wanaque | 0.75 |
+| All three added together | 0.99 |
+
+A close match is expected, because this water flows into the Pompton and the same rain feeds all of it. It shows that outflow and crests rise together. It doesn't show that a release caused a flood, or that any release was badly timed. The footnote says "outflows" and not "releases" for that reason. Newark runs only Charlotteburg. The North Jersey District Water Supply Commission runs Wanaque, and the state controls the Pompton Lakes gates.
+
 ## Welcome box
 
 The page opens with a short introduction the first time someone visits in a browser. It's the `<dialog id="about">` block in `index.html`. The current flood status is always its top bar. **About this page**, at the bottom of every view, opens it again.
