@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TEST: dam section opening by itself</title><style>html,body{margin:0;height:100%}body{display:flex;flex-direction:column;background:#fff;font:600 15px/1.35 sans-serif}p{margin:0;padding:8px 12px;background:#ffe066;color:#111}iframe{border:0;flex:1;width:100%}</style>
+<body><p>TEST. The climb below Charlotteburg Dam is made up. Everything else is live. Reports are off here.</p><script type="module">
+// Shows the page as it would look if outflow below Charlotteburg Dam climbed fast. Only that gauge's newest readings are changed, and nothing is sent.
+const c=new URLSearchParams(location.search).get('c')||'e7c6e91354cfbb929dfdab2e00f1637c020ed006',wait=ms=>new Promise(r=>setTimeout(r,ms)),H=36e5;
+const f=document.createElement('iframe');f.title='Dashboard with a made-up climb';f.src=`/bobbybdunk-code/lincoln-park-flood/${c}/index.html`;document.body.append(f);
+const change=j=>{const a=j.features.map(x=>x.properties).filter(p=>p.monitoring_location_id==='USGS-01382385'),end=Math.max(...a.map(p=>Date.parse(p.time))),s=end-2.5*H,base=+a.filter(p=>Date.parse(p.time)<=s).sort((x,y)=>Date.parse(y.time)-Date.parse(x.time))[0]?.value;
+ for(const p of a){const t=Date.parse(p.time);if(t>s)p.value=String(Math.round((base+700*Math.min(1,(t-s)/(2*H)))/10)*10)}return j};
+for(let k=0;k<4000;k++){const w=f.contentWindow;if(w.location.href.includes(c)){const real=w.fetch.bind(w);w.fetch=async(u,o)=>{u=String(u);if(o?.method==='POST')throw new Error('off in this test');const r=await real(u,o);return u.includes('/continuous/')&&u.includes('00060')&&r.ok?new w.Response(JSON.stringify(change(await r.json()))):r};break}await wait(4)}
+</script></html>
