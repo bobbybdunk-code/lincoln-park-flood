@@ -1,7 +1,7 @@
 // Reads river levels, forecasts and warnings straight from USGS, NOAA and the National Weather Service.
 // readFeeds covers the rivers and warnings; readWeather covers rain. Used by the page in the browser and by scripts/update-data.mjs. If one source fails, its last good
 // values from `old` stay, with their old timestamps, so the page can flag them as old.
-import {GAUGES} from './gauges.js';
+import {DAMS,GAUGES} from './gauges.js';
 const LIVE={noaa:'https://api.water.noaa.gov/nwps/v1',usgs:'https://api.waterdata.usgs.gov/ogcapi/v1',nws:'https://api.weather.gov'};
 const HOURS=72;   // how much history to read
 const iso=t=>new Date(t).toISOString().replace(/\.\d+Z/,'Z');
@@ -63,9 +63,8 @@ export async function readFeeds({old={},base=LIVE,...net}={}){
   return {mode:'live',checkedAt:iso(now),errors,gauges,alerts};
 }
 
-// Rain that fell, rain that's forecast, and the flow below Newark's dam.
+// Rain that fell, rain that's forecast, and the flow below the upstream dams.
 export const RAIN_GAUGE='405529074180901';                 // Lincoln Park
-export const DAM_GAUGE='01382385';                         // Pequannock River at Green Pond Junction, just below Charlotteburg Reservoir
 const UPSTREAM=['410148074252901','410230074300001','410639074293001','411130074252501','410811074182801','410800074204301','410239074173501','410716074141601','410139074150001'];
 const day=t=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(t);
 const span=s=>{const [a,d]=s.split('/'),m=/P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?)?/.exec(d);return [Date.parse(a),((+m[1]||0)*24+(+m[2]||0)+(+m[3]||0)/60)*36e5]};
@@ -73,17 +72,17 @@ const span=s=>{const [a,d]=s.split('/'),m=/P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)
 export async function readWeather({old={},base=LIVE,...net}={}){
   const now=Date.now(),errors=[],get=getter(net),out={checkedAt:iso(now),errors};
   const attempt=async(key,fn)=>{try{out[key]=await fn()}catch(e){errors.push(`${key}: ${e.message}`);out[key]=old[key]||null}};
-  const recent=usgs(get,base,[RAIN_GAUGE,DAM_GAUGE],'00045,00060',now-HOURS*36e5,now+36e5);recent.catch(()=>{});
+  const recent=usgs(get,base,[RAIN_GAUGE,...Object.values(DAMS).map(x=>x.usgs)],'00045,00060',now-HOURS*36e5,now+36e5);recent.catch(()=>{});
   await Promise.all([
     attempt('rain',async()=>{   // inches in each hour, and when the gauge last reported
       const a=(await recent)[RAIN_GAUGE];if(!a.length)throw new Error('no readings');
       const h=new Map();for(const [t,v] of a){const k=Math.ceil(Date.parse(t)/36e5)*36e5-36e5;h.set(k,(h.get(k)||0)+v)}
       return {last:a.at(-1)[0],count:a.length,hours:[...h].map(([t,v])=>[iso(t),+v.toFixed(2)])};
     }),
-    attempt('dam',async()=>{   // cubic feet a second: now, three hours before, and the highest in the readings
-      const a=(await recent)[DAM_GAUGE];if(!a.length)throw new Error('no readings');
-      const n=a.at(-1),b=a.filter(p=>Date.parse(p[0])<=Date.parse(n[0])-3*36e5).at(-1);
-      return {last:n[0],now:n[1],before:b?.[1]??null,from:a[0][0],high:a.reduce((m,p)=>p[1]>m[1]?p:m)};
+    attempt('dams',async()=>{   // cubic feet a second below each dam: now, three hours before, and the highest in the readings
+      const r=await recent,one=a=>{const n=a.at(-1),b=a.filter(p=>Date.parse(p[0])<=Date.parse(n[0])-3*36e5).at(-1);return {last:n[0],now:n[1],before:b?.[1]??null,from:a[0][0],high:a.reduce((m,p)=>p[1]>m[1]?p:m)}};
+      const all=Object.entries(DAMS).map(([k,x])=>[k,r[x.usgs].length?one(r[x.usgs]):old.dams?.[k]||null]);if(all.every(x=>!x[1]))throw new Error('no readings');
+      return Object.fromEntries(all);
     }),
     attempt('upstream',async()=>{   // rain on the hills that feed the Pompton: today and the two days before
       const j=await get(`${base.usgs}/collections/daily/items?f=json&monitoring_location_id=${UPSTREAM.map(s=>'USGS-'+s).join(',')}&parameter_code=00045&time=${day(now-2*864e5)}/${day(now)}&properties=monitoring_location_id,time,value&skipGeometry=true&limit=200`);

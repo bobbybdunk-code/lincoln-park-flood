@@ -1,7 +1,7 @@
 // The December 2023 flood, to compare with the one on the page now. These readings are final, so they're kept here and nothing extra is downloaded.
 // Levels: USGS gauge heights marked Approved, one an hour from noon Dec 17, 2023, in hundredths of a foot. They stop at 9 PM Dec 27, when the next storm began to raise the rivers.
 // Rain: hourly totals from the National Weather Service station at Caldwell airport, about 3.5 miles away. The Lincoln Park rain gauge has no 2023 readings.
-import {GAUGES} from './gauges.js';
+import {DAMS,GAUGES} from './gauges.js';
 import {cross} from './status.js';
 import {H} from './util.js';
 
@@ -20,16 +20,16 @@ export const PAST={
  rain:RAIN.map((v,i)=>[RAIN_FROM+i*H,v]),         // The start of each hour, and inches in it.
  // The highest 15-minute reading at each gauge.
  peak:{PPPN4:[Date.parse('2023-12-18T19:45:00-05:00'),21.21],SIGN4:[Date.parse('2023-12-20T02:00:00-05:00'),12.43],PINN4:[Date.parse('2023-12-20T00:45:00-05:00'),21.52],LTFN4:[Date.parse('2023-12-20T05:15:00-05:00'),10.29]},
- // Highest flow in cubic feet a second, marked Approved by USGS: below Charlotteburg Dam, and in the Pompton at Pompton Plains.
- flow:{dam:[Date.parse('2023-12-18T17:00:00-05:00'),2550],pompton:[Date.parse('2023-12-18T19:15:00-05:00'),16200]},
- release:null   // What Newark's records say about dam releases in this flood, once someone has them: {text:'...',link:'https://...'}
+ // Highest flow in cubic feet a second, marked Approved by USGS: below each upstream dam, and in the Pompton at Pompton Plains.
+ flow:{DAM:[Date.parse('2023-12-18T17:00:00-05:00'),2550],RAM:[Date.parse('2023-12-18T16:50:00-05:00'),7990],WAN:[Date.parse('2023-12-21T04:55:00-05:00'),957],pompton:[Date.parse('2023-12-18T19:15:00-05:00'),16200]},
+ release:null   // What Newark's records say about dam releases in this flood, once someone has them: {text:'...',link:'https://...'}. The dam section shows it.
 };
 
 // Both floods are lined up on the time the Pompton first rose to flood stage. The page holds only 72 hours of readings,
 // so `track` also remembers that time and each gauge's highest level since. scripts/update-data.mjs saves it in data.json.
 const KEEP=10*24*H,LEAD='PPPN4';
-export const SEED={since:'2026-12-24T19:30:00Z',high:{PPPN4:['2026-12-25T10:45:00Z',19.01],DAM:['2026-12-24T21:30:00Z',1720]}};
-export function track(gauges,old=SEED,now=Date.now(),dam=null){
+export const SEED={since:'2026-12-24T19:30:00Z',high:{PPPN4:['2026-12-25T10:45:00Z',19.01],DAM:['2026-12-24T21:30:00Z',1720],RAM:['2026-12-25T08:55:00Z',5860],WAN:['2026-12-26T07:05:00Z',1600]}};
+export function track(gauges,old=SEED,now=Date.now(),dams=null){
  const age=old?now-Date.parse(old.since):-1,kept=age>=0&&age<KEEP?old:null,o=gauges?.[LEAD]?.observed||[],lv=GAUGES[LEAD].st.minor;
  // Two readings in a row at flood stage, so one bad reading can't start a flood.
  const since=kept?.since??o.find((p,i)=>i&&o[i-1][1]<lv&&p[1]>=lv&&o[i+1]?.[1]>=lv)?.[0];
@@ -41,9 +41,12 @@ export function track(gauges,old=SEED,now=Date.now(),dam=null){
   const best=a.reduce((m,p)=>!m||p[1]>m[1]?p:m,was&&(!a.length||was[0]<a[0][0])?was:null);
   if(best)high[id]=best;
  }
- // The flow below the dam, remembered the same way. It can peak before the Pompton reaches flood stage, so the day before counts too.
- const was=kept?.high?.DAM??(kept&&Date.parse(since)===Date.parse(SEED.since)?SEED.high.DAM:null),mine=dam?.high&&Date.parse(dam.high[0])>=Date.parse(since)-24*H?dam.high:null,past=was&&!(dam?.from&&was[0]>=dam.from)?was:null;
- const top=[past,mine].filter(Boolean).sort((a,b)=>b[1]-a[1])[0];if(top)high.DAM=top;
+ // The flow below each dam, remembered the same way. It can peak before the Pompton reaches flood stage, so the day before counts too.
+ const seeded=kept&&Date.parse(since)===Date.parse(SEED.since);
+ for(const id in DAMS){
+  const x=dams?.[id],was=kept?.high?.[id]??(seeded?SEED.high[id]:null),mine=x?.high&&Date.parse(x.high[0])>=Date.parse(since)-24*H?x.high:null,past=was&&!(x?.from&&was[0]>=x.from)?was:null;
+  const top=[past,mine].filter(Boolean).sort((a,b)=>b[1]-a[1])[0];if(top)high[id]=top;
+ }
  return{since,high};
 }
 // When this flood started: measured, or when the forecast says the Pompton will reach flood stage. Null when neither applies.

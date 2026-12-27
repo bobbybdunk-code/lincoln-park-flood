@@ -10,7 +10,7 @@ const {build,roadRows}=await import('../status.js');
 const {step}=await import('../map.js');
 const H=36e5,NOW=Date.parse('2026-12-25T16:30:00Z'),z=t=>new Date(t).toISOString();
 const flood=JSON.parse(readFileSync(new URL('./flood-dec-25.json',import.meta.url))),M=build(flood,NOW),rows=roadRows(M,NOW);
-const W={rain:{last:z(NOW-H/2),count:288,hours:Array.from({length:73},(_,i)=>[z(Math.floor(NOW/H)*H-i*H),.1])},upstream:{at:z(NOW),n:9,avg:3.6,min:2.8,max:4.5},dam:{last:z(NOW),now:1600,before:1400},
+const W={rain:{last:z(NOW-H/2),count:288,hours:Array.from({length:73},(_,i)=>[z(Math.floor(NOW/H)*H-i*H),.1])},upstream:{at:z(NOW),n:9,avg:3.6,min:2.8,max:4.5},dams:{DAM:{last:z(NOW),now:1600,before:1400}},
  forecast:{updated:z(NOW-H),rain:[[z(NOW-3*H),6,.6],[z(NOW+3*H),24,.24],[z(NOW+27*H),57,0]],temp:[[z(NOW),24,40],[z(NOW+24*H),6,28],[z(NOW+30*H),60,41]],chance:[[z(NOW),84,60]],gust:[[z(NOW),84,22]]}};
 test('rain fallen counts only the hours inside the window',()=>{assert.ok(Math.abs(fallen(W,NOW,6)-.6)<.06);assert.ok(Math.abs(fallen(W,NOW,24)-2.4)<.06);assert.equal(fallen({},NOW,6),null)});
 test('old rain readings are missing, not zero',()=>{assert.equal(fallen(W,NOW+13*H,6),null);assert.equal(rainfall({forecast:null},NOW).next,null)});

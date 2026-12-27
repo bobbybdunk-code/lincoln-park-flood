@@ -45,6 +45,7 @@
     <section id="rivers" class="card" data-in="dash"><h2>River levels</h2>
       <p class="soft small">Two rivers, two peaks. One falling doesn't mean it's over.</p>
       <label class="cmp"><input type="checkbox" id="cmpriver" data-compare> Compare to recent major flood events (December 2023)</label>
+      <label class="cmp"><input type="checkbox" id="damshow" aria-controls="dams"> View upstream dam gauges</label><div id="dams" hidden></div>
       <div id="riverlist"><p>Loading river levels.</p></div>
     </section>
 
@@ -137,7 +138,7 @@
     <section class="card" id="limits" data-in="community"><h2>What this page can't tell you</h2><ul class="limits">
       <li>Beaver Dam Brook, storm drains and street flooding have no official forecast. They can flood before either river does.</li>
       <li>Flood shading comes from NWS maps made ahead of time for set river levels. It isn't a live picture.</li>
-      <li>It doesn't get dam release notices. It shows the flow just below Charlotteburg Dam, but that can't tell a release from rain spilling over a full reservoir.</li>
+      <li>It doesn't get dam release notices. It can show the flow just below three upstream dams, but that can't tell a release from a full reservoir spilling over.</li>
       <li>It adds to official warnings and doesn't replace them.</li></ul></section></div>
   </div>
 
@@ -171,7 +172,7 @@
     <h3>What it doesn't cover</h3>
     <p>Official road closures don't come in automatically, so call the borough at <a href="tel:+19736940401">973-694-0401</a> for those. There's no forecast for Beaver Dam Brook or storm drains, and the page doesn't get dam release notices.</p>
     <details><summary>Where the data comes from</summary><ul>
-      <li><b>USGS:</b> live river gauges, measured rain, flow just below Charlotteburg Reservoir, and the street map.</li>
+      <li><b>USGS:</b> live river gauges, measured rain, flow just below three upstream dams, and the street map.</li>
       <li><b>New Jersey Office of GIS:</b> aerial photos, taken in 2020 and 2025.</li>
       <li><b>NOAA and the National Weather Service:</b> warnings, river and weather forecasts, radar, flood maps, and the river levels where roads start to flood.</li>
       <li><b>US Census:</b> road names and lines.</li>

@@ -80,11 +80,11 @@ export function whatIfs({M,W,rows,now}){
   out.push({c:'The rain stops, or the Pompton starts to fall',t:`<b>It isn't over.</b> ${late.open?`${name} is forecast to still be rising at ${when(late.pk[0])}, when the forecast ends.`:`${name} is still forecast to rise until about ${when(late.pk[0])}.`}`,
    w:`${gap>3?`Most of the forecast rain is over by ${when(R.ends)}, and the Passaic at ${late.at} ${late.open?'is still rising':'peaks'} about ${gap} hours after that. `:''}That water has already fallen. It's still draining down a slow, flat river.`,s:'Official forecast',x:'Forecast'});
  }
- if(v!=null&&W?.dam&&now-Date.parse(W.dam.last)<3*H){
-  const q=W.dam.now,F=flow(v),pc=x=>x/F*100,p1=pc(DAM_KNOWN[1]),l2=level(F+q),hit=rows.filter(x=>x.at===P.at&&x.lv>v&&x.lv<=l2),tr=W.dam.before?(q-W.dam.before)/W.dam.before:0;
+ if(v!=null&&W?.dams?.DAM&&now-Date.parse(W.dams.DAM.last)<3*H){
+  const q=W.dams.DAM.now,F=flow(v),pc=x=>x/F*100,p1=pc(DAM_KNOWN[1]),l2=level(F+q),hit=rows.filter(x=>x.at===P.at&&x.lv>v&&x.lv<=l2),tr=W.dams.DAM.before?(q-W.dams.DAM.before)/W.dams.DAM.before:0;
   out.push({c:'Newark releases extra water from Charlotteburg Reservoir',
    t:`<b>At the release rates on record</b> (${DAM_KNOWN.join(' to ')} cubic feet a second): ${p1<1.5?'about 1%':`up to ${Math.round(p1)}%`} more water in the Pompton, ${level(F+DAM_KNOWN[1])-v<.1?'less than 0.1 ft':`about ${(level(F+DAM_KNOWN[1])-v).toFixed(1)} ft`}.<p><b>If the flow below the dam doubled:</b> about ${Math.round(pc(q))}% more water${F+q>17710?', to a level above this page\'s records':`, or roughly ${(l2-v).toFixed(1)} ft, to about ${l2.toFixed(1)} ft`}.</p>${hit.length?list(hit.map(x=>`${x.name}: ${listedAs(x).toLowerCase()}`)):''}`,
-   w:`About ${num(round(q,10))} cubic feet a second is passing just below the dam now${W.dam.before?` (${Math.abs(tr)<.05?'steady':`${tr>0?'up':'down'} ${Math.round(Math.abs(tr)*100)}%`} over 3 hours)`:''}. That compares with ${num(round(F,100))} in the Pompton at its peak. It assumes the extra water arrives right at the peak. The percent is water, not damage. A 1978 inspection describes a spillway gate that opened automatically as the lake rose. This page doesn't know if it still does, so a large flow could come without a notice.`,s:'What-if. This page gets no release notices.',x:'Experimental'});
+   w:`About ${num(round(q,10))} cubic feet a second is passing just below the dam now${W.dams.DAM.before?` (${Math.abs(tr)<.05?'steady':`${tr>0?'up':'down'} ${Math.round(Math.abs(tr)*100)}%`} over 3 hours)`:''}. That compares with ${num(round(F,100))} in the Pompton at its peak. It assumes the extra water arrives right at the peak. The percent is water, not damage. A 1978 inspection describes a spillway gate that opened automatically as the lake rose. This page doesn't know if it still does, so a large flow could come without a notice.`,s:'What-if. This page gets no release notices.',x:'Experimental'});
  }
  return out;
 }
