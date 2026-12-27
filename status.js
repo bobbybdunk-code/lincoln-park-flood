@@ -101,6 +101,7 @@ function heading(g,name,peak){
 }
 // The one overall status. The first rule that applies wins: red, orange, yellow, gray, green.
 export function overall(d,M,now=Date.now()){
+ // Closest to town first. This decides which gauge the headline names, not the order on the page.
  const P=M.PPPN4,S=[M.SIGN4,M.PINN4,M.LTFN4],worst=g=>max(g.nc||'none',g.pc||'none'),wp=worst(P),wa=max(...S.map(worst)),w=max(wp,wa);
  const miss=gaps(d,M,now),live=active(d,now),warned=live.some(x=>/warning/i.test(x.event)),alert=live.length>0,rank=RANK.indexOf(w);
  const tone=warned||rank>=3?'red':rank===2?'orange':alert||rank===1?'yellow':miss.length?'gray':'green';

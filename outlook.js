@@ -43,7 +43,7 @@ export function rainfall(W,now,NEXT=48*H){
 
 // Each row: the condition, the result, the reasoning, and how sure it is. A row is left out when its data is missing.
 export function whatIfs({M,W,rows,now}){
- const out=[],R=rainfall(W,now),P=M.PPPN4,passaic=[M.SIGN4,M.PINN4,M.LTFN4],every=[P,...passaic];
+ const out=[],R=rainfall(W,now),P=M.PPPN4,every=Object.values(M),passaic=every.filter(g=>g!==P);
  const top=g=>g.now||g.pk?Math.max(g.now?.[1]??-99,g.pk?.[1]??-99):null;
  const all=every.filter(g=>g.pk),list=a=>a.length?`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
  const high=all.filter(g=>top(g)>=g.st.minor),rising=g=>g.pk&&g.now&&g.pk[0]>now&&g.pk[1]>g.now[1]+.05&&!g.passed;

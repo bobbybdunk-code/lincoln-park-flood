@@ -116,3 +116,7 @@ test('minor flooding in Lincoln Park gives way to the widespread row from 9 ft, 
  d.gauges.LTFN4.forecast.points.forEach(p=>p[1]=8.5);assert.ok(!has(d,/^Minor flooding begins/));assert.ok(has(d,/widespread flooding and many/));
 });
 test('every gauge camera is one of the cameras on the map',()=>{for(const g of Object.values(GAUGES))if(g.cam)assert.ok(CAMS.some(c=>c.id===g.cam),g.at);assert.equal(GAUGES.PINN4.cam,undefined)});
+test('the gauges show in the chosen order, and the chart buttons match',()=>{
+ const order=['PPPN4','LTFN4','PINN4','SIGN4'],html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ assert.deepEqual(Object.keys(GAUGES),order);assert.deepEqual([...html.matchAll(/<button[^>]*data-view="(\w+)"/g)].map(m=>m[1]),['all',...order]);
+});

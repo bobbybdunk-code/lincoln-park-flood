@@ -21,9 +21,9 @@ Unofficial flood dashboard for Lincoln Park, NJ (07035). Shows official NWS warn
 | Gauge | NOAA ID | USGS ID | Action / minor / moderate / major (ft) |
 |---|---|---|---|
 | Pompton River at Pompton Plains | PPPN4 | 01388500 | 13 / 16 / 18 / 19 |
-| Passaic River at Singac | SIGN4 | 01389010 | 7 / 8.5 / 10 / 12 |
-| Passaic River at Pine Brook | PINN4 | 01381900 | 18 / 19 / 20 / 21 |
 | Passaic River at Little Falls | LTFN4 | 01389500 | 6.5 / 7 / 8 / 9 |
+| Passaic River at Pine Brook | PINN4 | 01381900 | 18 / 19 / 20 / 21 |
+| Passaic River at Singac | SIGN4 | 01389010 | 7 / 8.5 / 10 / 12 |
 
 Little Falls is downstream of Lincoln Park. It counts toward the overall status like the others, and the status names it when it's the only Passaic gauge at that level. Its flood warning is listed only under Passaic County, so the page reads that county too, and keeps just the warnings for its own gauges. Of the National Weather Service's impacts for this gauge, the page leaves out the ones for Paterson and Hawthorne, and nuisance flooding at Hoffman Grove from 6 ft. Its flood map covers the river from Beatties Dam to Paterson.
 
