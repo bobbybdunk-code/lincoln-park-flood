@@ -72,6 +72,13 @@ const UPSTREAM=['410148074252901','410230074300001','410639074293001','411130074
 const day=t=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(t);
 const span=s=>{const [a,d]=s.split('/'),m=/P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?)?/.exec(d);return [Date.parse(a),((+m[1]||0)*24+(+m[2]||0)+(+m[3]||0)/60)*36e5]};
 
+// The last half hour of flow readings, each with the one three hours before it. Empty when the gauge missed any of them.
+export function held(a){
+  const at=t=>{const p=a.filter(p=>Date.parse(p[0])<=t).at(-1);return p&&t-Date.parse(p[0])<=36e5?p:null},end=Date.parse(a.at(-1)?.[0]),first=at(end-18e5);
+  const pairs=first?a.filter(p=>p[0]>=first[0]).map(p=>[p[1],at(Date.parse(p[0])-3*36e5)?.[1]]):[];
+  return pairs.every(p=>real(p[1]))?pairs:[];
+}
+
 export async function readWeather({old={},base=LIVE,...net}={}){
   const now=Date.now(),errors=[],get=getter(net),out={checkedAt:iso(now),errors};
   const attempt=async(key,fn)=>{try{out[key]=await fn()}catch(e){errors.push(`${key}: ${e.message}`);out[key]=old[key]||null}};
@@ -82,8 +89,8 @@ export async function readWeather({old={},base=LIVE,...net}={}){
       const h=new Map();for(const [t,v] of a){const k=Math.ceil(Date.parse(t)/36e5)*36e5-36e5;h.set(k,(h.get(k)||0)+v)}
       return {last:a.at(-1)[0],count:a.length,bad,hours:[...h].map(([t,v])=>[iso(t),+v.toFixed(2)])};
     }),
-    attempt('dams',async()=>{   // cubic feet a second below each dam: now, three hours before, and the highest in the readings
-      const r=await recent,one=a=>{const n=a.at(-1),b=a.filter(p=>Date.parse(p[0])<=Date.parse(n[0])-3*36e5).at(-1);return {last:n[0],now:n[1],before:b?.[1]??null,from:a[0][0],high:a.reduce((m,p)=>p[1]>m[1]?p:m)}};
+    attempt('dams',async()=>{   // cubic feet a second below each dam: now, three hours before, the last half hour, and the highest in the readings
+      const r=await recent,one=a=>{const n=a.at(-1),b=a.filter(p=>Date.parse(p[0])<=Date.parse(n[0])-3*36e5).at(-1);return {last:n[0],now:n[1],before:b?.[1]??null,held:held(a),from:a[0][0],high:a.reduce((m,p)=>p[1]>m[1]?p:m)}};
       const all=Object.entries(DAMS).map(([k,x])=>[k,r[x.usgs].length?one(r[x.usgs]):old.dams?.[k]||null]);if(all.every(x=>!x[1]))throw new Error('no readings');
       return Object.fromEntries(all);
     }),

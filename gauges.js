@@ -10,10 +10,11 @@ export const GAUGES={
  SIGN4:{cam:'NJ_Passaic_River_abv_Beatties_Dam_at_Little_Falls',camAt:'at Beatties Dam, about 2 miles downstream',camFar:true,river:'Passaic River',short:'Passaic, Singac',place:'above Singac',nws:/Passaic River above Singac/i,spot:[40.89444,-74.26611],at:'Singac',usgs:'01389010',color:'--r2',st:{action:7,minor:8.5,moderate:10,major:12}}
 };
 // Gauges just below dams on the rivers that feed the Pompton. They measure flow in cubic feet a second and don't affect the flood status.
+// `fast` is the climb over three hours that opens the dam section by itself. README, "Upstream dam gauges", says how it was picked.
 export const DAMS={
- DAM:{name:'Charlotteburg Dam',river:'Pequannock River',usgs:'01382385'},   // Pequannock River at Green Pond Junction
- RAM:{name:'Pompton Lakes Dam',river:'Ramapo River',usgs:'01388000'},       // Ramapo River at Pompton Lakes, about 450 feet below the dam
- WAN:{name:'Wanaque Reservoir',river:'Wanaque River',usgs:'01387000'}       // Wanaque River at Wanaque, about 750 feet below Raymond Dam
+ DAM:{name:'Charlotteburg Dam',river:'Pequannock River',usgs:'01382385',fast:300},   // Pequannock River at Green Pond Junction
+ RAM:{name:'Pompton Lakes Dam',river:'Ramapo River',usgs:'01388000',fast:1000},     // Ramapo River at Pompton Lakes, about 450 feet below the dam
+ WAN:{name:'Wanaque Reservoir',river:'Wanaque River',usgs:'01387000',fast:300}     // Wanaque River at Wanaque, about 750 feet below Raymond Dam
 };
 export const RANK=['none','action','minor','moderate','major'];
 export const WORD={none:'No flooding',action:'Near flood stage',minor:'Minor flooding',moderate:'Moderate flooding',major:'Major flooding'};

@@ -1,6 +1,6 @@
 // The rules: how a reading becomes a category, a trend, a road estimate and an overall flood status.
 // Nothing here touches the page, so tests can run it.
-import {GAUGES,RANK,TONE,WORD} from './gauges.js';
+import {DAMS,GAUGES,RANK,TONE,WORD} from './gauges.js';
 import {ROADS} from './roads.js';
 import {H,when,part,listed,quarter} from './util.js';
 
@@ -28,6 +28,17 @@ export function jumps(o){
 export function jumpNote(a){
  const net=a.reduce((n,j)=>n+j.s,0),j=a.at(-1);if(Math.abs(net)<.2)return'';
  return `Sudden ${Math.abs(net).toFixed(2)} ft ${net<0?'drop':'rise'} at ${when(j.to)}. The readings around it changed slowly, so it may be a gauge problem, not the river. The trend here leaves it out, and the true level is uncertain.`;
+}
+
+// Dams with outflow climbing fast: for half an hour, every reading has been well above the one three hours before it.
+// The half hour keeps out a single bad reading, and the pulses below Pompton Lakes Dam that end within minutes. It can't tell a release from a spillover.
+export const CLIMB={share:.25,old:3*H};
+export function climbing(dams,now=Date.now()){
+ return Object.entries(DAMS).flatMap(([id,x])=>{
+  const d=dams?.[id],a=d?.held||[],t=Date.parse(d?.last);
+  if(a.length<2||!(now-t<=CLIMB.old)||!a.every(([v,b])=>v-b>=x.fast&&v-b>=b*CLIMB.share))return[];
+  return[{id,name:x.name,t,from:a.at(-1)[1],to:a.at(-1)[0]}];
+ });
 }
 
 // One object for each gauge: readings, forecast, trend, peaks and categories.

@@ -12,10 +12,10 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="./styles.css?v=20261227c">
+<link rel="stylesheet" href="./styles.css?v=20261227d">
 <!-- Every ?v= tag on this page sets a file's version. Change them all together so browsers fetch new copies. -->
-<script type="importmap">{"imports":{"./feeds.js":"./feeds.js?v=20261227c","./gauges.js":"./gauges.js?v=20261227c","./util.js":"./util.js?v=20261227c","./status.js":"./status.js?v=20261227c","./roads.js":"./roads.js?v=20261227c","./config.js":"./config.js?v=20261227c","./map.js":"./map.js?v=20261227c","./aerial.js":"./aerial.js?v=20261227c","./cameras.js":"./cameras.js?v=20261227c","./outlook.js":"./outlook.js?v=20261227c","./chart.js":"./chart.js?v=20261227c","./history.js":"./history.js?v=20261227c","./views.js":"./views.js?v=20261227c"}}</script>
-<link rel="modulepreload" href="./dashboard.js?v=20261227c"><link rel="modulepreload" href="./feeds.js?v=20261227c"><link rel="modulepreload" href="./gauges.js?v=20261227c"><link rel="modulepreload" href="./util.js?v=20261227c"><link rel="modulepreload" href="./status.js?v=20261227c"><link rel="modulepreload" href="./roads.js?v=20261227c"><link rel="modulepreload" href="./config.js?v=20261227c"><link rel="modulepreload" href="./map.js?v=20261227c"><link rel="modulepreload" href="./aerial.js?v=20261227c"><link rel="modulepreload" href="./cameras.js?v=20261227c"><link rel="modulepreload" href="./outlook.js?v=20261227c"><link rel="modulepreload" href="./chart.js?v=20261227c"><link rel="modulepreload" href="./history.js?v=20261227c"><link rel="modulepreload" href="./views.js?v=20261227c">
+<script type="importmap">{"imports":{"./feeds.js":"./feeds.js?v=20261227d","./gauges.js":"./gauges.js?v=20261227d","./util.js":"./util.js?v=20261227d","./status.js":"./status.js?v=20261227d","./roads.js":"./roads.js?v=20261227d","./config.js":"./config.js?v=20261227d","./map.js":"./map.js?v=20261227d","./aerial.js":"./aerial.js?v=20261227d","./cameras.js":"./cameras.js?v=20261227d","./outlook.js":"./outlook.js?v=20261227d","./chart.js":"./chart.js?v=20261227d","./history.js":"./history.js?v=20261227d","./views.js":"./views.js?v=20261227d"}}</script>
+<link rel="modulepreload" href="./dashboard.js?v=20261227d"><link rel="modulepreload" href="./feeds.js?v=20261227d"><link rel="modulepreload" href="./gauges.js?v=20261227d"><link rel="modulepreload" href="./util.js?v=20261227d"><link rel="modulepreload" href="./status.js?v=20261227d"><link rel="modulepreload" href="./roads.js?v=20261227d"><link rel="modulepreload" href="./config.js?v=20261227d"><link rel="modulepreload" href="./map.js?v=20261227d"><link rel="modulepreload" href="./aerial.js?v=20261227d"><link rel="modulepreload" href="./cameras.js?v=20261227d"><link rel="modulepreload" href="./outlook.js?v=20261227d"><link rel="modulepreload" href="./chart.js?v=20261227d"><link rel="modulepreload" href="./history.js?v=20261227d"><link rel="modulepreload" href="./views.js?v=20261227d">
 </head>
 <body id="top" data-view="dash">
 <a class="skip" href="#main">Skip to the dashboard</a>
@@ -45,7 +45,7 @@
     <section id="rivers" class="card" data-in="dash"><h2>River levels</h2>
       <p class="soft small">Two rivers, two peaks. One falling doesn't mean it's over.</p>
       <label class="cmp"><input type="checkbox" id="cmpriver" data-compare> Compare to recent major flood events (December 2023)</label>
-      <label class="cmp"><input type="checkbox" id="damshow" aria-controls="dams"> View upstream dam gauges</label><div id="dams" hidden></div>
+      <label class="cmp"><input type="checkbox" id="damshow" aria-controls="dams"> View upstream dam gauges</label><p class="flag" id="damfast" role="status" hidden></p><div id="dams" hidden></div>
       <div id="riverlist"><p>Loading river levels.</p></div>
     </section>
 
@@ -184,6 +184,6 @@
   <div class="end"><button class="btn" type="button" id="aboutclose">Continue to the page</button></div>
 </dialog>
 <noscript><p class="w">This page needs JavaScript. Check <a href="https://water.noaa.gov/gauges/pppn4">the Pompton River</a> and <a href="https://water.noaa.gov/gauges/sign4">the Passaic River</a> on the National Weather Service site.</p></noscript>
-<script type="module" src="./dashboard.js?v=20261227c"></script>
+<script type="module" src="./dashboard.js?v=20261227d"></script>
 </body>
 </html>
