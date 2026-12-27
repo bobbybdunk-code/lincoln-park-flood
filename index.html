@@ -12,10 +12,10 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="./styles.css?v=20261226m">
+<link rel="stylesheet" href="./styles.css?v=20261226n">
 <!-- Every ?v= tag on this page sets a file's version. Change them all together so browsers fetch new copies. -->
-<script type="importmap">{"imports":{"./feeds.js":"./feeds.js?v=20261226m","./gauges.js":"./gauges.js?v=20261226m","./util.js":"./util.js?v=20261226m","./status.js":"./status.js?v=20261226m","./roads.js":"./roads.js?v=20261226m","./config.js":"./config.js?v=20261226m","./map.js":"./map.js?v=20261226m","./aerial.js":"./aerial.js?v=20261226m","./cameras.js":"./cameras.js?v=20261226m","./outlook.js":"./outlook.js?v=20261226m","./chart.js":"./chart.js?v=20261226m","./history.js":"./history.js?v=20261226m","./views.js":"./views.js?v=20261226m"}}</script>
-<link rel="modulepreload" href="./dashboard.js?v=20261226m"><link rel="modulepreload" href="./feeds.js?v=20261226m"><link rel="modulepreload" href="./gauges.js?v=20261226m"><link rel="modulepreload" href="./util.js?v=20261226m"><link rel="modulepreload" href="./status.js?v=20261226m"><link rel="modulepreload" href="./roads.js?v=20261226m"><link rel="modulepreload" href="./config.js?v=20261226m"><link rel="modulepreload" href="./map.js?v=20261226m"><link rel="modulepreload" href="./aerial.js?v=20261226m"><link rel="modulepreload" href="./cameras.js?v=20261226m"><link rel="modulepreload" href="./outlook.js?v=20261226m"><link rel="modulepreload" href="./chart.js?v=20261226m"><link rel="modulepreload" href="./history.js?v=20261226m"><link rel="modulepreload" href="./views.js?v=20261226m">
+<script type="importmap">{"imports":{"./feeds.js":"./feeds.js?v=20261226n","./gauges.js":"./gauges.js?v=20261226n","./util.js":"./util.js?v=20261226n","./status.js":"./status.js?v=20261226n","./roads.js":"./roads.js?v=20261226n","./config.js":"./config.js?v=20261226n","./map.js":"./map.js?v=20261226n","./aerial.js":"./aerial.js?v=20261226n","./cameras.js":"./cameras.js?v=20261226n","./outlook.js":"./outlook.js?v=20261226n","./chart.js":"./chart.js?v=20261226n","./history.js":"./history.js?v=20261226n","./views.js":"./views.js?v=20261226n"}}</script>
+<link rel="modulepreload" href="./dashboard.js?v=20261226n"><link rel="modulepreload" href="./feeds.js?v=20261226n"><link rel="modulepreload" href="./gauges.js?v=20261226n"><link rel="modulepreload" href="./util.js?v=20261226n"><link rel="modulepreload" href="./status.js?v=20261226n"><link rel="modulepreload" href="./roads.js?v=20261226n"><link rel="modulepreload" href="./config.js?v=20261226n"><link rel="modulepreload" href="./map.js?v=20261226n"><link rel="modulepreload" href="./aerial.js?v=20261226n"><link rel="modulepreload" href="./cameras.js?v=20261226n"><link rel="modulepreload" href="./outlook.js?v=20261226n"><link rel="modulepreload" href="./chart.js?v=20261226n"><link rel="modulepreload" href="./history.js?v=20261226n"><link rel="modulepreload" href="./views.js?v=20261226n">
 </head>
 <body id="top" data-view="dash">
 <a class="skip" href="#main">Skip to the dashboard</a>
@@ -110,13 +110,13 @@
       <p class="soft small"><span class="tag calculated">Calculated</span> The trigger levels are the National Weather Service's. The times are this page's estimates, read between the forecast's six-hour steps. These aren't confirmed closures, and roads can close earlier.</p>
       <div id="roads"></div></section>
     <div class="stack"><section class="card" id="reports" data-in="reports"><h2>Closures and reports</h2>
-      <p class="soft small"><span class="tag official">Official</span> closures name their source. <span class="tag community">Community</span> reports come from neighbors and aren't confirmed.</p>
-      <ul id="closures"></ul><p id="noclose"></p>
-      <p id="reperr" class="flag" hidden>Reports couldn't be loaded. Some may be missing.</p>
       <div class="ask"><h3>See flooding on a road?</h3>
         <p id="repoff" hidden>Community reports aren't switched on yet. For now, call Lincoln Park's non-emergency line at <a href="tel:+19736940401">973-694-0401</a>.</p>
         <button class="btn" type="button" data-report hidden>Report flooding</button>
-        <p class="small soft">Report only from somewhere safe, and don't go out to check. Emergency services don't see these reports. If someone is in danger, call 911.</p></div></section>
+        <p class="small soft">Report only from somewhere safe, and don't go out to check. Emergency services don't see these reports. If someone is in danger, call 911.</p></div>
+      <p class="soft small"><span class="tag official">Official</span> closures name their source. <span class="tag community">Community</span> reports come from neighbors and aren't confirmed.</p>
+      <ul id="closures"></ul><p id="noclose"></p>
+      <p id="reperr" class="flag" hidden>Reports couldn't be loaded. Some may be missing.</p></section>
     <section class="card" id="limits" data-in="reports"><h2>What this page can't tell you</h2><ul class="limits">
       <li>Beaver Dam Brook, storm drains and street flooding have no official forecast. They can flood before either river does.</li>
       <li>Flood shading comes from NWS maps made ahead of time for set river levels. It isn't a live picture.</li>
@@ -165,6 +165,6 @@
   <div class="end"><button class="btn" type="button" id="aboutclose">Continue to the page</button></div>
 </dialog>
 <noscript><p class="w">This page needs JavaScript. Check <a href="https://water.noaa.gov/gauges/pppn4">the Pompton River</a> and <a href="https://water.noaa.gov/gauges/sign4">the Passaic River</a> on the National Weather Service site.</p></noscript>
-<script type="module" src="./dashboard.js?v=20261226m"></script>
+<script type="module" src="./dashboard.js?v=20261226n"></script>
 </body>
 </html>

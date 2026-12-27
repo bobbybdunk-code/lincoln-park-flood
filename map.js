@@ -154,7 +154,7 @@ async function refresh(){
 }
 // Messages show in the form while it's open, and above the map otherwise.
 const say=(t,c='')=>{const open=!$('repform').hidden;for(const [id,on] of [['formmsg',open],['repmsg',!open]]){$(id).textContent=on?t:'';$(id).className=c}};
-function setPicking(on){picking=on;$('map').classList.toggle('picking',on);$('tapmsg').hidden=!on;$('maprep').hidden=on||!REPORTS_ON||!map}
+function setPicking(on){picking=on;if(on)map?.closePopup();$('map').classList.toggle('picking',on);$('tapmsg').hidden=!on;$('maprep').hidden=on||!REPORTS_ON||!map}
 // Tapping the map when not reporting names the road and lists anything this page has near that spot.
 async function lookup({latlng:p}){
  const box=L.popup().setLatLng(p).setContent('Finding the road\u2026').openOn(map),o=[p.lat,p.lng],close=l=>(l||[]).some(q=>near(q,o).d<60);
@@ -179,6 +179,12 @@ async function choose(e,snap){
  else if(down)$('reproad').textContent='Road name unavailable. You can still send the spot you tapped.';
  else again('No road there. Tap closer to one.');
 }
+// Opens reporting. On a slow connection the map may still be loading, so the tap is kept and carried out once it's ready.
+let wanted=false;
+function report(){
+ $('repform').hidden=true;chosen=null;pick?.clearLayers();go('map');wanted=!map;if(map){setPicking(true);say('')}else say('Loading the map\u2026');
+ if(!phone.matches)$('map').scrollIntoView({block:'center',behavior:'smooth'});
+}
 function again(t){chosen=null;pick.clearLayers();$('repform').hidden=true;setPicking(true);say(t,'bad')}
 // Reports from where the person is standing, for anyone who'd rather not find the road on the map.
 function here(){
@@ -190,20 +196,26 @@ function here(){
   choose({latlng:{lat:c.latitude,lng:c.longitude}},true);
  },()=>say('Location is off or unavailable. Tap the flooded road on the map.','bad'),{enableHighAccuracy:true,timeout:12000,maximumAge:5e3});
 }
+const CALL='You can call Lincoln Park\'s non-emergency line at 973-694-0401.';
+// A reply can get lost after the report was saved. Looks for it in the list before calling it a failure, so nobody sends it twice.
+const landed=async(at,kind)=>{await refresh();return reports.some(r=>r.kind===kind&&Math.abs(r.lat-at.lat)<2e-5&&Math.abs(r.lon-at.lon)<2e-5&&Math.abs(Date.now()-r.t)<3e5)};
 async function send(kind){
  if(sending||!chosen||!KINDS[kind])return;
  sending=true;$('kinds').disabled=true;say('Sending…');
+ const at=chosen;let told=false;   // told: the report storage answered and said why not.
  try{
   if(PREVIEW)reports=[{t:Date.now(),road:chosen.road||'Selected spot',kind,lat:chosen.lat,lon:chosen.lon,line:chosen.line,sample:1},...reports];
   else{
    let who='';try{who=localStorage.getItem('reporter')||'';if(!who){who=crypto.randomUUID();localStorage.setItem('reporter',who)}}catch{}
-   const r=await(await fetch(REPORTS_URL,{method:'POST',body:JSON.stringify({lat:chosen.lat,lon:chosen.lon,kind,who:senderCode(who)})})).json();
-   if(!r.ok)throw new Error(r.error||'');
-   if(r.report)reports=[r.report,...reports];
+   const c=new AbortController(),w=setTimeout(()=>c.abort(),25e3);let r=null;
+   try{r=await(await fetch(REPORTS_URL,{method:'POST',signal:c.signal,body:JSON.stringify({lat:at.lat,lon:at.lon,kind,who:senderCode(who)})})).json()}catch{}finally{clearTimeout(w)}
+   if(r&&!r.ok){told=true;throw new Error(r.error||'The report wasn\'t accepted.')}
+   if(!r&&!await landed(at,kind))throw new Error();
+   if(r?.report)reports=[r.report,...reports];
   }
   $('repform').hidden=true;chosen=null;pick.clearLayers();setPicking(false);draw();list();
   say(PREVIEW?'Preview only. Nothing was sent.':'Report sent. It shows in purple for 6 hours.','good');
- }catch(x){say(x.message&&x.message.length<120&&!/fetch|JSON|network|token/i.test(x.message)?x.message:'The report didn\'t go through. Try again in a minute.','bad')}
+ }catch(x){say(told?x.message:`The report didn't go through. Check your connection and tap your choice again. ${CALL}`,'bad')}
  finally{sending=false;$('kinds').disabled=false}
 }
 // Shows where the reader is. The position stays in their browser.
@@ -219,7 +231,7 @@ function locate(){
  },()=>note('Location is off or unavailable.'),{enableHighAccuracy:true,timeout:12000,maximumAge:6e4});
 }
 export async function start(){
- for(const b of document.querySelectorAll('[data-report]'))b.hidden=!REPORTS_ON;$('repoff').hidden=REPORTS_ON;$('sample').hidden=!PREVIEW;
+ for(const b of document.querySelectorAll('[data-report]')){b.hidden=!REPORTS_ON;b.onclick=report}$('repoff').hidden=REPORTS_ON;$('sample').hidden=!PREVIEW;
  for(const b of document.querySelectorAll('[data-flood]'))b.onclick=()=>{mode=b.dataset.flood;document.querySelectorAll('[data-flood]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()};
  $('panel').open=innerWidth>=1180;
  try{
@@ -246,8 +258,8 @@ export async function start(){
   $('locate').onclick=locate;$('reset').onclick=()=>map.fitBounds([[40.862,-74.325],[40.972,-74.255]],{paddingTopLeft:[8,64],paddingBottomRight:[8,14]});
   addEventListener('hashchange',()=>{if(phone.matches&&document.body.dataset.view!=='map')map.closePopup()});
   map.on('click',choose);new ResizeObserver(()=>map.invalidateSize()).observe($('map'));
- }catch{map=null;$('map').replaceChildren(el('p',{className:'mapfail',textContent:'The map couldn\'t load. The road and closure lists have the same information.'}));for(const b of document.querySelectorAll('[data-report]'))b.hidden=true}
- for(const b of document.querySelectorAll('[data-report]'))b.onclick=()=>{$('repform').hidden=true;chosen=null;pick.clearLayers();setPicking(true);say('');go('map');if(!phone.matches)$('map').scrollIntoView({block:'center',behavior:'smooth'})};
+ }catch{map=null;$('map').replaceChildren(el('p',{className:'mapfail',textContent:'The map couldn\'t load. The road and closure lists have the same information.'}));for(const b of document.querySelectorAll('[data-report]'))b.hidden=true;if(REPORTS_ON){const t=`Reports can't be sent because the map didn't load. Refresh the page to try again. ${CALL}`;$('repoff').textContent=t;$('repoff').hidden=false;if(wanted)say(t,'bad')}}
+ if(wanted&&map)report();
  $('taphere').onclick=here;$('tapcancel').onclick=()=>{setPicking(false);say('')};
  $('repform').onsubmit=e=>e.preventDefault();for(const b of $('kinds').querySelectorAll('button'))b.onclick=()=>send(b.value);$('repcancel').onclick=()=>{$('repform').hidden=true;chosen=null;pick?.clearLayers();setPicking(false);say('')};
  await refresh();setInterval(()=>document.hidden||refresh(),12e4);
