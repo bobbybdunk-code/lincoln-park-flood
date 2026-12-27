@@ -1,8 +1,8 @@
 // On phones the page splits into four views with a bar at the bottom. On wider screens everything shows at once and the links scroll.
 import {$} from './util.js';
 export const phone=matchMedia('(max-width:819px)');
-const VIEW={'#top':'dash','#map-card':'map','#outlook':'outlook','#road-list':'outlook','#reports':'reports'};
-const HOME={dash:'#top',map:'#map-card',outlook:'#outlook',reports:'#reports'};
+const VIEW={'#top':'dash','#map-card':'map','#outlook':'outlook','#road-list':'outlook','#community':'community','#reports':'community','#links':'community'};   // #reports still works for links people have already shared.
+const HOME={dash:'#top',map:'#map-card',outlook:'#outlook',community:'#community'};
 const links=()=>document.querySelectorAll('.top nav a');
 function mark(){for(const a of links())if(phone.matches&&a.getAttribute('href')===HOME[document.body.dataset.view])a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
 const at={};let tapped=true;   // Where each view was scrolled to, so the back button returns to the same spot.

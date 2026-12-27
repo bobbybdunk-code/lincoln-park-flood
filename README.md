@@ -141,7 +141,7 @@ The rain and river chart and the river cards each have a "Compare with December 
 - `outlook.js`: rain, the three-day cards, radar and the If/Then table
 - `chart.js`: the rain and river timeline
 - `history.js`: the December 2023 flood, and how it's lined up with the one happening now
-- `views.js`: the four phone views and the bar at the bottom
+- `views.js`: the four phone views (Dashboard, Flood map, Outlook, Community) and the bar at the bottom
 - `util.js`: dates, icons and labels
 - `roads.js`: road triggers and road lines
 - `config.js`: the address of the report storage

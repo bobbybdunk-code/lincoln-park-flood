@@ -106,7 +106,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 #closures{list-style:none;padding:0;margin-top:10px}#closures li{border-left:5px solid;padding:2px 0 2px 11px;margin-bottom:10px}#closures b{display:block}#closures span{color:var(--soft);font-size:15px}#closures .official{border-color:#E02B3C}#closures .community{border-color:var(--purple)}#noclose{margin-top:10px}
 .ask{border-bottom:1px solid var(--line);margin:4px 0 14px;padding-bottom:14px;display:grid;gap:8px;justify-items:start}#repmsg:empty,#formmsg:empty{display:none}#repmsg,#formmsg{font-weight:600;margin-top:8px}#repmsg.bad,#formmsg.bad{color:var(--redtext)}#repmsg.good{color:var(--green)}
 #future>p{max-width:92ch;margin:5px 0 8px}.ifs td{padding:13px 26px 13px 0;font-size:15.5px}.ifs td:nth-child(1){width:24%}.ifs td:nth-child(2){width:36%}.ifs td p{margin-top:6px}.ifs ul{margin:4px 0 0;padding-left:18px}.sure{font-weight:600;font-size:14px;color:var(--soft)}
-#src p{margin-top:10px}.limits{padding-left:19px}.limits li{margin-top:8px}
+#src p{margin-top:10px}.limits{padding-left:19px}.limits li{margin-top:8px}.links{list-style:none;padding:0;margin:2px 0 0}.links li{padding:7px 0}.links li+li{border-top:1px solid var(--line)}.links a{display:block;padding:3px 0;font-weight:600}.links span{display:block;font-size:14px;color:var(--soft)}#links h3{margin-top:14px}
 
 /* The welcome box. The current status is its top bar, so an active warning is never hidden behind it. */
 #about{width:min(640px,calc(100vw - 32px));max-width:none;max-height:min(820px,calc(100dvh - 48px));padding:0;border:1px solid #35506A;border-radius:8px;background:var(--card);color:var(--ink);overflow:hidden}#about[open]{display:flex;flex-direction:column}
@@ -127,7 +127,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
  html{scroll-padding-top:12px}body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
  .w{padding-inline:12px}main.w{padding-block:10px 18px;gap:10px}.card{padding:13px}
  .deck,.mid,.pair,.stack{display:contents}
- body[data-view=dash] [data-in]:not([data-in~=dash]),body[data-view=map] [data-in]:not([data-in~=map]),body[data-view=outlook] [data-in]:not([data-in~=outlook]),body[data-view=reports] [data-in]:not([data-in~=reports]){display:none!important}
+ body[data-view=dash] [data-in]:not([data-in~=dash]),body[data-view=map] [data-in]:not([data-in~=map]),body[data-view=outlook] [data-in]:not([data-in~=outlook]),body[data-view=community] [data-in]:not([data-in~=community]){display:none!important}
  [data-view=dash] #avoid-card{display:block}
  .top{border:0}.top .w{min-height:0;gap:5px 12px;padding-top:max(8px,env(safe-area-inset-top));padding-bottom:7px}
  .brand{gap:9px}.brand img{width:34px;height:34px}.brand b{font-size:clamp(14.5px,3.95vw,17px);text-wrap:balance}.brand small{font-size:13px;display:block;line-height:1.25}

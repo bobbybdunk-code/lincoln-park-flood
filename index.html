@@ -21,7 +21,7 @@
 <a class="skip" href="#main">Skip to the dashboard</a>
 <header class="top"><div class="w">
   <a class="brand" href="#top"><img src="icon.svg" width="40" height="40" alt=""><span><b>Lincoln Park, New&nbsp;Jersey Flood&nbsp;Dashboard</b><small>Unofficial. Made by a resident.</small></span></a>
-  <nav aria-label="Main"><a href="#top"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d='M3 11 12 4l9 7v9h-6v-6H9v6H3Z'/></svg>Dashboard</a><a href="#map-card"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d='M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2ZM9 4v14M15 6v14'/></svg>Flood map</a><a href="#outlook"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d='M3 4v16h18M6 15l4-5 4 3 6-7'/></svg>Outlook</a><a href="#reports"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d='M4 5h16v11H11l-5 4v-4H4ZM12 8v3M12 13.4v.1'/></svg>Reports</a></nav>
+  <nav aria-label="Main"><a href="#top"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d='M3 11 12 4l9 7v9h-6v-6H9v6H3Z'/></svg>Dashboard</a><a href="#map-card"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d='M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2ZM9 4v14M15 6v14'/></svg>Flood map</a><a href="#outlook"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d='M3 4v16h18M6 15l4-5 4 3 6-7'/></svg>Outlook</a><a href="#community"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d='M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM2.5 20c0-3.5 2.9-6 6.5-6s6.5 2.5 6.5 6M15.5 4.3a3.5 3.5 0 0 1 0 6.4M18 14.6c2.1.9 3.5 2.9 3.5 5.4'/></svg>Community</a></nav>
   <div class="clock"><b id="clock"></b><span id="live">Loading</span></div>
 </div></header>
 <div id="fresh" role="status" hidden><div class="w"></div></div>
@@ -109,7 +109,7 @@
     <section class="card" id="road-list" data-in="outlook"><h2>Road impacts</h2>
       <p class="soft small"><span class="tag calculated">Calculated</span> The trigger levels are the National Weather Service's. The times are this page's estimates, read between the forecast's six-hour steps. These aren't confirmed closures, and roads can close earlier.</p>
       <div id="roads"></div></section>
-    <div class="stack"><section class="card" id="reports" data-in="reports"><h2>Closures and reports</h2>
+    <div class="stack" id="community"><section class="card" id="reports" data-in="community"><h2>Closures and reports</h2>
       <div class="ask"><h3>See flooding on a road?</h3>
         <p id="repoff" hidden>Community reports aren't switched on yet. For now, call Lincoln Park's non-emergency line at <a href="tel:+19736940401">973-694-0401</a>.</p>
         <button class="btn" type="button" data-report hidden>Report flooding</button>
@@ -117,7 +117,16 @@
       <p class="soft small"><span class="tag official">Official</span> closures name their source. <span class="tag community">Community</span> reports come from neighbors and aren't confirmed.</p>
       <ul id="closures"></ul><p id="noclose"></p>
       <p id="reperr" class="flag" hidden>Reports couldn't be loaded. Some may be missing.</p></section>
-    <section class="card" id="limits" data-in="reports"><h2>What this page can't tell you</h2><ul class="limits">
+    <section class="card" id="links" data-in="community"><h2>Local help and links</h2>
+      <h3>Get official alerts</h3><ul class="links">
+      <li><a href="https://getrave.com/login/lincolnpark">Lincoln Park emergency alerts</a><span>Texts and emails from the borough. Tap Register.</span></li>
+      <li><a href="https://www.morriscountynj.gov/Departments/Emergency-Management/Sign-Up-for-Emergency-Alerts">Morris County alerts</a><span>AlertMorris, plus NJ Register Ready for anyone who may need help in an emergency.</span></li></ul>
+      <h3>Local updates</h3><ul class="links">
+      <li><a href="https://lincolnpark.org/">Borough of Lincoln Park</a><span>Flood notices and borough news.</span></li>
+      <li><a href="https://lincolnpark.org/191/Emergency-Management">Lincoln Park Emergency Management</a><span>Who to contact, and storm guides.</span></li>
+      <li><a href="https://www.511nj.org/">511NJ</a><span>State traffic and road closures.</span></li>
+      <li><a href="https://www.firstenergycorp.com/outages_help/current_outages_maps/my-town.html/nj/Morris/Lincoln%20Park%20Borough">JCP&amp;L power outages</a><span>Report an outage or check on one.</span></li></ul></section>
+    <section class="card" id="limits" data-in="community"><h2>What this page can't tell you</h2><ul class="limits">
       <li>Beaver Dam Brook, storm drains and street flooding have no official forecast. They can flood before either river does.</li>
       <li>Flood shading comes from NWS maps made ahead of time for set river levels. It isn't a live picture.</li>
       <li>It doesn't get dam release notices. It can only show the flow just below Charlotteburg Reservoir.</li>
@@ -128,7 +137,7 @@
     <p class="soft">If one thing changes, this is what it would likely mean. It doesn't say how likely each "if" is. Rows marked <span class="tag experimental">Experimental</span> are this page's own rough math.</p>
     <div id="ifs"><p>Loading.</p></div></section>
 
-  <section class="card" id="src" data-in="reports"><h2>Sources and system status</h2><div class="scroll" id="sources"></div>
+  <section class="card" id="src" data-in="community"><h2>Sources and system status</h2><div class="scroll" id="sources"></div>
       <p class="small soft">USGS readings are provisional and can be corrected later. Background: <a href="https://apps.dtic.mil/sti/pdfs/ADA058155.pdf">1978 Charlotteburg Dam inspection</a>, <a href="https://nj.gov/dep/njgs/pricelst/tmemo/tm18-1.pdf">state report on 2012 reservoir releases</a>, <a href="https://rstudio-pubs-static.s3.amazonaws.com/809195_d98adbf3c1df44eaa5e3113d3f4f83db.html">Newark's August 2021 releases</a>, <a href="https://lincolnpark.org/244/Flood-Gauge-Sites">Lincoln Park flood information</a>.</p></section>
   <p class="aboutrow"><button class="link" type="button" id="aboutopen">About this page</button></p>
 </main>
