@@ -120,3 +120,12 @@ test('the gauges show in the chosen order, and the chart buttons match',()=>{
  const order=['PPPN4','LTFN4','PINN4','SIGN4'],html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
  assert.deepEqual(Object.keys(GAUGES),order);assert.deepEqual([...html.matchAll(/<button[^>]*data-view="(\w+)"/g)].map(m=>m[1]),['all',...order]);
 });
+// Dec 27, 2026, 1 PM: Little Falls peaked at 9.69 ft the night before. The 8 AM forecast starts at 9.4 ft, for 1 PM, and falls from there.
+test('the first point of a falling forecast is never called the peak, before or after its time',()=>{
+ const at=Date.parse('2026-12-27T18:00:00Z'),z=t=>new Date(t).toISOString(),lf=(issuedAt,obs,fc)=>build({gauges:{LTFN4:{observed:obs,forecast:{issued:z(issuedAt),points:fc.map((v,i)=>[z(at+i*6*36e5),v])}}}},at+24*6e4).LTFN4;
+ const fall=Array.from({length:19},(_,i)=>[z(at-(18-i)*36e5),+(9.69-i*.015).toFixed(2)]),g=lf(at-5*36e5,fall,[9.4,9.2,9,8.8,9,9,9,9,9,9,9.1,9.1]);
+ assert.equal(g.crest,null);assert.equal(g.pk[1],9.2);
+ // Issued on the way up, the same first point is a real forecast peak, and stays one after its time.
+ const rise=Array.from({length:19},(_,i)=>[z(at-(18-i)*36e5),+(8.3+i*.06).toFixed(2)]),r=lf(at-5*36e5,rise,[9.4,9.2,9,8.8]);
+ assert.equal(r.crest[1],9.4);
+});

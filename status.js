@@ -58,6 +58,8 @@ export function build(d,now=Date.now()){
   // A river falling a little faster than forecast sits below the next forecast point. That point isn't a peak if the forecast was coming down to it all along.
   const from=g.issued?g.o.filter(p=>p[0]<=g.issued).at(-1):null;
   g.passed=!!g.pk&&!!g.now&&g.trend==='falling'&&g.pk===g.ahead[0]&&(g.pk[1]<=g.now[1]+.1||!!from&&[from,...g.f.filter(p=>p[0]<=g.now[0])].every(p=>p[1]>=g.pk[1]-.02));
+  // The forecast's own peak. A forecast issued while the river was already at or above its first point, and falling from there, has none: the river peaked before it.
+  g.crest=g.top&&!(from&&g.top===g.f[0]&&from[1]>=g.top[1]-.02)?g.top:null;
   g.over=!!(g.now&&g.top&&g.now[1]>g.top[1]+.02);       // Above its forecast peak.
   out[id]=g;
  }
@@ -136,7 +138,7 @@ export function roadRows(M,now=Date.now()){
   else if(was){k=0;o=was;t=`Reached, then fell below ${when(quarter(was))}`;note=`The river was at ${g.now[1].toFixed(2)} ft at ${when(g.now[0])}. It can still be flooded or closed.`}
   else if(e){k=1;o=e;t=`About ${when(quarter(e))} if it keeps rising`;note=`The official forecast stops short of this, at ${g.top[1].toFixed(1)} ft.`}
   else if(!g.ahead.length){k=2;o=lv;t='No forecast';note=`The river was at ${g.now[1].toFixed(2)} ft at ${when(g.now[0])}.`}   // Missing isn't the same as not expected.
-  else{k=3;o=lv;t='Not in the forecast';note=g.top?`${g.open&&g.top[0]===g.pk[0]?`The forecast ends at ${g.top[1].toFixed(1)} ft, still rising.`:`The forecast peaks at ${g.top[1].toFixed(1)} ft.`}${g.fast?' The river is running ahead of it.':''}`:''}
+  else{k=3;o=lv;t='Not in the forecast';note=g.top?`${g.open&&g.top[0]===g.pk[0]?`The forecast ends at ${g.top[1].toFixed(1)} ft, still rising.`:`The ${g.crest?'forecast peaks at':'highest forecast is'} ${g.top[1].toFixed(1)} ft.`}${g.fast?' The river is running ahead of it.':''}`:''}
   return{k,o,t,note,was:k===0&&!c.hit,name,what,lines,lv,id,at:g.at,until,early:e&&!c.at?e:null};
  });
  // A milder line about an area gives way once the river has reached the level of the line that replaces it.
