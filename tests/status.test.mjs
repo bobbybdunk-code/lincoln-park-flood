@@ -106,7 +106,7 @@ test('the status names Little Falls only when no closer Passaic gauge is at that
  assert.equal(see(levels(9.3,3.6,14.2,7.2)).o.tone,'orange');
 });
 test('a gauge that stops reporting is named, and never counts as no risk',()=>{const d=quiet();d.gauges.LTFN4.observed=[];const s=see(d);assert.equal(s.o.tone,'gray');assert.match(s.o.sub,/missing a current reading at Little Falls\. That doesn't mean there is no risk/)});
-test('minor flooding in Lincoln Park gives way to the widespread row from 9 ft, but only once it's reached',()=>{
+test('minor flooding in Lincoln Park gives way to the widespread row from 9 ft, but only once that level is reached',()=>{
  const has=(d,re)=>see(d).rows.some(r=>r.id==='LTFN4'&&re.test(r.what)&&r.k===0);
  assert.ok(has(levels(9.3,3.6,14.2,7.2),/^Minor flooding begins/));assert.ok(!has(levels(9.3,3.6,14.2,7.2),/widespread flooding and many/));
  const d=levels(13.7,11.4,20.5,9.5);assert.ok(!has(d,/^Minor flooding begins/));assert.ok(has(d,/widespread flooding and many/));
