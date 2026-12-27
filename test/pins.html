@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><title>Pin test</title><style>body{margin:0;background:#fff;font:700 16px sans-serif}div{display:flex;gap:10px}iframe{border:0}</style><body><div></div><script type="module">
+// Opens each gauge's box on the map in its own phone-sized frame. Read only.
+const c=new URLSearchParams(location.search).get('c'),wait=ms=>new Promise(r=>setTimeout(r,ms));localStorage.setItem('about','1');
+await Promise.all(['Pompton Plains','Little Falls','Pine Brook','Singac'].map(async at=>{
+ const f=document.createElement('iframe');f.width=390;f.height=844;f.src=`/bobbybdunk-code/lincoln-park-flood/${c}/index.html#map-card`;document.querySelector('div').append(f);const d=()=>f.contentDocument;
+ for(let k=0;k<80;k++){await wait(400);if(d()&&d().querySelectorAll('.glabel').length>=4)break}await wait(2500);
+ const w=f.contentWindow,b=d().querySelector(`.campin.both[alt*="${at}"],.campin.both[title*="${at}"]`);
+ if(b)b.click();else{const l=[...d().querySelectorAll('.glabel')].find(x=>x.textContent.startsWith(at)).getBoundingClientRect(),p=[...d().querySelectorAll('.leaflet-marks-pane path')].map(x=>[x,x.getBoundingClientRect()]).sort((a,b)=>Math.min(Math.hypot(a[1].x-l.right,a[1].y-l.y),Math.hypot(a[1].right-l.x,a[1].y-l.y))-Math.min(Math.hypot(b[1].x-l.right,b[1].y-l.y),Math.hypot(b[1].right-l.x,b[1].y-l.y)))[0];p[0].dispatchEvent(new w.MouseEvent('click',{bubbles:true,cancelable:true,view:w,clientX:p[1].x+9,clientY:p[1].y+9}))}
+ await wait(5000);const e=d().querySelector('.leaflet-popup-content');document.body.insertAdjacentHTML('beforeend',`<p>${at}: ${e?e.innerText.replace(/\s+/g,' '):'nothing opened'} [photo ${e?.querySelector('img')?.naturalWidth||'none'}, box ${e?.offsetHeight}/${e?.scrollHeight}, pins ${d().querySelectorAll('.campin').length}]</p>`);
+}));document.body.insertAdjacentHTML('beforeend','<p>All ready</p>');
+</script>
