@@ -128,7 +128,7 @@ function dams(){
   <p>${when(t)}${old?`, <b>${span(Date.now()-t)} old</b>`:''}. ${trend==='steady'?'Steady':`${p>0?'Up':'Down'} ${Math.round(Math.abs(p)*100)}% in 3 hours`}.${share&&share<1?` About ${Math.round(share*100)}% of the Pompton's water.`:''}</p>${top?`<p>${mine?'Highest this flood':'Highest, past 3 days'}: ${num(top[1])}, ${when(Date.parse(top[0]))}</p>`:''}${then}</li>`};
  const known=PAST.release;
  $('dams').innerHTML=`<h3 class="dh">Outflow below upstream dams ${tag('Observed')}</h3><ul>${Object.entries(DAMS).map(row).join('')}</ul>
- <p class="small"><b>This isn't an official dam announcement*</b></p>
+ <p class="small"><b>Note: the above data is not an official announcement of a dam release*</b></p>
  <p class="small soft">${was?`Dam releases in December 2023: ${known?`${esc(known.text)}${known.link?` <a href="${esc(known.link)}">Source</a>`:''}`:'not known'}. `:''}Cu ft/s is cubic feet of water a second. Shares are this page's math. USGS gauges: ${Object.values(DAMS).map(x=>`<a href="https://waterdata.usgs.gov/monitoring-location/USGS-${x.usgs}/">${esc(x.name)}</a>`).join(', ')}.</p>`;
 }
 

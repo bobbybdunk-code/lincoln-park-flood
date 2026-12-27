@@ -121,7 +121,7 @@ If the notices can't be loaded, the road lists say so.
 
 The Pompton at Pompton Plains peaked at 16,200. All are marked Approved by USGS. The rivers peak at different times, so the shares are a comparison of size, not exact parts of one total.
 
-The gauges can't show why a flow changed: a full reservoir spilling over looks the same as an opened gate. So the section says it isn't an official dam announcement, and never says that a release happened. The dams don't affect the overall status, the chart or the road list. The live share uses the same level-to-flow table as the If/Then rows. `track()` in `history.js` remembers each dam's highest flow in this flood.
+The gauges can't show why a flow changed: a full reservoir spilling over looks the same as an opened gate. So the section says its data is not an official announcement of a dam release, and never says that a release happened. The dams don't affect the overall status, the chart or the road list. The live share uses the same level-to-flow table as the If/Then rows. `track()` in `history.js` remembers each dam's highest flow in this flood.
 
 **Fast climbs.** The section opens by itself, with a yellow note, when outflow climbs fast below any of the three dams. `climbing()` in `status.js` needs all of these:
 
