@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>Road test</title><style>body{margin:0;background:#fff;display:flex;gap:10px}iframe{border:0}</style>
+<body><script type="module">
+// Shows the road lines on both backgrounds, and the box that opens from one. It never opens the report form.
+const q=new URLSearchParams(location.search),c=q.get('c'),wait=ms=>new Promise(r=>setTimeout(r,ms));localStorage.setItem('about','1');
+await Promise.all(['','street','box'].map(async v=>{
+ const f=document.createElement('iframe');f.width=430;f.height=880;f.src=`/bobbybdunk-code/lincoln-park-flood/${c}/index.html#${v==='box'?'outlook':'map-card'}`;document.body.append(f);
+ for(let i=0;i<60;i++){await wait(500);if(f.contentDocument?.querySelectorAll('.leaflet-marks-pane path').length>=4)break}
+ const d=f.contentDocument,w=f.contentWindow;await wait(1500);
+ if(v==='street')[...d.querySelectorAll('button')].find(b=>b.textContent==='Street map').click();
+ if(v==='box'){d.querySelector('[data-road]').click();await wait(3000);const p=[...d.querySelectorAll('.leaflet-overlay-pane path')].find(x=>x.getAttribute('stroke-width')==='26'),r=p.getBoundingClientRect();p.dispatchEvent(new w.MouseEvent('click',{bubbles:true,cancelable:true,view:w,clientX:r.x+r.width/2,clientY:r.y+r.height/2}))}
+}));
+await wait(4000);document.title='ready';document.body.insertAdjacentHTML('beforeend','<p>ready</p>');
+</script>
