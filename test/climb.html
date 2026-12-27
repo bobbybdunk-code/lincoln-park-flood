@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><title>Dam climb rule against past records</title><pre id="o" style="white-space:pre-wrap"></pre><script type="module">
+// Runs the page's own climb rule over public USGS records since October 2023. Read only. Open with ?c=<commit>.
+const c=new URLSearchParams(location.search).get('c'),R=`/bobbybdunk-code/lincoln-park-flood/${c}/`,{held}=await import(R+'feeds.js'),{climbing}=await import(R+'status.js'),{DAMS}=await import(R+'gauges.js');
+const o=document.querySelector('#o'),say=t=>o.textContent+=t+'\n',B='https://api.waterdata.usgs.gov/ogcapi/v0/collections/continuous/items?f=json&skipGeometry=true&limit=50000&properties=time,value&',H=36e5;
+const get=async(id,pc,a,b)=>{let u=`${B}monitoring_location_id=USGS-${id}&parameter_code=${pc}&time=${a}/${b}`,r=[],n=0;while(u&&n++<4){const x=await fetch(u);if(!x.ok)throw new Error(x.status);const j=await x.json();r.push(...j.features.map(f=>[Date.parse(f.properties.time),+f.properties.value]));u=j.links?.find(l=>l.rel==='next')?.href;if(j.features.length<50000)break}return r};
+const Y=[['2023-10-01T00:00:00Z','2024-09-30T23:59:59Z'],['2024-10-01T00:00:00Z','2025-09-30T23:59:59Z'],['2025-10-01T00:00:00Z','2026-12-27T23:59:59Z']],L=t=>new Date(t).toLocaleString('en-US',{timeZone:'America/New_York',year:'2-digit',month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'});
+const load=async(id,pc)=>{const m=new Map();for(const [a,b] of Y)for(const p of await get(id,pc,a,b))if(p[1]>=0&&p[1]<1e5)m.set(p[0],p[1]);return[...m].sort((a,b)=>a[0]-b[0])};
+try{
+const P=await load('01388500','00065'),near=t=>{const w=P.filter(p=>p[0]>=t-24*H&&p[0]<=t+72*H),m=w.reduce((x,p)=>!x||p[1]>x[1]?p:x,null),f=w.find(p=>p[1]>=16);return`Pompton peak ${m?.[1]} ft at ${m?L(m[0]):'?'}${f?`, flood stage ${((f[0]-t)/H).toFixed(1)} h later`:''}`};
+say(`Pompton ${P.length}`);const f=[];P.forEach((p,i)=>{if(p[1]>=16&&(!f.length||p[0]-f.at(-1)[1]>48*H))f.push([p[0],p[0]]);else if(p[1]>=16)f.at(-1)[1]=p[0]});say('Pompton at flood stage from: '+f.map(x=>L(x[0])).join(', '));
+const all=[];
+for(const id in DAMS){const a=await load(DAMS[id].usgs,'00060'),iso=a.map(p=>[new Date(p[0]).toISOString(),p[1]]),e=[];let j=0,n=0;
+ for(let i=0;i<a.length;i++){while(a[j][0]<a[i][0]-5.2*H)j++;const b=a[i][1];
+  // Cheap check first: skip readings that can't pass.
+  const base=Math.min(...a.slice(j,i+1).map(p=>p[1]));if(b-base<DAMS[id].fast)continue;
+  const x=climbing({[id]:{last:iso[i][0],held:held(iso.slice(j,i+1))}},a[i][0])[0];if(!x)continue;n++;
+  if(e.length&&a[i][0]-e.at(-1).end<24*H)e.at(-1).end=a[i][0];else e.push({t:a[i][0],end:a[i][0],x})}
+ say(`\n${DAMS[id].name}: ${a.length} readings, ${e.length} climbs`);for(const k of e){say(`  ${L(k.t)}, ${k.x.from} to ${k.x.to}, over ${((k.end-k.t)/H).toFixed(1)} h; ${near(k.t)}`);all.push(k)}}
+all.sort((a,b)=>a.t-b.t);const u=[];for(const k of all)if(!u.length||k.t-u.at(-1)>24*H)u.push(k.t);say(`\nSeparate times the section would have opened: ${u.length}`);for(const t of u)say(`  ${L(t)}; ${near(t)}`);
+}catch(e){say('Failed '+e.message)}
+say('\nAll ready');
+</script>
