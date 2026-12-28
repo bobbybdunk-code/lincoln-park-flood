@@ -153,6 +153,10 @@ Its "What's new" list is written by hand. When you change it, also change `NEWS`
 
 The status box and the welcome box link to the newest storm or road post from Lincoln Park Police. Nothing reads Facebook automatically. For a new post, change `POLICE` in `config.js`: the title, the link, when it was posted, and when the page should stop showing it. After that time, both places link to the department's page.
 
+## Sections switched off
+
+Two sections are hidden but still in the code: "What this page can't tell you" (`#limits`) and "Future assumptions" (`#future`). To bring one back, remove the word `hidden` from its `<section>` in `index.html`. For Future assumptions, also remove it from the "What-ifs" line in the welcome box. Their code still runs and is still tested, so they'll be up to date.
+
 ## Changing the page
 
 Browsers keep old copies of files. When you change any `.js` or `.css` file, change every `?v=` tag in `index.html` to a new value.
