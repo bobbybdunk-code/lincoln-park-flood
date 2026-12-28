@@ -101,7 +101,9 @@ function stamps(){
 function flowline(g,brief){
  const f=S.flowing(g);if(!f)return'Flow: no data';
  const n=v=>Math.round(v).toLocaleString('en-US'),step=Math.abs(f.rate)>=1000?100:10,off=Math.abs(f.t-(g.now?.[0]??0))>45*6e4?` at ${when(f.t)}`:'';
- return`Flow: <b>${n(f.v)} cu ft/s</b>${off}${!f.trend?'':f.trend==='steady'?', steady':brief?`, ${f.trend}`:`, ${f.rate>0?'up':'down'} ${n(Math.round(Math.abs(f.rate)/step)*step)} an hour`}`;
+ // Water backing up from downstream can cut the flow while the river stays high, so falling flow alone never reads as good news.
+ const but=f.trend==='falling'&&g.now&&g.trend!=='falling'?", but the level isn't falling":'';
+ return`Flow: <b>${n(f.v)} cu ft/s</b>${off}${!f.trend?'':f.trend==='steady'?', steady':brief?`, ${f.trend}`:`, ${f.rate>0?'up':'down'} ${n(Math.round(Math.abs(f.rate)/step)*step)} an hour`}${but}`;
 }
 function gauge(g){
  const was=$('cmpriver').checked?PAST.peak[g.id]:null,hi=was&&highest(g,flood);

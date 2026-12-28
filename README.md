@@ -113,7 +113,7 @@ If the notices can't be loaded, the road lists say so.
 
 ## River flow and the Ramapo at Mahwah
 
-Each river card shows the flow in cubic feet a second (`flowing()` in `status.js`) and how much it changed over the last hour. A change under 2% an hour reads "steady", because USGS rounds large flows. If the flow reading is more than 45 minutes apart from the level reading, the card gives its time. With no reading it says "no data".
+Each river card shows the flow in cubic feet a second (`flowing()` in `status.js`) and how much it changed over the last hour. A change under 2% an hour reads "steady", because USGS rounds large flows. If the flow reading is more than 45 minutes apart from the level reading, the card gives its time. With no reading it says "no data". When the flow is falling and the level isn't, the card says so, because backed-up water can cut the flow while the river stays high.
 
 "Upstream early look" is the Ramapo River at Mahwah (NOAA MAWN4, USGS 01387500; action 7.5, minor 8, moderate 9, major 12 ft). It's in `UPRIVER` in `gauges.js`, apart from `GAUGES`, so it never changes the flood status, roads, warnings, chart or map. The page makes no prediction for Lincoln Park from it.
 
