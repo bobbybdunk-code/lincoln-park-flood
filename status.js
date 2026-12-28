@@ -1,7 +1,7 @@
 // The rules: how a reading becomes a category, a trend, a road estimate and an overall flood status.
 // Nothing here touches the page, so tests can run it.
 import {DAMS,GAUGES,RANK,TONE,WORD} from './gauges.js';
-import {ROADS} from './roads.js';
+import {ROADS,TOWN} from './roads.js';
 import {H,when,part,listed,quarter} from './util.js';
 
 // A value older than this is treated as missing. River forecasts come out at least daily.
@@ -171,6 +171,30 @@ export function notices(official){
  const last=new Map();
  for(const n of [...official].sort((a,b)=>b.t-a.t)){const k=tidy(n.road);if(!last.has(k))last.set(k,n)}
  return[...last.values()];
+}
+// The same road name can belong to several towns: Montville has its own Two Bridges Road, and Pequannock its own Park Avenue.
+// Lincoln Park closes only its own roads, so its notices keep only the parts in town. If none of the road is in town, as with Route 23, every match stays.
+// Notices from anyone else, such as the county or 511NJ, keep every match.
+const EDGE=60,SCRAP=100,KX=111320*Math.cos(40.92*Math.PI/180),KY=111050;   // In meters: how far past the town line still counts, and the shortest cut-off end worth drawing.
+const gap=(a,b)=>Math.hypot((a[1]-b[1])*KX,(a[0]-b[0])*KY),along=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+export function inTown(p){
+ let inside=false,d=1e9;
+ TOWN.forEach((b,i)=>{
+  const a=TOWN.at(i-1),x=(p[1]-a[1])*KX,y=(p[0]-a[0])*KY,u=(b[1]-a[1])*KX,v=(b[0]-a[0])*KY;
+  if(a[0]>p[0]!==b[0]>p[0]&&p[1]<a[1]+(p[0]-a[0])*(b[1]-a[1])/(b[0]-a[0]))inside=!inside;
+  d=Math.min(d,gap(p,along(a,b,Math.max(0,Math.min(1,(x*u+y*v)/(u*u+v*v||1))))));
+ });
+ return inside||d<=EDGE;
+}
+export function ours(notice){
+ const all=notice.lines||[];if(!/\b(lincoln park|borough)\b/i.test(notice.source))return all;
+ const kept=all.flatMap(line=>{
+  if(line.every(inTown)&&line.length>1)return[line];   // Most local roads. A line that leaves town and comes back is rare enough to keep whole.
+  const fine=line.flatMap((p,i)=>{if(!i)return[p];const a=line[i-1],n=Math.ceil(gap(a,p)/20)||1;return Array.from({length:n},(_,k)=>along(a,p,(k+1)/n))});
+  const runs=[[]];for(const p of fine)if(inTown(p))runs.at(-1).push(p);else if(runs.at(-1).length)runs.push([]);
+  return runs.filter(r=>r.slice(1).reduce((n,p,i)=>n+gap(r[i],p),0)>=SCRAP);
+ });
+ return kept.length?kept:all;
 }
 // Matches notices to the listed roads. lead is the notice that decides for a road, and rule is what it says: closed, open or nothing.
 // An "open" notice only decides if it covers the whole road and the river hasn't come back up to the road's level since.

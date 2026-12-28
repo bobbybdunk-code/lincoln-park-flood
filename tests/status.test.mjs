@@ -4,10 +4,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {GAUGES} from '../gauges.js';
-import {ROADS} from '../roads.js';
+import {ROADS,TOWN} from '../roads.js';
 import {readFeeds,said} from '../feeds.js';
 import {CAMS,asOf} from '../cameras.js';
-import {active,blind,build,cat,gaps,jumpNote,jumps,listedAs,notices,overall,reopened,roadRows,settle,upcoming} from '../status.js';
+import {active,blind,build,cat,gaps,jumpNote,jumps,listedAs,notices,ours,overall,reopened,roadRows,settle,upcoming} from '../status.js';
 
 const flood=JSON.parse(readFileSync(new URL('./flood-dec-25.json',import.meta.url)));
 const NOW=Date.parse(flood.checkedAt),copy=()=>structuredClone(flood),H=36e5;
@@ -154,6 +154,27 @@ test('the newest notice wins',()=>{
  assert.equal(pickRow(judge([shut,open]),'Two Bridges').rule,'open');
  assert.equal(pickRow(judge([{...shut,t:NOW},open]),'Two Bridges').rule,'closed');
  assert.deepEqual(notices([shut,open]),[open]);
+});
+// Lines as the Census returned them on December 27, 2026, when a Lincoln Park closure also drew Montville's Two Bridges Road.
+const flip=a=>a.map(l=>l.map(([x,y])=>[y,x])),west=l=>Math.min(...l.flat().map(p=>p[1])),from=(lines,source='Lincoln Park Police')=>ours({source,lines});
+const MONTVILLE=[[-74.32197,40.91905],[-74.32605,40.91946],[-74.33039,40.92021],[-74.3329,40.92111],[-74.33518,40.92059],[-74.33818,40.92027],[-74.33964,40.92048],[-74.34077,40.92027],[-74.34277,40.92055]];
+const FAIRFIELD=[[-74.27389,40.88998],[-74.27412,40.89067],[-74.27405,40.89156],[-74.27307,40.89492],[-74.27276,40.89644],[-74.2728,40.89725]];
+const RIVER=[[-74.28769,40.90978],[-74.28643,40.90887],[-74.28563,40.90799],[-74.28414,40.90479],[-74.28368,40.9045],[-74.28232,40.90415],[-74.2816,40.90372],[-74.28041,40.90244],[-74.27911,40.8999],[-74.27789,40.89908]];
+test('a Lincoln Park closure never marks another town\'s road of the same name',()=>{
+ assert.deepEqual(from(flip([FAIRFIELD,MONTVILLE,RIVER])),flip([RIVER]));
+ const park=[[-74.29237,40.92475],[-74.29993,40.92393],[-74.30297,40.9246],[-74.30221,40.92589]],pequannock=[[-74.29362,40.95634],[-74.29986,40.95608]];
+ assert.deepEqual(from(flip([park,pequannock])),flip([park]));
+});
+test('a road that crosses the town line is cut there, and the rest stays whole',()=>{
+ const pine=[[-74.27241,40.91454],[-74.28769,40.90978],[-74.30242,40.91633],[-74.3187,40.9189],[-74.32197,40.91905]],one=flip([[...pine,...MONTVILLE.slice(1)]]),cut=from(one);
+ assert.equal(cut.length,1);assert.deepEqual(cut[0][0],one[0][0]);assert.ok(west(cut)>-74.3230&&west(cut)<-74.3205,west(cut));
+});
+test('a closure keeps every match when none of the road is in town, or when someone else announced it',()=>{
+ const rt23=flip([[[-74.26981,40.93891],[-74.26922,40.93625],[-74.26796,40.92174]]]),all=flip([MONTVILLE,RIVER]);
+ assert.deepEqual(from(rt23),rt23);
+ for(const s of ['Montville Police','511NJ','Morris County'])assert.deepEqual(from(all,s),all,s);
+ assert.deepEqual(from(all,'Borough of Lincoln Park'),flip([RIVER]));assert.deepEqual(ours({source:'Lincoln Park Police'}),[]);
+ assert.ok(TOWN.length>50);
 });
 test('a road only counts as reopened when the notice plainly says so',()=>{
  for(const s of ['Open','Reopened','re-opened.','Fully open','Now open'])assert.ok(reopened({status:s}),s);

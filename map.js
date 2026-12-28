@@ -3,7 +3,7 @@ import {REPORTS_URL} from './config.js';
 import {closeup} from './aerial.js';
 import {CAMS,asOf,feed,old as stale,taken} from './cameras.js';
 import {GAUGES,TONE,WORD} from './gauges.js';
-import {LIMIT,listedAs,notices,reopened} from './status.js';
+import {LIMIT,listedAs,notices,ours,reopened} from './status.js';
 import {$,ago,el,senderCode,when} from './util.js';
 import {go,phone} from './views.js';
 const LEAFLET='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/';
@@ -159,7 +159,7 @@ export function show(at){
 let heard=null;   // Runs after each load, so the road lists can put official notices first.
 async function refresh(){
  if(PREVIEW){if(!reports.length)reports=[{t:Date.now()-12*6e4,road:'Lincoln Blvd',kind:'deep',lat:40.9052,lon:-74.27644,line:[[40.90368,-74.27389],[40.90462,-74.2758],[40.9052,-74.27644],[40.90582,-74.27551],[40.90615,-74.27477],[40.90635,-74.27466]],sample:1},{t:Date.now()-41*6e4,road:'Comly Rd',kind:'water',lat:40.92621,lon:-74.30216,line:[[40.924,-74.30264],[40.92513,-74.30221],[40.92621,-74.30216],[40.92834,-74.3018],[40.92915,-74.30167]],sample:1}]}
- else if(REPORTS_URL)try{const d=await(await fetch(REPORTS_URL)).json();reports=d.reports||[];official=d.official||[];failed=false}catch{failed=true}
+ else if(REPORTS_URL)try{const d=await(await fetch(REPORTS_URL)).json();reports=d.reports||[];official=(d.official||[]).map(o=>({...o,lines:ours(o)}));failed=false}catch{failed=true}
  $('reperr').hidden=!failed;draw();list();heard?.();
 }
 // Messages show in the form while it's open, and above the map otherwise.

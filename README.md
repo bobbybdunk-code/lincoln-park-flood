@@ -107,6 +107,8 @@ Two sources can speak about a road: an official notice from the sheet, and the r
 3. **Reopened.** A notice with the status "Open" or "Reopened" takes the yellow line away and moves the road to the end of the list, with the gauge level still shown. It stops deciding if the river falls below the road's level and comes back up to it after the notice.
 4. **Only as far as it goes.** A notice for one road doesn't speak for a row that lists several. A reopening for one direction or one stretch doesn't clear the whole road. "One lane open" counts as a restriction, not as open.
 
+5. **Only in the right town.** Road names repeat: Montville has its own Two Bridges Road, and Pequannock its own Park Avenue. When Lincoln Park or its police announced a closure, `ours()` in `status.js` keeps only the parts of the road inside the borough, using the Census outline `TOWN` in `roads.js`. If none of the road is in the borough, as with Route 23, every match stays. Notices from anyone else keep every match, so check the map after adding one.
+
 If the notices can't be loaded, the road lists say so.
 
 ## Upstream dam gauges
