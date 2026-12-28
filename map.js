@@ -108,13 +108,13 @@ function draw(){
   for(const g of M?Object.values(M):[]){
    const old=!g.now||g.age>LIMIT.reading,tone=old?'gray':TONE[g.nc],right=g.id==='PINN4'||g.id==='LTFN4',wide=Math.min(300,innerWidth-120);
    // One pin for a gauge and its camera. A gauge with no camera close by is a plain dot.
-   (g.cam&&!g.camFar?L.marker(g.spot,{pane:'marks',alt:`${g.river} ${g.place}: gauge and camera`,title:`${g.river} ${g.place}`,icon:L.divIcon({className:'campin both',html:`<svg viewBox="0 0 36 50" width="36" height="50" aria-hidden="true">${PIN}<circle cx="18" cy="40" r="8" fill="${HEX[tone]}" stroke="#fff" stroke-width="3"/></svg>`,iconSize:[36,50],iconAnchor:[18,40],popupAnchor:[0,-38]})})
+   (g.cam?L.marker(g.spot,{pane:'marks',alt:`${g.river} ${g.place}: gauge and camera`,title:`${g.river} ${g.place}`,icon:L.divIcon({className:'campin both',html:`<svg viewBox="0 0 36 50" width="36" height="50" aria-hidden="true">${PIN}<circle cx="18" cy="40" r="8" fill="${HEX[tone]}" stroke="#fff" stroke-width="3"/></svg>`,iconSize:[36,50],iconAnchor:[18,40],popupAnchor:[0,-38]})})
     :L.circleMarker(g.spot,{radius:9,color:'#fff',weight:3,fillColor:HEX[tone],fillOpacity:1,pane:'marks'})).addTo(group)
     .bindTooltip(`${g.at} ${g.now?g.now[1].toFixed(1)+' ft':'no data'}`,{permanent:true,direction:right?'right':'left',offset:[right?10:-10,0],className:'glabel'})
     .bindPopup('',{minWidth:g.cam?wide:50,maxWidth:wide})
     .on('popupopen',e=>{
      // Filled in when it opens, so camera photos load only when someone looks. The box scrolls if it's taller than the map has room for.
-     e.popup.options.maxHeight=Math.max(230,$('map').clientHeight-(phone.matches?100:128)-(g.cam&&!g.camFar?28:0));
+     e.popup.options.maxHeight=Math.max(230,$('map').clientHeight-(phone.matches?100:128)-(g.cam?28:0));
      e.popup.setContent(about(M[g.id]||g,()=>e.popup.isOpen()&&e.popup.update()));
     });
   }

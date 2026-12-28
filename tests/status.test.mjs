@@ -203,4 +203,5 @@ test('a camera photo\'s time never reads as current when it is old or unknown',(
  assert.match(asOf(Date.now()-36e5),/^\*as of \d+(:\d\d)? [AP]M \w+$/);assert.match(asOf(Date.now()-3*36e5),/, an old photo$/);
  assert.equal(asOf(null),'*time not confirmed');assert.equal(asOf(undefined),'*checking the time');
 });
-test('a gauge whose closest camera is somewhere else says where',()=>{for(const g of Object.values(GAUGES)){const c=CAMS.find(c=>c.id===g.cam);if(c&&c.usgs!==g.usgs)assert.ok(g.camAt,g.at);if(g.camFar)assert.ok(c)}});
+test('a gauge whose closest camera is somewhere else says where',()=>{for(const g of Object.values(GAUGES)){const c=CAMS.find(c=>c.id===g.cam);if(c&&c.usgs!==g.usgs)assert.ok(g.camAt,g.at)}});
+test('no two gauges show the same camera',()=>{const a=Object.values(GAUGES).map(g=>g.cam).filter(Boolean);assert.equal(new Set(a).size,a.length);assert.equal(GAUGES.SIGN4.cam,undefined)});
