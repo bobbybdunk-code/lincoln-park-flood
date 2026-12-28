@@ -7,6 +7,7 @@ import * as OUT from './outlook.js';
 import * as CHART from './chart.js';
 import {PAST,SEED,against,highest,shown,track} from './history.js';
 import {CAMS,asOf,feed,old as stale,taken} from './cameras.js';
+import {NEWS,POLICE} from './config.js';
 import {phone} from './views.js';
 import {$,F,H,esc,ft,full,hm,icon,listed,pill,quarter,span,tag,when} from './util.js';
 
@@ -35,6 +36,12 @@ function status(d,M){
  $('head').textContent=o.head;$('sub').textContent=o.sub;$('act').textContent=o.act;
  const arrow={rising:'\u2191',falling:'\u2193',steady:'\u2192'};
  $('strip').innerHTML=Object.values(M).map(g=>{const old=!g.now||g.age>S.LIMIT.reading;return `<a href="#t${g.id}" data-jump="${g.id}"><span>${esc(g.at)}</span><b>${icon(old?'gray':TONE[g.nc],12)}${g.now?`${g.now[1].toFixed(1)} ft`:'No data'}</b><small>${old?g.now?'Old reading':'':`${arrow[g.trend]} ${g.trend}`}</small></a>`}).join('');
+}
+
+// The newest post from Lincoln Park Police, in the status box and the welcome box. An old post drops out by itself.
+function police(){
+ const on=Date.now()<Date.parse(POLICE.until);
+ for(const e of document.querySelectorAll('[data-police]'))e.innerHTML=on?`<a href="${esc(POLICE.link)}">${esc(POLICE.title)} from Lincoln Park Police</a> <span class="soft small">Posted ${when(Date.parse(POLICE.posted))}, on Facebook. <a href="${esc(POLICE.page)}">See all police posts</a></span>`:`<a href="${esc(POLICE.page)}">Updates from Lincoln Park Police</a> <span class="soft small">On Facebook.</span>`;
 }
 
 function warnings(d){
@@ -203,14 +210,14 @@ const clock=()=>{$('clock').textContent=F(Date.now(),{weekday:'short',month:'sho
 $('riverlist').onclick=e=>{const b=e.target.closest('[data-spot]'),c=e.target.closest('[data-feed]'),f=e.target.closest('[data-fold]');if(f)unfold(f.dataset.fold,!opened.has(f.dataset.fold));if(b)MAP.show(M[b.dataset.spot].spot);if(c)watch(c.dataset.feed)};
 // The levels in the phone's status box open that river's card.
 $('strip').onclick=e=>{const a=e.target.closest('[data-jump]');if(!a)return;e.preventDefault();unfold(a.dataset.jump,true);$(`t${a.dataset.jump}`).closest('.g').scrollIntoView({block:'start',behavior:'smooth'})};
-// The welcome box opens by itself once per browser. "About this page" opens it again. The current status stays at its top.
+// The welcome box opens by itself once per browser, and once more each time NEWS changes in config.js. "About this page" opens it again. The current status stays at its top.
 const about=$('about');
-let seen=false;try{seen=!!localStorage.getItem('about')}catch{}
-const done=()=>{try{localStorage.setItem('about','1')}catch{}about.close()};
+let seen=false;try{seen=localStorage.getItem('about')===NEWS}catch{}
+const done=()=>{try{localStorage.setItem('about',NEWS)}catch{}about.close()};
 about.oncancel=done;about.onclick=e=>{if(e.target===about)done()};$('aboutclose').onclick=done;
 $('aboutopen').onclick=()=>{about.showModal();about.querySelector('.in').scrollTop=0};
 if(!seen)about.showModal?.();
-clock();setInterval(clock,1e4);
+clock();setInterval(clock,1e4);police();setInterval(police,6e5);
 MAP.start(()=>{if(D)render()});OUT.start();CHART.start();load();weather();stamps();
 // Rivers and warnings every 5 minutes, weather every 15, and nothing while the page is in the background.
 setInterval(()=>document.hidden||load(),3e5);setInterval(()=>{if(!document.hidden){weather();stamps()}},9e5);

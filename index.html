@@ -12,10 +12,10 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="./styles.css?v=20261227d">
+<link rel="stylesheet" href="./styles.css?v=20261227e">
 <!-- Every ?v= tag on this page sets a file's version. Change them all together so browsers fetch new copies. -->
-<script type="importmap">{"imports":{"./feeds.js":"./feeds.js?v=20261227d","./gauges.js":"./gauges.js?v=20261227d","./util.js":"./util.js?v=20261227d","./status.js":"./status.js?v=20261227d","./roads.js":"./roads.js?v=20261227d","./config.js":"./config.js?v=20261227d","./map.js":"./map.js?v=20261227d","./aerial.js":"./aerial.js?v=20261227d","./cameras.js":"./cameras.js?v=20261227d","./outlook.js":"./outlook.js?v=20261227d","./chart.js":"./chart.js?v=20261227d","./history.js":"./history.js?v=20261227d","./views.js":"./views.js?v=20261227d"}}</script>
-<link rel="modulepreload" href="./dashboard.js?v=20261227d"><link rel="modulepreload" href="./feeds.js?v=20261227d"><link rel="modulepreload" href="./gauges.js?v=20261227d"><link rel="modulepreload" href="./util.js?v=20261227d"><link rel="modulepreload" href="./status.js?v=20261227d"><link rel="modulepreload" href="./roads.js?v=20261227d"><link rel="modulepreload" href="./config.js?v=20261227d"><link rel="modulepreload" href="./map.js?v=20261227d"><link rel="modulepreload" href="./aerial.js?v=20261227d"><link rel="modulepreload" href="./cameras.js?v=20261227d"><link rel="modulepreload" href="./outlook.js?v=20261227d"><link rel="modulepreload" href="./chart.js?v=20261227d"><link rel="modulepreload" href="./history.js?v=20261227d"><link rel="modulepreload" href="./views.js?v=20261227d">
+<script type="importmap">{"imports":{"./feeds.js":"./feeds.js?v=20261227e","./gauges.js":"./gauges.js?v=20261227e","./util.js":"./util.js?v=20261227e","./status.js":"./status.js?v=20261227e","./roads.js":"./roads.js?v=20261227e","./config.js":"./config.js?v=20261227e","./map.js":"./map.js?v=20261227e","./aerial.js":"./aerial.js?v=20261227e","./cameras.js":"./cameras.js?v=20261227e","./outlook.js":"./outlook.js?v=20261227e","./chart.js":"./chart.js?v=20261227e","./history.js":"./history.js?v=20261227e","./views.js":"./views.js?v=20261227e"}}</script>
+<link rel="modulepreload" href="./dashboard.js?v=20261227e"><link rel="modulepreload" href="./feeds.js?v=20261227e"><link rel="modulepreload" href="./gauges.js?v=20261227e"><link rel="modulepreload" href="./util.js?v=20261227e"><link rel="modulepreload" href="./status.js?v=20261227e"><link rel="modulepreload" href="./roads.js?v=20261227e"><link rel="modulepreload" href="./config.js?v=20261227e"><link rel="modulepreload" href="./map.js?v=20261227e"><link rel="modulepreload" href="./aerial.js?v=20261227e"><link rel="modulepreload" href="./cameras.js?v=20261227e"><link rel="modulepreload" href="./outlook.js?v=20261227e"><link rel="modulepreload" href="./chart.js?v=20261227e"><link rel="modulepreload" href="./history.js?v=20261227e"><link rel="modulepreload" href="./views.js?v=20261227e">
 </head>
 <body id="top" data-view="dash">
 <a class="skip" href="#main">Skip to the dashboard</a>
@@ -34,6 +34,7 @@
     <div id="strip" aria-label="River levels now"></div>
     <div class="do"><p id="act">Check the official warnings below.</p>
       <p class="towarn"><a href="#warnings">Read the official warnings</a></p>
+      <p class="police" data-police></p>
       <p>Never drive through water or around barricades. <span class="wide">Borough, police and National Weather Service</span><span class="ph">Official</span> instructions come before this page.</p>
       <p class="calls"><a href="tel:911"><b>911</b>Life in danger</a><a href="tel:+19736945533"><b>973-694-5533</b>Emergency line</a><a href="tel:+19736940401"><b>973-694-0401</b>Non-emergency</a></p></div>
   </section>
@@ -133,6 +134,7 @@
       <li><a href="https://www.facebook.com/groups/LPFloodTalk/">Lincoln Park, NJ. Flood&nbsp;Talk</a><span>*Note: See what your neighbors are posting locally. This is a private Facebook group, so you'll need to ask to join. These aren't official reports.</span></li></ul>
       <h3>Local updates</h3><ul class="links">
       <li><a href="https://lincolnpark.org/">Borough of Lincoln Park</a><span>Flood notices and borough news.</span></li>
+      <li><a href="https://www.facebook.com/LincolnParkPoliceDepartment">Lincoln Park Police</a><span>Road closures and storm updates, on Facebook.</span></li>
       <li><a href="https://lincolnpark.org/191/Emergency-Management">Lincoln Park Emergency Management</a><span>Who to contact, and storm guides.</span></li>
       <li><a href="https://www.511nj.org/">511NJ</a><span>State traffic and road closures.</span></li>
       <li><a href="https://www.firstenergycorp.com/outages_help/current_outages_maps/my-town.html/nj/Morris/Lincoln%20Park%20Borough">JCP&amp;L power outages</a><span>Report an outage or check on one.</span></li></ul></section>
@@ -156,6 +158,19 @@
   <div class="in">
     <h2 id="aboutt" tabindex="-1" autofocus>Welcome to the Lincoln Park, New&nbsp;Jersey Flood&nbsp;Dashboard</h2>
     <p><b>This page is unofficial and still a work in progress.</b> Always go by official warnings. If someone is in danger, <a href="tel:911">call 911</a>.</p>
+    <p class="police" data-police></p>
+    <h3>What's new</h3>
+    <p>Thanks for the feedback on the dashboard. Here's what was added this weekend.</p>
+    <ul>
+      <li><b>River cameras:</b> tap "River camera feed" on the dashboard to see the river at Pompton Plains or Little Falls. It's a new photo about every hour, not live video. More cameras are on the flood map.</li>
+      <li><b>Upstream dam gauges:</b> see how much water is flowing below the Charlotteburg, Pompton Lakes and Wanaque dams. The section opens by itself if outflow climbs fast. This is public USGS data, not an official announcement of a dam release.</li>
+      <li><b>Little Falls gauge:</b> added alongside Pompton Plains, Pine Brook and Singac, with levels, forecasts and warnings.</li>
+      <li><b>December 2023 comparison:</b> check one box to see how this flood compares with December 2023.</li>
+      <li><b>Road closure risk:</b> yellow lines on the map show roads that may close at the current river levels. These are estimates, not confirmed closures.</li>
+      <li><b>Sharper flood map:</b> clearer aerial photos, so it's easier to find your street.</li>
+      <li><b>Community page:</b> neighbor reports, emergency alert sign-ups and local links in one place.</li>
+      <li><b>Improvements:</b> widget optimization and user experience updates throughout, especially on phones, plus fixes to street flooding reports and a faulty rain gauge reading.</li>
+    </ul>
     <h3>Why I built it</h3>
     <p>Like a lot of you, I live in the flood zone. Every time the rivers come up, the info we need is spread across a bunch of different sites. I wanted one place that pulls it all together and shows what it likely means for us locally.</p>
     <h3>What you'll find</h3>
@@ -185,6 +200,6 @@
   <div class="end"><button class="btn" type="button" id="aboutclose">Continue to the page</button></div>
 </dialog>
 <noscript><p class="w">This page needs JavaScript. Check <a href="https://water.noaa.gov/gauges/pppn4">the Pompton River</a> and <a href="https://water.noaa.gov/gauges/sign4">the Passaic River</a> on the National Weather Service site.</p></noscript>
-<script type="module" src="./dashboard.js?v=20261227d"></script>
+<script type="module" src="./dashboard.js?v=20261227e"></script>
 </body>
 </html>

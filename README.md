@@ -147,6 +147,12 @@ A close match is expected, because this water flows into the Pompton and the sam
 
 The page opens with a short introduction the first time someone visits in a browser. It's the `<dialog id="about">` block in `index.html`. The current flood status is always its top bar. **About this page**, at the bottom of every view, opens it again.
 
+Its "What's new" list is written by hand. When you change it, also change `NEWS` in `config.js`, so the box opens once more for people who have already closed it.
+
+## Police updates
+
+The status box and the welcome box link to the newest storm or road post from Lincoln Park Police. Nothing reads Facebook automatically. For a new post, change `POLICE` in `config.js`: the title, the link, when it was posted, and when the page should stop showing it. After that time, both places link to the department's page.
+
 ## Changing the page
 
 Browsers keep old copies of files. When you change any `.js` or `.css` file, change every `?v=` tag in `index.html` to a new value.
