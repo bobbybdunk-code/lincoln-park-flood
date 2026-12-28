@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><title>Town line test</title><style>body{margin:0;background:#fff;font:700 17px sans-serif}p{margin:0;padding:8px;background:#ffe066}div{display:flex;gap:10px}section{width:630px}h1{font-size:18px;margin:6px}iframe{border:0}</style>
+<body><p>TEST. Two Bridges Road uses the raw Census lines that caused the mistake. The Park Avenue and Pine Brook Road closures are made up. Neither is real.</p><div></div><script type="module">
+// Gives the old page and the new page the same notices, to check that a closure stays inside Lincoln Park. Nothing is sent or saved.
+const q=new URLSearchParams(location.search),wait=ms=>new Promise(r=>setTimeout(r,ms)),H=36e5,now=Date.now();localStorage.setItem('about','2026-12-27');
+const f=a=>a.map(l=>l.map(([x,y])=>[y,x])),n=(road,h,lines)=>({road,status:'Closed',source:'Lincoln Park Police',link:'',t:now-h*H,lines:f(lines)});
+const feed={reports:[],official:[
+ n('Two Bridges Road',3,[[[-74.27273,40.89787],[-74.27241,40.89796]],[[-74.27789,40.89908],[-74.27691,40.89848],[-74.27552,40.89733],[-74.27493,40.89735],[-74.27273,40.89787]],[[-74.27385,40.89918],[-74.27354,40.89868],[-74.27273,40.89787]],[[-74.27273,40.89787],[-74.2728,40.89725]],[[-74.27385,40.89918],[-74.2729,40.89917]],[[-74.27389,40.88998],[-74.27412,40.89067],[-74.27405,40.89156],[-74.27307,40.89492],[-74.27276,40.89644],[-74.2728,40.89725]],[[-74.27789,40.89908],[-74.27658,40.89886],[-74.27471,40.89919],[-74.27385,40.89918]],[[-74.32197,40.91905],[-74.32605,40.91946],[-74.33039,40.92021],[-74.3329,40.92111],[-74.33518,40.92059],[-74.33818,40.92027],[-74.33964,40.92048],[-74.34077,40.92027],[-74.34277,40.92055]],[[-74.28769,40.90978],[-74.28643,40.90887],[-74.28563,40.90799],[-74.28414,40.90479],[-74.28368,40.9045],[-74.28232,40.90415],[-74.2816,40.90372],[-74.28041,40.90244],[-74.27911,40.8999],[-74.27789,40.89908]]]),
+ n('Park Avenue',2,[[[-74.29237,40.92475],[-74.29993,40.92393],[-74.30297,40.9246],[-74.30221,40.92589]],[[-74.29362,40.95634],[-74.29986,40.95608]]]),
+ ...(q.has('pine')?[n('Pine Brook Road',1,[[[-74.34422,40.92179],[-74.34272,40.92049],[-74.34221,40.91904],[-74.34255,40.91604],[-74.33973,40.90353],[-74.3406,40.90164],[-74.34082,40.89365],[-74.34237,40.88827]],[[-74.27241,40.91454],[-74.27577,40.91292],[-74.28146,40.91139],[-74.28156,40.9108],[-74.28327,40.90997],[-74.28769,40.90978],[-74.29893,40.91324],[-74.30242,40.91633],[-74.31265,40.91695],[-74.3187,40.9189],[-74.32197,40.91905]]])]:[])]};
+await Promise.all([['Live now',q.get('a')],['With the fix',q.get('c')]].map(async([t,c])=>{
+ const s=document.createElement('section');s.innerHTML=`<h1>${t}</h1>`;document.querySelector('div').append(s);
+ const f=document.createElement('iframe');f.width=630;f.height=860;f.src=`/bobbybdunk-code/lincoln-park-flood/${c}/index.html#map-card`;s.append(f);
+ for(let k=0;k<4000;k++){const w=f.contentWindow;if(w.location.href.includes(c)){const real=w.fetch.bind(w);w.fetch=(u,o)=>String(u).includes('script.google')?o?.method==='POST'?Promise.reject(new Error('test')):Promise.resolve(new w.Response(JSON.stringify(feed))):real(u,o);break}await wait(4)}
+ const d=()=>f.contentDocument;for(let k=0;k<60;k++){await wait(500);if(d().querySelectorAll('.g').length>=4&&d().querySelectorAll('.leaflet-marks-pane path').length>=4)break}
+ await wait(2000);[...d().querySelectorAll('button')].find(b=>b.textContent==='Whole area').click();
+ s.querySelector('h1').textContent+=`: ${[...d().querySelectorAll('.leaflet-marks-pane path,.leaflet-overlay-pane path')].filter(x=>x.getAttribute('stroke')==='#E02B3C').length} red lines`;
+}));
+await wait(3000);document.body.insertAdjacentHTML('beforeend','<p>All ready</p>');
+</script>
