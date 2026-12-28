@@ -1,0 +1,38 @@
+<!doctype html><meta charset="utf-8"><title>Beaver Dam Brook against the rivers</title><pre id="o" style="white-space:pre-wrap"></pre><script type="module">
+// Does Beaver Dam Brook crest before the rivers, and does its crest say how high they'll get? Public USGS records, read only.
+const o=document.querySelector('#o'),say=t=>o.textContent+=t+'\n',B='https://api.waterdata.usgs.gov/ogcapi/v0/collections/continuous/items?f=json&skipGeometry=true&limit=50000&properties=time,value&',H=36e5;
+const Y=[2020,2021,2022,2023,2024,2025,2026].map(y=>[`${y}-10-01T00:00:00Z`,y===2026?new Date().toISOString().slice(0,19)+'Z':`${y+1}-09-30T23:59:59Z`]);
+const get=async(id,a,b)=>{for(let n=0;n<3;n++){const x=await fetch(`${B}monitoring_location_id=USGS-${id}&parameter_code=00065&time=${a}/${b}`);if(x.ok)return(await x.json()).features.map(f=>[Date.parse(f.properties.time),+f.properties.value]);await new Promise(r=>setTimeout(r,2000))}say(`missing ${id} ${a}`);return[]};
+const load=async(id,lo,hi)=>{const m=new Map();for(const [a,b] of Y)for(const p of await get(id,a,b))if(p[1]>lo&&p[1]<hi)m.set(p[0],p[1]);const s=[...m].sort((a,b)=>a[0]-b[0]);say(`${id}: ${s.length} readings, ${L(s[0]?.[0])} to ${L(s.at(-1)?.[0])}`);return s};
+const L=t=>t?new Date(t).toLocaleString('en-US',{timeZone:'America/New_York',year:'2-digit',month:'numeric',day:'numeric',hour:'numeric'}):'none';
+const pear=(x,y)=>{const n=x.length,a=x.reduce((s,v)=>s+v)/n,b=y.reduce((s,v)=>s+v)/n;let p=0,q=0,r=0;x.forEach((v,i)=>{p+=(v-a)*(y[i]-b);q+=(v-a)**2;r+=(y[i]-b)**2});return p/Math.sqrt(q*r)},rank=x=>x.map(v=>x.filter(w=>w<v).length+(x.filter(w=>w===v).length+1)/2),sp=(x,y)=>pear(rank(x),rank(y));
+const med=a=>{const s=[...a].sort((x,y)=>x-y);return s.length?s[s.length>>1]:NaN},q=(a,f)=>{const s=[...a].sort((x,y)=>x-y);return s[Math.floor((s.length-1)*f)]};
+const at=(a,t)=>{let l=0,h=a.length;while(l<h){const m=l+h>>1;a[m][0]<t?l=m+1:h=m}return l},win=(a,s,e)=>a.slice(at(a,s),at(a,e+1));
+const top=(a,s,e)=>win(a,s,e).reduce((m,p)=>!m||p[1]>m[1]?p:m,null),low=(a,s,e)=>win(a,s,e).reduce((m,p)=>!m||p[1]<=m[1]?p:m,null);
+const crests=(a,min,w)=>a.filter(([t,v])=>v>=min).reduce((c,p)=>{const m=top(a,p[0]-w*H,p[0]+w*H);if(m[0]===p[0])c.push(p);return c},[]);
+// First time a gauge is 1 ft above its lowest level in the two days before its crest.
+const start=(a,c)=>{const b=low(a,c[0]-48*H,c[0]);return b&&c[1]-b[1]>=1?win(a,b[0],c[0]).find(p=>p[1]>=b[1]+1)?.[0]:null};
+try{
+const G={brook:await load('01388700',2,20),pompton:await load('01388500',5,30),mtview:await load('01388910',-5,40),falls:await load('01389500',-2,20),mahwah:await load('01387500',0,25)};
+const f=x=>x==null?'  ? ':(x>=0?'+':'')+x.toFixed(1);
+for(const [river,min,back,name] of [['pompton',12,60,'Pompton Plains crests of 12 ft or more (13 ft is near flood stage)'],['falls',6,120,'Little Falls crests of 6 ft or more (6.5 ft is near flood stage)']]){
+ say(`\n${name}`);const rows=[];
+ for(const c of crests(G[river],min,72)){
+  const b=top(G.brook,c[0]-back*H,c[0]+24*H),m=top(G.mahwah,c[0]-back*H,c[0]+24*H);if(!b)continue;
+  const s=start(G[river],c),sb=start(G.brook,b),sm=m&&start(G.mahwah,m);
+  const r={c,b,m,lead:(c[0]-b[0])/H,leadM:m?(c[0]-m[0])/H:null,on:s&&sb?(s-sb)/H:null,onM:s&&sm?(s-sm)/H:null};rows.push(r);
+  say(`${L(c[0])}  ${c[1].toFixed(2)} ft | brook ${b[1].toFixed(2)}, crest ${f(r.lead)} h before, rise began ${f(r.on)} h before | Mahwah ${m?m[1].toFixed(2):'?'}, crest ${f(r.leadM)} h before, rise ${f(r.onM)} h`)}
+ const v=rows.map(r=>r.c[1]),R=rows.filter(r=>r.m);
+ say(`n=${rows.length}. Brook crest height vs river: Pearson ${pear(rows.map(r=>r.b[1]),v).toFixed(2)}, rank ${sp(rows.map(r=>r.b[1]),v).toFixed(2)}. Mahwah: n=${R.length}, Pearson ${pear(R.map(r=>r.m[1]),R.map(r=>r.c[1])).toFixed(2)}, rank ${sp(R.map(r=>r.m[1]),R.map(r=>r.c[1])).toFixed(2)}`);
+ for(const [k,n] of [['lead','Brook crest lead'],['on','Brook rise lead'],['leadM','Mahwah crest lead'],['onM','Mahwah rise lead']]){const a=rows.map(r=>r[k]).filter(x=>x!=null);say(`${n}: median ${f(med(a))} h, middle half ${f(q(a,.25))} to ${f(q(a,.75))}, earlier in ${a.filter(x=>x>0).length} of ${a.length}`)}
+}
+say('\nBrook crests of 6 ft or more: what the rivers did (from 1 day before to 4 days after)');let own=0,all=0;
+for(const c of crests(G.brook,6,48)){const p=top(G.pompton,c[0]-24*H,c[0]+96*H),l=top(G.falls,c[0]-24*H,c[0]+96*H),m=top(G.mtview,c[0]-24*H,c[0]+96*H);all++;const only=p&&l&&p[1]<13&&l[1]<6.5;own+=only?1:0;say(`${L(c[0])}  ${c[1].toFixed(2)} ft | Pompton ${p?.[1].toFixed(2)} | Mountain View ${m?.[1].toFixed(2)} | Little Falls ${l?.[1].toFixed(2)}${only?'  BROOK ONLY':''}`)}
+say(`${own} of ${all} with neither river near flood stage`);
+// Is the brook held up by the river below it? Hourly levels when the brook is high.
+for(const [k,n] of [['mtview','Pompton at Mountain View'],['pompton','Pompton Plains'],['falls','Little Falls']]){const M=new Map(G[k]),x=[],y=[];for(const [t,v] of G.brook)if(v>=6&&t%H===0&&M.has(t)){x.push(v);y.push(M.get(t))}say(`Brook at 6 ft or more vs ${n}, same hour: n=${x.length}, Pearson ${pear(x,y).toFixed(2)}`)}
+say('\nThis flood, every 6 hours: brook / Pompton Plains / Mountain View / Little Falls');
+for(let t=Date.parse('2026-12-24T11:00:00Z');t<Date.now();t+=6*H)say(`${L(t)}  ${['brook','pompton','mtview','falls'].map(k=>top(G[k],t-.3*H,t+.3*H)?.[1].toFixed(2)??'?').join(' / ')}`);
+}catch(e){say('Failed '+e.message)}
+say('All ready');
+</script>
