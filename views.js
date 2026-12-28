@@ -1,7 +1,7 @@
 // On phones the page splits into four views with a bar at the bottom. The full road list is a fifth, opened from the dashboard. On wider screens everything shows at once and the links scroll.
 import {$,used} from './util.js';
 export const phone=matchMedia('(max-width:819px)');
-const VIEW={'#top':'dash','#warnings':'dash','#map-card':'map','#outlook':'outlook','#road-list':'roads','#community':'community','#reports':'community','#links':'community'};   // #reports still works for links people have already shared.
+const VIEW={'#top':'dash','#warnings':'dash','#map-card':'map','#outlook':'outlook','#road-list':'roads','#community':'community','#reports':'community','#links':'community','#studies':'community'};   // #reports still works for links people have already shared.
 const HOME={dash:'#top',map:'#map-card',outlook:'#outlook',community:'#community'};
 const NAMES={map:'Flood map opened',outlook:'Outlook opened',community:'Community opened',roads:'Full road list opened'};
 const links=()=>document.querySelectorAll('.top nav a');

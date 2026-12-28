@@ -14,7 +14,7 @@ Unofficial flood dashboard for Lincoln Park, NJ (07035). Shows official NWS warn
 - Rain and all four river levels on one timeline, and a card for each of the next three days
 - Roads and areas in the order they're expected to flood
 - A Future assumptions table: if this happens, then what, and why
-- A Community tab: neighbors' reports, official alert sign-ups, local links and the neighborhood Facebook group
+- A Community tab: neighbors' reports, official alert sign-ups, local links, the neighborhood Facebook group, and past flood studies (`#studies` opens that list directly)
 - A clear notice when readings are old, a gauge stops reporting, or a river runs ahead of its forecast
 
 ## Gauges
