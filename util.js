@@ -17,6 +17,8 @@ export const ft=v=>(Math.round(v*100)/100).toString();
 export const span=ms=>ms<H?`${Math.max(1,Math.round(ms/6e4))} min`:ms<48*H?`${(ms/H).toFixed(ms<10*H?1:0).replace('.0','')} hours`:`${Math.round(ms/864e5)} days`;
 export const ago=t=>{const m=Math.max(1,Math.round((Date.now()-t)/6e4));return m<60?`${m} min ago`:`${Math.round(m/60)} hr ago`};
 export const listed=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
+// Notes that someone opened or used something, for stats.js to count. Nothing here waits for that file, so the page works the same if it's off or an ad blocker stops it.
+export const used=name=>(globalThis.usage??=[]).push(name);
 // A small label that says where a value comes from: Observed, Forecast, Calculated, Modeled, Official, Community or Experimental.
 export const tag=t=>`<span class="tag ${t.toLowerCase()}">${t}</span>`;
 const SHAPE={gray:'<path d="M1 6h14v4H1Z"/>',green:'<circle cx="8" cy="8" r="7"/>',yellow:'<path d="M8 1 15.5 15H.5Z"/>',orange:'<path d="M8 0 16 8 8 16 0 8Z"/>',red:'<path d="M5 0h6l5 5v6l-5 5H5l-5-5V5Z"/>'};

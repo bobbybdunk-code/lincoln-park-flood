@@ -4,7 +4,7 @@ import {closeup} from './aerial.js';
 import {CAMS,asOf,feed,old as stale,taken} from './cameras.js';
 import {GAUGES,TONE,WORD} from './gauges.js';
 import {LIMIT,listedAs,notices,ours,reopened} from './status.js';
-import {$,ago,el,senderCode,when} from './util.js';
+import {$,ago,el,senderCode,when,used} from './util.js';
 import {go,phone} from './views.js';
 const LEAFLET='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/';
 const TIGER='https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Transportation/MapServer';
@@ -222,6 +222,7 @@ async function send(kind){
    if(r&&!r.ok){told=true;throw new Error(r.error||'The report wasn\'t accepted.')}
    if(!r&&!await landed(at,kind))throw new Error();
    if(r?.report)reports=[r.report,...reports];
+   used('Flooding report sent');
   }
   $('repform').hidden=true;chosen=null;pick.clearLayers();setPicking(false);draw();list();
   say(PREVIEW?'Preview only. Nothing was sent.':'Report sent. It shows in purple for 6 hours.','good');

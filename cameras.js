@@ -1,5 +1,5 @@
 import {LIMIT} from './status.js';
-import {ago,el,when} from './util.js';
+import {ago,el,used,when} from './util.js';
 // U.S. Geological Survey river cameras: one still photo an hour, free and public. Details: https://api.waterdata.usgs.gov/docs/nims
 const API='https://api.waterdata.usgs.gov/nims/v0/cameras?returnFields=camId,newestImageDT&siteId=',FILES='https://usgs-nims-images.s3.amazonaws.com/';
 export const CAMS=[
@@ -26,6 +26,7 @@ export const old=t=>t===null||!!t&&Date.now()-t>LIMIT.camera;
 export const asOf=t=>t===undefined?'*checking the time':t===null?'*time not confirmed':`*as of ${when(t)}${old(t)?', an old photo':''}`;
 // A camera's newest photo with its time. These are hourly photos, not video, and the words say so. fit runs whenever its size changes.
 export function feed(c,fit=()=>{}){
+ used('River camera opened');
  const time=el('p',{textContent:'Checking when this was taken\u2026'}),img=el('img',{alt:`Latest camera photo of the ${c.name}`}),full=el('a',{textContent:'Full-size photo',href:photo(c,0,'overlay'),target:'_blank',rel:'noopener'});
  const box=el('div',{className:'cam'},img,time,el('p',{},full,' and ',el('a',{href:`https://waterdata.usgs.gov/monitoring-location/USGS-${c.usgs}/`,textContent:`USGS site ${c.usgs}`,target:'_blank',rel:'noopener'})));
  img.onload=()=>fit();img.onerror=()=>{img.remove();time.textContent='The camera photo isn\'t loading. That doesn\'t mean the river is safe.';fit()};

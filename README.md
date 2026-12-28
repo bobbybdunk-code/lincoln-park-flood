@@ -192,6 +192,12 @@ The rain and river chart and the river cards each have a "Compare to recent majo
 - Beaver Dam Brook, storm drains and street flooding have no official forecast and aren't covered.
 - Road triggers haven't been checked by residents or the borough yet.
 
+## Visit counts
+
+Off until `STATS` in `config.js` has a [GoatCounter](https://www.goatcounter.com) code. Then `stats.js` counts visits to the live page, first visits from each browser, and how often people open the flood map, Outlook, Community, the full road list, a river camera or the police update, or send a report. It uses no cookies, and the "About this page" box says the page counts visits. GoatCounter counts someone again after 8 hours.
+
+Previews and tests never count. Open the live page once with `?skipcount` at the end of the address to leave out your own browser. If GoatCounter is down or blocked, the page works the same and that visit isn't counted.
+
 ## Files
 
 - `index.html`, `styles.css`: the page and its look
@@ -206,6 +212,7 @@ The rain and river chart and the river cards each have a "Compare to recent majo
 - `chart.js`: the rain and river timeline
 - `history.js`: the December 2023 flood, and how it's lined up with the one happening now
 - `views.js`: the four phone views (Dashboard, Flood map, Outlook, Community), the full road list that opens from the dashboard, and the bar at the bottom
+- `stats.js`: counts visits, once it's turned on
 - `util.js`: dates, icons and labels
 - `roads.js`: road triggers and road lines
 - `config.js`: the address of the report storage

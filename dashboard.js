@@ -9,7 +9,7 @@ import {PAST,SEED,against,highest,shown,track} from './history.js';
 import {CAMS,asOf,feed,old as stale,taken} from './cameras.js';
 import {NEWS,POLICE} from './config.js';
 import {phone} from './views.js';
-import {$,F,H,esc,ft,full,hm,icon,listed,pill,quarter,span,tag,when} from './util.js';
+import {$,F,H,esc,ft,full,hm,icon,listed,pill,quarter,span,tag,when,used} from './util.js';
 
 const NOTICES='https://forecast.weather.gov/showsigwx.php?warnzone=NJZ008&warncounty=NJC027&firewxzone=NJZ008&local_place1=Lincoln+Park+NJ&product1=Flood+Warning&lat=40.9243&lon=-74.3021';
 const official=g=>`https://water.noaa.gov/gauges/${g.id.toLowerCase()}`;
@@ -204,6 +204,7 @@ async function weather(){
  W=w;if(D)render();
 }
 $('damshow').onchange=dams;
+document.addEventListener('click',e=>{if(e.target.closest?.('[data-police] a'))used('Police update opened')});
 // The December 2023 comparison. The saved copy is read once, the first time either switch is turned on.
 for(const b of document.querySelectorAll('[data-compare]'))b.onchange=async()=>{if(D)render();if(memory===undefined){memory=null;memory=(await saved()).flood||null;if(D)render()}};
 const clock=()=>{$('clock').textContent=F(Date.now(),{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})};
