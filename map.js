@@ -3,7 +3,7 @@ import {REPORTS_URL} from './config.js';
 import {closeup} from './aerial.js';
 import {CAMS,asOf,feed,old as stale,taken} from './cameras.js';
 import {GAUGES,TONE,WORD} from './gauges.js';
-import {LIMIT,listedAs,notices,ours,reopened} from './status.js';
+import {LIMIT,flowing,listedAs,notices,ours,reopened} from './status.js';
 import {$,ago,el,senderCode,when,used} from './util.js';
 import {go,phone} from './views.js';
 const LEAFLET='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/';
@@ -82,7 +82,7 @@ function layer(name,key,fill){const k=JSON.stringify(key);if(drawn[name]===k)ret
 // What a gauge's box on the map says: its level, its camera's newest photo if it has one, its forecast, and where they come from.
 function about(g,fit){
  const c=CAMS.find(x=>x.id===g.cam),falls=g.now&&g.pk&&(g.now[1]>g.pk[1]+.02||g.passed)&&g.trend!=='rising';
- return pop(`${g.river} ${g.place}`,g.now?`${g.now[1].toFixed(2)} ft at ${when(g.now[0])}, ${g.trend}. ${WORD[g.nc]}.${g.age>LIMIT.reading?' This reading is old.':''}`:'No current reading. That doesn\'t mean there is no risk.',
+ return pop(`${g.river} ${g.place}`,g.now?`${g.now[1].toFixed(2)} ft at ${when(g.now[0])}, ${g.trend}. ${WORD[g.nc]}.${flowing(g)?` Flow: ${flowing(g).v.toLocaleString('en-US')} cu ft/s.`:''}${g.age>LIMIT.reading?' This reading is old.':''}`:'No current reading. That doesn\'t mean there is no risk.',
   ...(c?[camTitle(c,g.camAt),feed(c,fit)]:[]),
   g.pk?`${falls?'Highest forecast ahead':g.open?'Forecast':'Forecast peak'}: ${g.pk[1].toFixed(1)} ft at ${when(g.pk[0])}${g.open?', still rising when the forecast ends':''}.`:'No current forecast.',
   `Flood stage is ${g.st.minor} ft, and major flooding starts at ${g.st.major} ft.${g.down?' This gauge is downstream of Lincoln Park.':''}`,

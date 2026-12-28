@@ -1,7 +1,7 @@
 // Reads river levels, forecasts and warnings straight from USGS, NOAA and the National Weather Service.
 // readFeeds covers the rivers and warnings; readWeather covers rain. Used by the page in the browser and by scripts/update-data.mjs. If one source fails, its last good
 // values from `old` stay, with their old timestamps, so the page can flag them as old.
-import {DAMS,GAUGES} from './gauges.js';
+import {DAMS,GAUGES,UPRIVER} from './gauges.js';
 const LIVE={noaa:'https://api.water.noaa.gov/nwps/v1',usgs:'https://api.waterdata.usgs.gov/ogcapi/v1',nws:'https://api.weather.gov'};
 const HOURS=72;   // how much history to read
 const iso=t=>new Date(t).toISOString().replace(/\.\d+Z/,'Z');
@@ -19,10 +19,11 @@ const getter=({headers,tries=2,pause=1500,limit=15000})=>async url=>{
   throw err;
 };
 // One request covers several gauges, because USGS limits how many requests each household can make in an hour.
-async function usgs(get,base,sites,codes,from,to){
-  const j=await get(`${base.usgs}/collections/continuous/items?f=json&monitoring_location_id=${sites.map(s=>'USGS-'+s).join(',')}&parameter_code=${codes}&time=${iso(from)}/${iso(to)}&properties=monitoring_location_id,time,value&skipGeometry=true&limit=5000`);
-  const out=Object.fromEntries(sites.map(s=>[s,[]]));
-  for(const f of j.features){const p=f.properties,v=parseFloat(p.value);if(real(v))out[p.monitoring_location_id.slice(5)]?.push([iso(p.time),v])}
+// Readings come back by gauge, or by gauge and code ("01388500 00060") when `each` is on.
+async function usgs(get,base,sites,codes,from,to,each=false){
+  const j=await get(`${base.usgs}/collections/continuous/items?f=json&monitoring_location_id=${sites.map(s=>'USGS-'+s).join(',')}&parameter_code=${codes}&time=${iso(from)}/${iso(to)}&properties=monitoring_location_id,parameter_code,time,value&skipGeometry=true&limit=10000`);
+  const out=Object.fromEntries(sites.flatMap(s=>each?codes.split(',').map(c=>[`${s} ${c}`,[]]):[[s,[]]]));
+  for(const f of j.features){const p=f.properties,v=parseFloat(p.value);if(real(v))out[p.monitoring_location_id.slice(5)+(each?` ${p.parameter_code}`:'')]?.push([iso(p.time),v])}
   for(const s in out)out[s].sort((x,y)=>x[0]<y[0]?-1:1);
   return out;
 }
@@ -33,17 +34,19 @@ export const said=(text,part)=>new RegExp(`\\* ${part}\\.\\.\\.(.*?)(?= \\* [A-Z
 export async function readFeeds({old={},base=LIVE,...net}={}){
   const now=Date.now(),errors=[],gauges={},get=getter(net);
   const attempt=async(name,fn,last)=>{try{return await fn()}catch(e){errors.push(`${name}: ${e.message}`);return last}};
-  const levels=usgs(get,base,Object.values(GAUGES).map(g=>g.usgs),'00065',now-HOURS*36e5,now+36e5);levels.catch(()=>{});
-  const rivers=Object.entries(GAUGES).map(async([id,{usgs:site}])=>{
+  // Levels in feet and flow in cubic feet a second, in one request.
+  const all={...GAUGES,...UPRIVER},levels=usgs(get,base,Object.values(all).map(g=>g.usgs),'00065,00060',now-HOURS*36e5,now+36e5,true);levels.catch(()=>{});
+  const rivers=Object.entries(all).map(async([id,{usgs:site}])=>{
     const last=old.gauges?.[id]||{};
     const [observed,forecast]=await Promise.all([
-      attempt(`USGS ${id}`,async()=>{const a=(await levels)[site];if(!a.length)throw new Error('no readings');return a},last.observed||[]),
+      attempt(`USGS ${id}`,async()=>{const a=(await levels)[`${site} 00065`];if(!a.length)throw new Error('no readings');return a},last.observed||[]),
       attempt(`NOAA ${id}`,async()=>{
         const j=await get(`${base.noaa}/gauges/${id.toLowerCase()}/stageflow/forecast`);
         const points=(j.data||[]).map(p=>[iso(p.validTime),p.primary]).filter(p=>real(p[1]));
         if(!points.length)throw new Error('no forecast');return {issued:iso(j.issuedTime),points};
       },last.forecast||null)]);
-    gauges[id]={observed,forecast};
+    const flow=await levels.then(r=>r[`${site} 00060`].filter(p=>Date.parse(p[0])>now-6*36e5)).catch(()=>[]);   // Six hours is enough for the trend.
+    gauges[id]={observed,forecast,flow:flow.length?flow:last.flow||[]};
   });
   const warnings=attempt('NWS alerts',async()=>{
     // Morris County, its forecast zone, and Passaic County, which is the only place the Little Falls river warning is listed.

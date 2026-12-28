@@ -1,6 +1,6 @@
 // Loads the data, works out the status, and fills in the page. The rules are in status.js.
 import {readFeeds,readWeather,said} from './feeds.js';
-import {DAMS,GAUGES,TONE,WORD} from './gauges.js';
+import {DAMS,GAUGES,TONE,UPRIVER,WORD} from './gauges.js';
 import * as S from './status.js';
 import * as MAP from './map.js';
 import * as OUT from './outlook.js';
@@ -68,7 +68,8 @@ function post(g,was){
  s+=`<rect x="12" y="8" width="14" height="${Hh-16}" fill="#EEF4F8"/>`;
  for(let f=lo;f<hi;f+=step)s+=`<rect x="12" y="${Y(f+step/2)}" width="14" height="${Y(f)-Y(f+step/2)}" fill="#0A1420"/>`;
  if(now!=null)s+=`<rect x="12" y="${Y(now)}" width="14" height="${Hh-8-Y(now)}" fill="var(--accent)" opacity=".5"/><path d="M0 ${Y(now)}H27" stroke="var(--accent)" stroke-width="3"/>`;
- for(const [k,c] of [['action','--yellow'],['minor','--orange'],['moderate','--redtext'],['major','--redtext']])s+=`<path d="M28 ${Y(g.st[k])}h9" stroke="var(${c})" stroke-width="3"/><text x="41" y="${Y(g.st[k])+4.5}">${g.st[k]}</text>`;
+ let label=Infinity;   // Labels that would overlap move up, and their marks stay put.
+ for(const [k,c] of [['action','--yellow'],['minor','--orange'],['moderate','--redtext'],['major','--redtext']]){label=Math.min(Y(g.st[k])+4.5,label-13);s+=`<path d="M28 ${Y(g.st[k])}h9" stroke="var(${c})" stroke-width="3"/><text x="41" y="${label}">${g.st[k]}</text>`}
  if(was)s+=`<path d="M0 ${Y(was)}H38" stroke="var(--card)" stroke-width="6"/><path d="M0 ${Y(was)}H38" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 3"/>`;
  if(top!=null)s+=`<path d="M10 ${Y(top)}l-9 -5.5v11Z" fill="var(--ink)" stroke="var(--card)"/>`;
  return `<svg class="post" width="66" height="${Hh}" viewBox="0 0 66 ${Hh}" role="img" aria-label="${esc(g.at)}: ${now!=null?`water at ${ft(now)} feet`:'no reading'}${top!=null?`, highest forecast ${top.toFixed(1)} feet`:''}${was?`, December 2023 peak ${was} feet`:''}. Flood stage is ${g.st.minor} feet.">${s}</svg>`;
@@ -96,6 +97,12 @@ function stamps(){
   if(t&&was&&t!==was){for(const id of feeds.keys())if(GAUGES[id].cam===c.id)feeds.set(id,feed(c));slots()}
  });
 }
+// "Flow: 4,630 cu ft/s, up 400 an hour". The short form, for a folded card on a phone, gives the direction instead of the rate.
+function flowline(g,brief){
+ const f=S.flowing(g);if(!f)return'Flow: no data';
+ const n=v=>Math.round(v).toLocaleString('en-US'),step=Math.abs(f.rate)>=1000?100:10,off=Math.abs(f.t-(g.now?.[0]??0))>45*6e4?` at ${when(f.t)}`:'';
+ return`Flow: <b>${n(f.v)} cu ft/s</b>${off}${!f.trend?'':f.trend==='steady'?', steady':brief?`, ${f.trend}`:`, ${f.rate>0?'up':'down'} ${n(Math.round(Math.abs(f.rate)/step)*step)} an hour`}`;
+}
 function gauge(g){
  const was=$('cmpriver').checked?PAST.peak[g.id]:null,hi=was&&highest(g,flood);
  const n=g.now,p=g.crest&&g.pk&&g.crest[1]>g.pk[1]?g.crest:g.pk,past=n&&p&&p[0]<=n[0],pc=p&&S.cat(g,p[1]),old=n&&g.age>S.LIMIT.reading;
@@ -104,15 +111,15 @@ function gauge(g){
  const flags=[old?`This reading is ${span(g.age)} old.`:'',S.jumpNote(g.jumps),g.fast?`Running ahead of the forecast: ${ft(n[1])} ft at ${when(n[0])}, against ${ft(g.fast[1])} ft forecast for ${when(g.fast[0])}.`:g.over&&g.trend==='rising'?'Above its forecast peak and still rising.':'',g.again?`Forecast to rise again after ${when(g.again.from[0])}, to ${g.again.to[1].toFixed(1)} ft at ${when(g.again.to[0])}${g.again.open?', and still rising when the forecast ends':''}.`:'',g.issued&&Date.now()-g.issued>S.LIMIT.forecast?`The forecast is ${span(Date.now()-g.issued)} old.`:''].filter(Boolean);
  const ahead=p&&(past?'Forecast peak was':n&&(n[1]>p[1]+.02||g.passed)&&g.trend!=='rising'?'Highest forecast ahead':g.held||g.open?'Forecast to reach':'Forecast peak'),on=opened.has(g.id),name=`${esc(g.at)} <span>at ${esc(g.river)}</span>`;
  // On phones each river is a short row that opens the rest of its card. Warnings about the gauge show either way.
- const row=`<h3 class="fold"><button type="button" data-fold="${g.id}" aria-expanded="${on}"><span class="who">${name}</span><b class="num">${n?`${icon(old?'gray':TONE[g.nc],12)}${n[1].toFixed(2)} ft <svg width="13" height="13" viewBox="0 0 16 16" role="img" aria-label="${g.trend}"><path d="${arrow}" fill="currentColor"/></svg>`:'No data'}</b><span class="sum">${n?`${WORD[g.nc]}. `:'No reading doesn\'t mean no risk. '}${p?`${past?'Forecast peak was':'Forecast:'} ${p[1].toFixed(1)}&nbsp;ft, ${when(p[0]).replaceAll(' ','&nbsp;')}`:'No current forecast'}${was?`<br>December 2023 peak: ${was[1].toFixed(2)}&nbsp;ft`:''}</span></button></h3>`;
+ const row=`<h3 class="fold"><button type="button" data-fold="${g.id}" aria-expanded="${on}"><span class="who">${name}</span><b class="num">${n?`${icon(old?'gray':TONE[g.nc],12)}${n[1].toFixed(2)} ft <svg width="13" height="13" viewBox="0 0 16 16" role="img" aria-label="${g.trend}"><path d="${arrow}" fill="currentColor"/></svg>`:'No data'}</b><span class="sum">${n?`${WORD[g.nc]}. `:'No reading doesn\'t mean no risk. '}${p?`${past?'Forecast peak was':'Forecast:'} ${p[1].toFixed(1)}&nbsp;ft, ${when(p[0]).replaceAll(' ','&nbsp;')}`:'No current forecast'}${was?`<br>December 2023 peak: ${was[1].toFixed(2)}&nbsp;ft`:''}<br>${flowline(g,true)}</span></button></h3>`;
  return `<article class="g${on?' open':''}">${row}${camrow(g,'low')}${post(g,was?.[1])}<div><h3 class="wide">${name}</h3>${camrow(g,'wide')}
  <p class="lvl"><b>${n?n[1].toFixed(2):'No data'}</b>${n?' ft':''}</p>
- ${n?`<p class="trend"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="${arrow}" fill="currentColor"/></svg>${g.trend==='steady'?'Steady':`${g.trend==='rising'?'Rising':'Falling'} ${Math.abs(g.rate).toFixed(2)} ft/hr`}</p>${pill(TONE[g.nc],WORD[g.nc])}<p class="soft small">${tag('Observed')} ${when(n[0])}</p>`:'<p class="soft small">No reading doesn\'t mean no risk.</p>'}
+ ${n?`<p class="trend"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="${arrow}" fill="currentColor"/></svg>${g.trend==='steady'?'Steady':`${g.trend==='rising'?'Rising':'Falling'} ${Math.abs(g.rate).toFixed(2)} ft/hr`}</p><p class="flow">${flowline(g)}</p>${pill(TONE[g.nc],WORD[g.nc])}<p class="soft small">${tag('Observed')} ${when(n[0])}</p>`:'<p class="soft small">No reading doesn\'t mean no risk.</p>'}
  <p class="pk">${p?`<b>${ahead} ${p[1].toFixed(1)}&nbsp;ft</b>, ${when(p[0]).replaceAll(' ','&nbsp;')}${past||p!==g.pk?'':g.open?', still rising when the forecast ends':g.held?', and still that high when the forecast ends':''}<br><span class="soft small">${tag('Forecast')} ${WORD[pc]}</span>`:'<b>No current forecast</b>'}</p>${was?`<p class="pk was"><svg width="24" height="8" aria-hidden="true"><path d="M0 4h24" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 3"/></svg> <b>December 2023 peak ${was[1].toFixed(2)}&nbsp;ft</b><br>${hi?`${flood?'Highest this flood':'Highest, past 3 days or forecast'}: ${shown(hi)}&nbsp;ft, ${against(hi.v,was[1]).toLowerCase()} ${tag(hi.tag)}`:'No current level to compare.'}</p>`:''}</div>
  ${g.cam?`<div class="camslot" data-slot="${g.id}"></div>`:''}${flags.map(f=>`<div class="flag">${esc(f)}</div>`).join('')}
  <details id="t${g.id}"><summary>Forecast and stages</summary>${p?`<p class="small"><b>Forecast confidence: ${conf[0]}.</b> This page's judgment, because ${esc(conf[1])}. Issued ${full(g.issued)}.</p>`:''}
  <table><tr><th>Time</th><th>Level</th><th>Category</th></tr>${g.ahead.map(x=>`<tr><td>${when(x[0])}</td><td>${x[1].toFixed(1)} ft</td><td>${WORD[S.cat(g,x[1])]}</td></tr>`).join('')}</table>
- <p class="small soft">Near flood stage ${g.st.action} ft, minor ${g.st.minor}, moderate ${g.st.moderate}, major ${g.st.major}. NOAA gauge ${g.id}, USGS ${g.usgs}. <a href="${official(g)}">Official gauge page</a></p><button type="button" class="link" data-spot="${g.id}">Show on the map</button></details></article>`;
+ <p class="small soft">Near flood stage ${g.st.action} ft, minor ${g.st.minor}, moderate ${g.st.moderate}, major ${g.st.major}. NOAA gauge ${g.id}, USGS ${g.usgs}. <a href="${official(g)}">Official gauge page</a></p>${GAUGES[g.id]?`<button type="button" class="link" data-spot="${g.id}">Show on the map</button>`:''}</details></article>`;
 }
 
 // How much water is passing just below each upstream dam. It shows when someone turns it on, and never changes the flood status.
@@ -123,7 +130,7 @@ function dams(){
  const now=Date.now(),fast=S.climbing(W?.dams,now),note=$('damfast'),said=fast.map(x=>`Outflow below ${x.name} is climbing fast: ${Math.round(x.from).toLocaleString('en-US')} to ${Math.round(x.to).toLocaleString('en-US')} cu ft/s in 3 hours, as of ${when(x.t)}.`).join(' ');
  for(const x of fast){if(now-(climbs.get(x.id)??-Infinity)>3*H)$('damshow').checked=true;climbs.set(x.id,now)}
  note.hidden=!said;if(note.dataset.said!==said){note.dataset.said=said;note.textContent=said&&`${said}*`}
- const on=$('damshow').checked,was=$('cmpriver').checked,P=M?.PPPN4,pompton=P?.now&&P.age<=S.LIMIT.reading?OUT.flow(P.now[1]):null,num=v=>Math.round(v).toLocaleString('en-US');
+ const on=$('damshow').checked,was=$('cmpriver').checked,P=M?.PPPN4,measured=S.flowing(P),pompton=measured&&now-measured.t<=S.LIMIT.reading?measured.v:P?.now&&P.age<=S.LIMIT.reading?OUT.flow(P.now[1]):null,num=v=>Math.round(v).toLocaleString('en-US');
  $('damfoot').hidden=!on&&!said;$('damfoot').querySelector('a').href=`https://waterdata.usgs.gov/monitoring-location/USGS-${DAMS[fast[0]?.id||'DAM'].usgs}/`;
  $('dams').hidden=!on;if(!on)return;
  const row=([id,x])=>{
@@ -173,7 +180,7 @@ function next(M,W,rows){
 function sources(d,M,W){
  const row=(url,name,t,limit,word='')=>{const at=Date.parse(t)||(Number.isFinite(t)?t:0),ok=at&&Date.now()-at<=limit;return `<tr><td><a href="${url}">${esc(name)}</a></td><td>${at?word+full(at):'No data'}</td><td>${pill(ok?'green':'gray',ok?'Current':at?'Old':'Missing')}</td></tr>`};
  const u='https://waterdata.usgs.gov/monitoring-location/USGS-';
- $('sources').innerHTML=`<table><tr><th>Source</th><th>Latest</th><th>Status</th></tr>${Object.values(M).map(g=>row(`${u}${g.usgs}/`,`USGS level, ${g.at}`,g.now?.[0],S.LIMIT.reading)+row(official(g),`NWS river forecast, ${g.at}`,g.issued,S.LIMIT.forecast,'Issued ')).join('')}${row('https://www.weather.gov/phi','NWS warnings',d.alerts?.checkedAt,S.LIMIT.warnings,'Checked ')}${W?row(`${u}405529074180901/`,'USGS rain gauge, Lincoln Park',W.rain?.last,3*H)+row('https://forecast.weather.gov/MapClick.php?lat=40.9243&lon=-74.3021','NWS weather forecast',W.forecast?.updated,24*H,'Updated ')+row('https://www.weather.gov/wrh/timeseries?site=KCDW','NWS weather station, Caldwell airport',W.now?.at,3*H)+Object.entries(DAMS).map(([id,x])=>row(`${u}${x.usgs}/`,`USGS flow below the dam, ${x.name}`,W.dams?.[id]?.last,3*H)).join(''):''}</table>`;
+ $('sources').innerHTML=`<table><tr><th>Source</th><th>Latest</th><th>Status</th></tr>${Object.values({...M,...S.build(d,Date.now(),UPRIVER)}).map(g=>row(`${u}${g.usgs}/`,`USGS level and flow, ${g.at}`,g.now?.[0],S.LIMIT.reading)+row(official(g),`NWS river forecast, ${g.at}`,g.issued,S.LIMIT.forecast,'Issued ')).join('')}${row('https://www.weather.gov/phi','NWS warnings',d.alerts?.checkedAt,S.LIMIT.warnings,'Checked ')}${W?row(`${u}405529074180901/`,'USGS rain gauge, Lincoln Park',W.rain?.last,3*H)+row('https://forecast.weather.gov/MapClick.php?lat=40.9243&lon=-74.3021','NWS weather forecast',W.forecast?.updated,24*H,'Updated ')+row('https://www.weather.gov/wrh/timeseries?site=KCDW','NWS weather station, Caldwell airport',W.now?.at,3*H)+Object.entries(DAMS).map(([id,x])=>row(`${u}${x.usgs}/`,`USGS flow below the dam, ${x.name}`,W.dams?.[id]?.last,3*H)).join(''):''}</table>`;
 }
 
 let D=null,M=null,W=null,broke=0,flood=null,memory;   // memory: this flood's start and highest levels, from the saved copy.
@@ -182,7 +189,8 @@ function render(){
  const open=[...document.querySelectorAll('details[id][open]')].map(e=>e.id);
  // Each part is drawn on its own, so a fault in one can't blank the rest. The yellow bar says when a part is missing.
  broke=0;const part=f=>{try{return f()}catch(e){broke++;console.error(e)}};
- part(()=>status(D,M));part(()=>warnings(D));part(()=>{$('riverlist').innerHTML=Object.values(M).map(gauge).join('');slots()});part(dams);
+ part(()=>status(D,M));part(()=>warnings(D));part(()=>{$('riverlist').innerHTML=Object.values(M).map(gauge).join('');slots()});
+ part(()=>{$('upriver').innerHTML=`<h3 class="dh">Upstream early look</h3><p class="small soft">The Ramapo flows into the Pompton, so this gauge is upstream of Lincoln Park. It doesn't change the flood status on this page.</p>${Object.values(S.build(D,Date.now(),UPRIVER)).map(gauge).join('')}`});part(dams);
  const rows=part(()=>roads(M))||[];
  part(()=>next(M,W,rows));part(()=>MAP.update(M,rows));part(()=>OUT.update({M,W,rows}));part(()=>CHART.update({M,W,flood}));part(()=>sources(D,M,W));part(()=>fresh(D,M));
  open.forEach(i=>$(i)&&($(i).open=true));
@@ -194,7 +202,7 @@ async function load(){
  if(busy)return;busy=true;
  try{
   const d=await readFeeds({old:D||{}});
-  if(!D&&d.errors.length){const s=await saved();for(const id in d.gauges){const g=d.gauges[id],o=s.gauges?.[id]||{};if(!g.observed.length)g.observed=o.observed||[];g.forecast??=o.forecast||null}d.alerts??=s.alerts||null}
+  if(!D&&d.errors.length){const s=await saved();for(const id in d.gauges){const g=d.gauges[id],o=s.gauges?.[id]||{};if(!g.observed.length)g.observed=o.observed||[];if(!g.flow.length)g.flow=o.flow||[];g.forecast??=o.forecast||null}d.alerts??=s.alerts||null}
   D=d;last=Date.now();render();
  }finally{busy=false}
 }
@@ -208,7 +216,7 @@ document.addEventListener('click',e=>{if(e.target.closest?.('[data-police] a'))u
 // The December 2023 comparison. The saved copy is read once, the first time either switch is turned on.
 for(const b of document.querySelectorAll('[data-compare]'))b.onchange=async()=>{if(D)render();if(memory===undefined){memory=null;memory=(await saved()).flood||null;if(D)render()}};
 const clock=()=>{$('clock').textContent=F(Date.now(),{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})};
-$('riverlist').onclick=e=>{const b=e.target.closest('[data-spot]'),c=e.target.closest('[data-feed]'),f=e.target.closest('[data-fold]');if(f)unfold(f.dataset.fold,!opened.has(f.dataset.fold));if(b)MAP.show(M[b.dataset.spot].spot);if(c)watch(c.dataset.feed)};
+$('riverlist').onclick=$('upriver').onclick=e=>{const b=e.target.closest('[data-spot]'),c=e.target.closest('[data-feed]'),f=e.target.closest('[data-fold]');if(f)unfold(f.dataset.fold,!opened.has(f.dataset.fold));if(b)MAP.show(M[b.dataset.spot].spot);if(c)watch(c.dataset.feed)};
 // The levels in the phone's status box open that river's card.
 $('strip').onclick=e=>{const a=e.target.closest('[data-jump]');if(!a)return;e.preventDefault();unfold(a.dataset.jump,true);$(`t${a.dataset.jump}`).closest('.g').scrollIntoView({block:'start',behavior:'smooth'})};
 // The welcome box opens by itself once per browser, and once more each time NEWS changes in config.js. "About this page" opens it again. The current status stays at its top.

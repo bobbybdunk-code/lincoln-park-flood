@@ -42,10 +42,10 @@ export function climbing(dams,now=Date.now()){
 }
 
 // One object for each gauge: readings, forecast, trend, peaks and categories.
-export function build(d,now=Date.now()){
+export function build(d,now=Date.now(),set=GAUGES){
  const out={};
- for(const id in GAUGES){
-  const r=d.gauges?.[id]||{},g={id,...GAUGES[id],o:pts(r.observed),f:pts(r.forecast?.points),issued:Date.parse(r.forecast?.issued)||null};
+ for(const id in set){
+  const r=d.gauges?.[id]||{},g={id,...set[id],o:pts(r.observed),w:pts(r.flow),f:pts(r.forecast?.points),issued:Date.parse(r.forecast?.issued)||null};
   g.now=g.o.at(-1)||null;g.rate=0;g.jumps=jumps(g.o);
   if(g.now){
    const b=g.o.filter(p=>p[0]<=g.now[0]-H).at(-1);
@@ -77,6 +77,12 @@ export function build(d,now=Date.now()){
  return out;
 }
 
+// The water passing a gauge in cubic feet a second, and how fast that's changing. Under 2% an hour counts as steady, because USGS rounds large flows.
+export function flowing(g){
+ const n=g?.w?.at(-1);if(!n)return null;
+ const b=g.w.filter(p=>p[0]<=n[0]-H).at(-1),rate=b&&n[0]-b[0]<=1.5*H?(n[1]-b[1])/((n[0]-b[0])/H):null;
+ return{t:n[0],v:n[1],rate,trend:rate===null?null:Math.abs(rate)<n[1]*.02?'steady':rate>0?'rising':'falling'};
+}
 // When the river reached a level, or when the forecast says it will.
 export function cross(g,lv){
  const o=g.o;

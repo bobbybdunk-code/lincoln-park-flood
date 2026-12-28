@@ -8,7 +8,7 @@ Unofficial flood dashboard for Lincoln Park, NJ (07035). Shows official NWS warn
 
 - One overall status: red, orange, yellow, green, or gray when it can't be confirmed
 - Active flood warnings, in the National Weather Service's own words
-- Measured level, trend and forecast peak at four gauges, and an option to see the flow below three upstream dams
+- Measured level, flow, trend and forecast peak at four gauges, an early look at the Ramapo River upstream, and an option to see the flow below three upstream dams
 - A flood map: NWS flood maps for the current or peak level, gauges, roads at risk of closing, closures and neighbors' reports, each on its own switch
 - Weather now, rain in the past 72 hours, rain forecast and radar
 - Rain and all four river levels on one timeline, and a card for each of the next three days
@@ -32,7 +32,7 @@ Little Falls is downstream of Lincoln Park. It counts toward the overall status 
 
 | Data | Source |
 |---|---|
-| Measured levels | USGS Water Data API |
+| Measured levels and flow | USGS Water Data API, one request for both |
 | River forecasts | NOAA National Water Prediction Service API |
 | Warnings | National Weather Service API |
 | Road triggers | NWS flood impact statements for each gauge |
@@ -110,6 +110,14 @@ Two sources can speak about a road: an official notice from the sheet, and the r
 5. **Only in the right town.** Road names repeat: Montville has its own Two Bridges Road, and Pequannock its own Park Avenue. When Lincoln Park or its police announced a closure, `ours()` in `status.js` keeps only the parts of the road inside the borough, using the Census outline `TOWN` in `roads.js`. If none of the road is in the borough, as with Route 23, every match stays. Notices from anyone else keep every match, so check the map after adding one.
 
 If the notices can't be loaded, the road lists say so.
+
+## River flow and the Ramapo at Mahwah
+
+Each river card shows the flow in cubic feet a second (`flowing()` in `status.js`) and how much it changed over the last hour. A change under 2% an hour reads "steady", because USGS rounds large flows. If the flow reading is more than 45 minutes apart from the level reading, the card gives its time. With no reading it says "no data".
+
+"Upstream early look" is the Ramapo River at Mahwah (NOAA MAWN4, USGS 01387500; action 7.5, minor 8, moderate 9, major 12 ft). It's in `UPRIVER` in `gauges.js`, apart from `GAUGES`, so it never changes the flood status, roads, warnings, chart or map. The page makes no prediction for Lincoln Park from it.
+
+The dam section's share of the Pompton's water uses the measured flow at Pompton Plains, and the flow scale on the NWS forecast chart when that reading is missing or old.
 
 ## Upstream dam gauges
 

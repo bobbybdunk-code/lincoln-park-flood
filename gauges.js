@@ -9,6 +9,10 @@ export const GAUGES={
  PINN4:{river:'Passaic River',short:'Passaic, Pine Brook',place:'at Pine Brook',nws:/Passaic River at Pine Brook/i,spot:[40.8625,-74.32167],at:'Pine Brook',usgs:'01381900',color:'--r3',st:{action:18,minor:19,moderate:20,major:21}},
  SIGN4:{river:'Passaic River',short:'Passaic, Singac',place:'above Singac',nws:/Passaic River above Singac/i,spot:[40.89444,-74.26611],at:'Singac',usgs:'01389010',color:'--r2',st:{action:7,minor:8.5,moderate:10,major:12}}
 };
+// A gauge upstream of town, for an early look at water on its way. It never affects the flood status, roads, chart or map.
+export const UPRIVER={
+ MAWN4:{river:'Ramapo River',short:'Ramapo, Mahwah',place:'at Mahwah',at:'Mahwah',usgs:'01387500',st:{action:7.5,minor:8,moderate:9,major:12}}
+};
 // Gauges just below dams on the rivers that feed the Pompton. They measure flow in cubic feet a second and don't affect the flood status.
 // `fast` is the climb over three hours that opens the dam section by itself. README, "Upstream dam gauges", says how it was picked.
 export const DAMS={
