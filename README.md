@@ -194,7 +194,7 @@ The rain and river chart and the river cards each have a "Compare to recent majo
 
 ## Visit counts
 
-Off until `STATS` in `config.js` has a [GoatCounter](https://www.goatcounter.com) code. Then `stats.js` counts visits to the live page, first visits from each browser, and how often people open the flood map, Outlook, Community, the full road list, a river camera or the police update, or send a report. It uses no cookies, and the "About this page" box says the page counts visits. GoatCounter counts someone again after 8 hours.
+On since December 28, 2026, with the [GoatCounter](https://www.goatcounter.com) code in `STATS` in `config.js`. Emptying `STATS` turns it off. `stats.js` counts visits to the live page, first visits from each browser, and how often people open the flood map, Outlook, Community, the full road list, a river camera or the police update, or send a report. It uses no cookies, and the "About this page" box says the page counts visits. GoatCounter counts someone again after 8 hours.
 
 Previews and tests never count. Open the live page once with `?skipcount` at the end of the address to leave out your own browser. If GoatCounter is down or blocked, the page works the same and that visit isn't counted.
 
