@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><title>Were the rivers low?</title><pre id="o"></pre><script type="module">
+// Highest Pine Brook and Singac levels around the brook crests that came with a low Pompton and Little Falls. Read only.
+const o=document.querySelector('#o'),B='https://api.waterdata.usgs.gov/ogcapi/v0/collections/continuous/items?f=json&skipGeometry=true&limit=5000&properties=time,value&parameter_code=00065';
+for(const c of ['2020-12-01T12:00:00Z','2023-01-26T17:00:00Z','2024-08-19T13:00:00Z','2026-09-13T14:00:00Z'])for(const [id,n,a] of [['01381900','Pine Brook',18],['01389010','Singac',7]]){
+ const t=Date.parse(c),i=x=>new Date(x).toISOString().slice(0,19)+'Z';
+ try{const j=await(await fetch(`${B}&monitoring_location_id=USGS-${id}&time=${i(t-864e5)}/${i(t+4*864e5)}`)).json(),v=j.features.map(f=>+f.properties.value).filter(v=>v>0&&v<40);o.textContent+=`${c.slice(0,10)} ${n}: highest ${v.length?Math.max(...v).toFixed(2):'no data'} (${v.length} readings), near flood stage at ${a}\n`}catch(e){o.textContent+=`${c} ${n} failed\n`}
+}
+o.textContent+='All ready';
+</script>
