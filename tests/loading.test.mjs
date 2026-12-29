@@ -11,10 +11,10 @@ const all=(n,seen=new Set())=>{if(!seen.has(n)){seen.add(n);uses(n).forEach(x=>a
 const core=all('dashboard'),parts=[...read('dashboard.js').matchAll(/^ (\w+):\{what:\[[^\]]+\],files:\[([^\]]+)\]/gm)].map(m=>[m[1],m[2].match(/\w+/g)]);
 
 test('every script can be read by a browser',()=>{for(const f of readdirSync(at('.')).filter(f=>f.endsWith('.js')))execFileSync(process.execPath,['--check',fileURLToPath(at(f))],{stdio:'pipe'})});
-test('the page needs only eight files to show river levels, warnings and roads',()=>{
- assert.deepEqual([...core].sort(),['config','dashboard','feeds','gauges','roads','status','util','views']);
+test('the page needs only nine files to show river levels, warnings and roads',()=>{
+ assert.deepEqual([...core].sort(),['config','dashboard','feeds','gauges','roads','simple','status','util','views']);
 });
-test('the page asks for those eight files up front, and the backup checks the same list',()=>{
+test('the page asks for those nine files up front, and the backup checks the same list',()=>{
  assert.deepEqual([...page.matchAll(/rel="modulepreload" href="\.\/(\w+)\.js\?v=/g)].map(m=>m[1]).sort(),[...core].sort());
  assert.match(page,/link\[rel=modulepreload\]/);
 });

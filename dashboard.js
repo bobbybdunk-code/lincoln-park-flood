@@ -3,7 +3,8 @@ import {readFeeds,readWeather,said} from './feeds.js';
 import {BROOK,DAMS,GAUGES,TONE,UPRIVER,WORD} from './gauges.js';
 import * as S from './status.js';
 import {NEWS,POLICE} from './config.js';
-import {phone} from './views.js';
+import {onMode,phone,simple} from './views.js';
+import {draw as basics} from './simple.js';
 import {$,F,H,esc,ft,full,hm,icon,listed,pill,quarter,span,tag,when,used} from './util.js';
 
 // River levels, warnings and roads need only the files imported above. Each part below loads by itself after those, so one that's slow or missing can't hold up the rest.
@@ -29,7 +30,8 @@ async function bring(id){
  if(D)render();
 }
 let bringing=null;
-const parts=()=>bringing||=Promise.all(Object.keys(PARTS).filter(id=>!have.has(id)).map(bring)).finally(()=>{bringing=null;if(D)fresh(D,M)});
+// The simple view needs only the map's list of closures, so on a weak signal it skips the rest until someone switches.
+const parts=()=>bringing||=Promise.all(Object.keys(PARTS).filter(id=>!have.has(id)&&(id==='map'||!simple())).map(bring)).finally(()=>{bringing=null;if(D)fresh(D,M)});
 
 const NOTICES='https://forecast.weather.gov/showsigwx.php?warnzone=NJZ008&warncounty=NJC027&firewxzone=NJZ008&local_place1=Lincoln+Park+NJ&product1=Flood+Warning&lat=40.9243&lon=-74.3021';
 const official=g=>`https://water.noaa.gov/gauges/${g.id.toLowerCase()}`;
@@ -87,7 +89,7 @@ function post(g,was){
  const top=g.top?.[1],now=g.now?.[1],v=[now,top,was].filter(Number.isFinite),lo=Math.floor(Math.min(g.st.action-1,...v)-.5),hi=Math.ceil(Math.max(g.st.major+.5,...v)+.3),Hh=phone.matches?138:176,Y=x=>8+(hi-x)/(hi-lo)*(Hh-16),step=hi-lo>14?2:1;
  let s='';
  if(now!=null)s+=`<rect x="0" y="${Y(now)}" width="26" height="${Hh-Y(now)}" fill="var(--accent)" opacity=".3"/>`;
- s+=`<rect x="12" y="8" width="14" height="${Hh-16}" fill="#EEF4F8"/>`;
+ s+=`<rect x="12" y="8" width="14" height="${Hh-16}" fill="#EEF4F8" stroke="var(--edge)"/>`;
  for(let f=lo;f<hi;f+=step)s+=`<rect x="12" y="${Y(f+step/2)}" width="14" height="${Y(f)-Y(f+step/2)}" fill="#0A1420"/>`;
  if(now!=null)s+=`<rect x="12" y="${Y(now)}" width="14" height="${Hh-8-Y(now)}" fill="var(--accent)" opacity=".5"/><path d="M0 ${Y(now)}H27" stroke="var(--accent)" stroke-width="3"/>`;
  let label=Infinity;   // Labels that would overlap move up, and their marks stay put.
@@ -224,6 +226,7 @@ function render(){
  part(()=>{$('brook').innerHTML=Object.values(S.build(D,Date.now(),BROOK)).map(brook).join('')});
  part(()=>{$('upriver').innerHTML=`<h3 class="dh">Upstream early look</h3><p class="small soft">The Ramapo flows into the Pompton, so this gauge is upstream of Lincoln Park. It doesn't change the flood status on this page.</p>${Object.values(S.build(D,Date.now(),UPRIVER)).map(gauge).join('')}`});part(dams);
  const rows=part(()=>roads(M))||[];
+ part(()=>basics({M,rows,news:MAP?.announced()||{failed:lost.has('map')}}));
  part(()=>next(M,W,rows));part(()=>MAP?.update(M,rows));part(()=>OUT?.update({M,W,rows}));part(()=>CHART?.update({M,W,flood,history:PASTS}));part(()=>sources(D,M,W));part(()=>fresh(D,M));
  open.forEach(i=>$(i)&&($(i).open=true));
 }
@@ -257,7 +260,7 @@ let seen=false;try{seen=localStorage.getItem('about')===NEWS}catch{}
 const done=()=>{try{localStorage.setItem('about',NEWS)}catch{}about.close()};
 about.oncancel=done;about.onclick=e=>{if(e.target===about)done()};$('aboutclose').onclick=done;
 $('aboutopen').onclick=()=>{about.showModal();about.querySelector('.in').scrollTop=0};
-if(!seen)about.showModal?.();
+if(!seen&&!simple())about.showModal?.();
 clock();setInterval(clock,1e4);police();setInterval(police,6e5);
 $('fresh').onclick=e=>{if(!e.target.closest('[data-again]'))return;parts();fresh(D,M)};
 parts();load();weather();
@@ -265,5 +268,6 @@ parts();load();weather();
 setInterval(()=>{if(!document.hidden){load();parts()}},3e5);addEventListener('online',parts);setInterval(()=>{if(!document.hidden){weather();stamps()}},9e5);
 setInterval(()=>{if(D){M=S.build(D);fresh(D,M);status(D,M)}},6e4);
 phone.addEventListener('change',()=>{if(D)render()});
+onMode(()=>{if(about.open)done();if(D)render();Promise.resolve(bringing).then(parts)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;clock();if(Date.now()-last>12e4)load();if(!W||Date.now()-Date.parse(W.checkedAt)>9e5)weather();stamps()});
 globalThis.pageRunning?.();   // Tells the backup in index.html that everything this page can't do without has loaded.
