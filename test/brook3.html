@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><title>Which came first</title><pre id="o"></pre><script type="module">
+// On the days the brook crested at 6 ft or more with a low Pompton and Little Falls: when did it pass 6 ft and crest, and when did Pine Brook pass 18 ft (near flood stage)? Read only.
+const o=document.querySelector('#o'),B='https://api.waterdata.usgs.gov/ogcapi/v0/collections/continuous/items?f=json&skipGeometry=true&limit=5000&properties=time,value&parameter_code=00065';
+const L=t=>t?new Date(t).toLocaleString('en-US',{timeZone:'America/New_York',month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'}):'never',i=x=>new Date(x).toISOString().slice(0,19)+'Z';
+const get=async(id,t)=>(await(await fetch(`${B}&monitoring_location_id=USGS-${id}&time=${i(t-2*864e5)}/${i(t+4*864e5)}`)).json()).features.map(f=>[Date.parse(f.properties.time),+f.properties.value]).filter(p=>p[1]>0&&p[1]<40).sort((a,b)=>a[0]-b[0]);
+for(const c of ['2020-12-01T12:00:00Z','2023-01-26T17:00:00Z','2024-08-19T13:00:00Z','2026-09-13T14:00:00Z'])try{
+ const t=Date.parse(c),b=await get('01388700',t),p=await get('01381900',t),top=a=>a.reduce((m,x)=>x[1]>m[1]?x:m),at=p.filter(x=>x[0]<=top(b)[0]).at(-1);
+ o.textContent+=`${c.slice(0,10)} brook passed 6 ft ${L(b.find(x=>x[1]>=6)?.[0])}, crest ${top(b)[1]} at ${L(top(b)[0])} | Pine Brook first 18 ft ${L(p.find(x=>x[1]>=18)?.[0])} (window starts ${L(p[0][0])} at ${p[0][1]}), was ${at[1]} at the brook's crest, crest ${top(p)[1]} at ${L(top(p)[0])}\n`}catch(e){o.textContent+=c+' failed '+e.message+'\n'}
+o.textContent+='All ready';
+</script>
