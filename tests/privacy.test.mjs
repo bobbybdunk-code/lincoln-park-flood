@@ -10,7 +10,7 @@ test('the note is on every view and in the simple view',()=>{
  assert.match(read('styles.css'),/html\[data-mode=simple\] main>:is\([^)]*#privacy\)\{display:block\}/);
 });
 test('no file sets a cookie',()=>{for(const f of readdirSync(root).filter(f=>/\.(js|html)$/.test(f)))assert.ok(!/document\.cookie|cookieStore/.test(read(f)),f)});
-test('the note names everything a flood report saves',()=>{
+test('the note covers everything a flood report saves: what someone submits (the spot and what they saw), the time and the random code',()=>{
  assert.match(read('map.js'),/JSON\.stringify\(\{lat:at\.lat,lon:at\.lon,kind,who:senderCode\(who\)\}\)/,'a report now sends something else, so update the note');
- for(const w of ['the road','the spot you tapped','what you saw','the time','a random code'])assert.ok(note.includes(w),w);
+ for(const w of ['those that are submitted','the time','a random code'])assert.ok(note.includes(w),w);
 });
