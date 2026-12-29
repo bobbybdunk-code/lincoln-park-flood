@@ -1,0 +1,28 @@
+<!doctype html><meta charset="utf-8"><title>Lots inside the modeled flood area</title><pre id="o" style="white-space:pre-wrap"></pre><script type="module">
+// Feasibility test. Counts Lincoln Park tax lots whose center point falls inside each National Weather Service flood map. Totals only: no addresses are read or shown.
+const o=document.querySelector('#o'),say=t=>o.textContent+=t+'\n';
+const P='https://services2.arcgis.com/XVOqAjTOJ5P6ngMu/arcgis/rest/services/Parcels_MODIV_NJ_WM/FeatureServer',F='https://mapservices.weather.noaa.gov/static/rest/services/NWS_FIM/FIM_';
+const MAPS={pppn4:[159.07,[173.8,175.6,176.8,178.2,180,181]],sign4:[155.02,[163.4,164.6,165.2,166,167.1,167.8]],pinn4:[148.3,[166.3,167.5,168.3,169.1,169.7,170.3]]},ALL={pppn4:[173.8,175.6,176.8,178.2,180,181,181.7],sign4:[163.4,164.6,165.2,166,167.1,167.8,168.5],pinn4:[166.3,166.6,167.5,168.3,169.1,169.7,170.3]};
+const j=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(r.status+' '+u.slice(0,90));const x=await r.json();if(x.error)throw new Error(JSON.stringify(x.error).slice(0,200));return x};
+try{
+ const s=await j(P+'?f=json'),id=s.layers[0].id,L=await j(`${P}/${id}?f=json`),names=L.fields.map(f=>f.name);say(`Parcels layer ${id} ${s.layers[0].name}: ${names.join(', ')}`);
+ const pick=(...a)=>a.find(n=>names.includes(n)),mun=pick('MUN_NAME','MUN'),cls=pick('PROP_CLASS'),val=pick('NET_VALUE'),imp=pick('IMPRVT_VAL'),dw=pick('DWELL');
+ const where=encodeURIComponent(`${mun} LIKE 'LINCOLN PARK%'`);let lots=[],off=0;
+ for(;;){const q=await j(`${P}/${id}/query?where=${where}&outFields=${[cls,val,imp,dw].filter(Boolean).join(',')}&returnGeometry=false&returnCentroid=true&outSR=3857&resultOffset=${off}&resultRecordCount=2000&f=json`);lots.push(...q.features);if(!q.exceededTransferLimit||!q.features.length)break;off+=q.features.length}
+ lots=lots.filter(f=>f.centroid).map(f=>({x:f.centroid.x,y:f.centroid.y,c:String(f.attributes[cls]??'').trim(),v:+f.attributes[val]||0,i:+f.attributes[imp]||0,d:+f.attributes[dw]||0}));
+ const by={};for(const l of lots)by[l.c||'none']=(by[l.c||'none']||0)+1;say(`Lincoln Park lots: ${lots.length}. By tax class: ${JSON.stringify(by)}`);
+ const home=l=>(l.c==='2'||l.c==='4C')&&l.i>0,biz=l=>(l.c==='4A'||l.c==='4B')&&l.i>0,sum=a=>a.reduce((n,l)=>n+l.v,0);
+ say(`Built residential lots ${lots.filter(home).length}, assessed $${(sum(lots.filter(home))/1e6).toFixed(0)}M. Built commercial or industrial lots ${lots.filter(biz).length}, assessed $${(sum(lots.filter(biz))/1e6).toFixed(0)}M.`);
+ const xs=lots.map(l=>l.x),ys=lots.map(l=>l.y),b=[Math.min(...xs)-50,Math.min(...ys)-50,Math.max(...xs)+50,Math.max(...ys)+50],m=4,W=Math.round((b[2]-b[0])/m),H=Math.round((b[3]-b[1])/m);say(`Map ${W} by ${H} pixels, ${m} map units each`);
+ const wet={};
+ for(const g in ALL)for(const [k,e] of ALL[g].entries()){
+  const r=await fetch(`${F}${g}/MapServer/export?bbox=${b}&bboxSR=3857&imageSR=3857&size=${W},${H}&layers=show:${k+1}&format=png32&transparent=true&f=image`);if(!r.ok){say(`${g} ${e}: map failed ${r.status}`);continue}
+  const im=await createImageBitmap(await r.blob()),c=new OffscreenCanvas(W,H),x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,W,H).data;
+  const hit=lots.filter(l=>{const px=Math.floor((l.x-b[0])/m),py=Math.floor((b[3]-l.y)/m);return px>=0&&py>=0&&px<W&&py<H&&d[(py*W+px)*4+3]>0});const ft=(e-MAPS[g][0]).toFixed(1);wet[g+ft]=new Set(hit);
+  const h=hit.filter(home),z=hit.filter(biz);say(`${g.toUpperCase()} at ${ft} ft: ${h.length} built residential lots ($${(sum(h)/1e6).toFixed(0)}M assessed), ${z.length} commercial or industrial ($${(sum(z)/1e6).toFixed(0)}M)`);
+ }
+ const both=(...k)=>{const s=new Set();for(const n of k)for(const l of wet[n]||[])s.add(l);const a=[...s];return`${k.join(' + ')}: ${a.filter(home).length} residential, ${a.filter(biz).length} commercial or industrial, $${(sum(a.filter(l=>home(l)||biz(l)))/1e6).toFixed(0)}M`};
+ say('Either river, near this flood\'s levels: '+both('pppn419.1','sign411.0'));say('Either river, near December 2023: '+both('pppn420.9','sign412.1'));
+}catch(e){say('Failed '+e.message)}
+say('All ready');
+</script>
