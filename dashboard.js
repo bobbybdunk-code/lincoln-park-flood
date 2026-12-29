@@ -138,11 +138,11 @@ function brook(g){
 }
 function gauge(g){
  const {PAST,against,highest,shown}=PASTS||{},was=PASTS&&$('cmpriver').checked?PAST.peak[g.id]:null,hi=was&&highest(g,flood);
- const n=g.now,p=g.crest&&g.pk&&g.crest[1]>g.pk[1]?g.crest:g.pk,past=n&&p&&p[0]<=n[0],pc=p&&S.cat(g,p[1]),old=n&&g.age>S.LIMIT.reading;
+ const n=g.now,{p,past,label:ahead}=S.peak(g),pc=p&&S.cat(g,p[1]),old=n&&g.age>S.LIMIT.reading;
  const arrow=ARROW[g.trend];
  const conf=g.fast?['Low',`the river is already ${n[1]>g.fast[1]+.02?'above':'close to'} the ${ft(g.fast[1])} ft forecast for ${when(g.fast[0])}, and still rising`]:g.issued&&Date.now()-g.issued>12*H?['Low',`the forecast is ${span(Date.now()-g.issued)} old`]:['Medium','the river is tracking the forecast, but more rain would change it'];
- const flags=[old?`This reading is ${span(g.age)} old.`:'',S.jumpNote(g.jumps),g.fast?n[1]>g.fast[1]?`Running ahead of the forecast: ${ft(n[1])} ft at ${when(n[0])}, against ${ft(g.fast[1])} ft forecast for ${when(g.fast[0])}.`:`Rising sooner than forecast: already ${ft(n[1])} ft at ${when(n[0])}. The forecast is ${ft(g.fast[1])} ft for ${when(g.fast[0])}.`:g.over&&g.trend==='rising'?'Above its forecast peak and still rising.':'',g.again?`Forecast to rise again after ${when(g.again.from[0])}, to ${g.again.to[1].toFixed(1)} ft at ${when(g.again.to[0])}${g.again.open?', and still rising when the forecast ends':''}.`:'',g.issued&&Date.now()-g.issued>S.LIMIT.forecast?`The forecast is ${span(Date.now()-g.issued)} old.`:''].filter(Boolean);
- const ahead=p&&(past?'Forecast peak was':n&&(n[1]>p[1]+.02||g.passed)&&g.trend!=='rising'?'Highest forecast ahead':g.held||g.open?'Forecast to reach':'Forecast peak'),on=opened.has(g.id),name=`${esc(g.at)} <span>at ${esc(g.river)}</span>`;
+ const flags=S.notes(g);
+ const on=opened.has(g.id),name=`${esc(g.at)} <span>at ${esc(g.river)}</span>`;
  // On phones each river is a short row that opens the rest of its card. Warnings about the gauge show either way.
  const row=`<h3 class="fold"><button type="button" data-fold="${g.id}" aria-expanded="${on}"><span class="who">${name}</span><b class="num">${n?`${icon(old?'gray':TONE[g.nc],12)}${n[1].toFixed(2)} ft <svg width="13" height="13" viewBox="0 0 16 16" role="img" aria-label="${g.trend}"><path d="${arrow}" fill="currentColor"/></svg>`:'No data'}</b><span class="sum">${n?`${WORD[g.nc]}. `:'No reading doesn\'t mean no risk. '}${p?`${past?'Forecast peak was':'Forecast:'} ${p[1].toFixed(1)}&nbsp;ft, ${when(p[0]).replaceAll(' ','&nbsp;')}`:'No current forecast'}${was?`<br>December 2023 peak: ${was[1].toFixed(2)}&nbsp;ft`:''}<br>${flowline(g,true)}</span></button></h3>`;
  return `<article class="g${on?' open':''}">${row}${camrow(g,'low')}${post(g,was?.[1])}<div><h3 class="wide">${name}</h3>${camrow(g,'wide')}

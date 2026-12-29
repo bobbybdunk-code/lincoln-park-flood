@@ -18,7 +18,7 @@
 // View: a link with ?view=simple opens the simple one, and so does this device's last choice. Theme: this device's last choice, or light for the simple view, or whatever the phone or computer is set to.
 globalThis.dress=()=>{
  const keep=k=>{try{return localStorage.getItem(k)}catch{return null}},r=document.documentElement;
- const simple=(new URLSearchParams(location.search).get('view')||keep('view')||r.dataset.mode)==='simple',theme=keep('theme')||(simple||!matchMedia('(prefers-color-scheme:dark)').matches?'light':'dark');
+ const simple=(new URLSearchParams(location.search).get('view')||keep('view')||r.dataset.mode||'').startsWith('simpl'),theme=keep('theme')||(simple||!matchMedia('(prefers-color-scheme:dark)').matches?'light':'dark');
  simple?r.dataset.mode='simple':delete r.dataset.mode;r.dataset.theme=theme;document.querySelector('meta[name=theme-color]').content=theme==='light'?'#FFFFFF':'#101D2B';
 };
 dress();
@@ -72,7 +72,7 @@ dress();
 <header class="top"><div class="w">
   <a class="brand" href="#top"><img src="icon.svg" width="40" height="40" alt=""><span><b>Lincoln Park, New&nbsp;Jersey Flood&nbsp;Dashboard</b><small class="dis">Unofficial. Made by a resident.</small></span></a>
   <nav aria-label="Main"><a href="#top"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d='M3 11 12 4l9 7v9h-6v-6H9v6H3Z'/></svg>Dashboard</a><a href="#map-card"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d='M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2ZM9 4v14M15 6v14'/></svg>Flood map</a><a href="#outlook"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d='M3 4v16h18M6 15l4-5 4 3 6-7'/></svg>Outlook</a><a href="#community"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d='M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM2.5 20c0-3.5 2.9-6 6.5-6s6.5 2.5 6.5 6M15.5 4.3a3.5 3.5 0 0 1 0 6.4M18 14.6c2.1.9 3.5 2.9 3.5 5.4'/></svg>Community</a></nav>
-  <div class="opts"><div class="pick" role="group" aria-label="Choose how much to show"><button type="button" data-mode="detailed" aria-pressed="true">Detailed view</button><button type="button" data-mode="simple" aria-pressed="false">Simple view</button></div>
+  <div class="opts"><div class="pick" role="group" aria-label="Choose how much to show"><button type="button" data-mode="detailed" aria-pressed="true">Detailed view</button><button type="button" data-mode="simple" aria-pressed="false">Simplified view</button></div>
   <div class="hue" role="group" aria-label="Colors"><button type="button" data-hue="light" aria-pressed="false"><svg viewBox='0 0 24 24' width='18' height='18' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='2.4' stroke-linecap='round'><circle cx='12' cy='12' r='4.5'/><path d='M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19'/></svg>Light</button><button type="button" data-hue="dark" aria-pressed="false"><svg viewBox='0 0 24 24' width='18' height='18' aria-hidden='true' fill='currentColor'><path d='M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z'/></svg>Dark</button></div></div>
   <div class="clock"><b id="clock"></b><span id="live">Loading</span></div>
 </div></header>
@@ -226,7 +226,7 @@ dress();
   <div class="in">
     <h2 id="aboutt" tabindex="-1" autofocus>Welcome to the Lincoln Park, New&nbsp;Jersey Flood&nbsp;Dashboard</h2>
     <p><b class="dis">This page is unofficial and still a work in progress.</b> Always go by official warnings. If someone is in danger, <a href="tel:911">call 911</a>.</p>
-    <div class="offer"><p><b>New: the simple view.</b> Larger type and just the basics: the rivers, closed roads and who to call. You can switch back any time at the top of the page, and choose light or dark colors there too.</p><button type="button" class="btn" data-mode="simple">Open the simple view</button></div>
+    <div class="offer"><p><b>New: the simplified view.</b> Larger type and just the basics: the rivers, closed roads and who to call. You can switch back any time at the top of the page, and choose light or dark colors there too.</p><button type="button" class="btn" data-mode="simple">Open the simplified view</button></div>
     <p class="police" data-police></p>
     <h3>What's new</h3>
     <p>Thanks for the feedback on the dashboard. Here's what was added this weekend.</p>

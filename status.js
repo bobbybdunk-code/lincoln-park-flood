@@ -2,7 +2,7 @@
 // Nothing here touches the page, so tests can run it.
 import {DAMS,GAUGES,RANK,TONE,WORD} from './gauges.js';
 import {ROADS,TOWN} from './roads.js';
-import {H,when,part,listed,quarter} from './util.js';
+import {H,ft,when,part,listed,quarter,span} from './util.js';
 
 // A value older than this is treated as missing. River forecasts come out at least daily.
 export const LIMIT={reading:1.5*H,warnings:1.5*H,forecast:30*H,camera:2.5*H};
@@ -75,6 +75,17 @@ export function build(d,now=Date.now(),set=GAUGES){
   out[id]=g;
  }
  return out;
+}
+
+// The forecast high to show for a gauge, and what to call it. Both views use this.
+export function peak(g){
+ const n=g.now,p=g.crest&&g.pk&&g.crest[1]>g.pk[1]?g.crest:g.pk||null,past=!!(n&&p&&p[0]<=n[0]);
+ return{p,past,label:!p?'':past?'Forecast peak was':n&&(n[1]>p[1]+.02||g.passed)&&g.trend!=='rising'?'Highest forecast ahead':g.held||g.open?'Forecast to reach':'Forecast peak'};
+}
+// Things to know about a gauge's numbers: an old reading, a sudden step, a river ahead of its forecast. Both views show these.
+export function notes(g,now=Date.now()){
+ const n=g.now,old=n&&g.age>LIMIT.reading;
+ return [old?`This reading is ${span(g.age)} old.`:'',jumpNote(g.jumps),g.fast?n[1]>g.fast[1]?`Running ahead of the forecast: ${ft(n[1])} ft at ${when(n[0])}, against ${ft(g.fast[1])} ft forecast for ${when(g.fast[0])}.`:`Rising sooner than forecast: already ${ft(n[1])} ft at ${when(n[0])}. The forecast is ${ft(g.fast[1])} ft for ${when(g.fast[0])}.`:g.over&&g.trend==='rising'?'Above its forecast peak and still rising.':'',g.again?`Forecast to rise again after ${when(g.again.from[0])}, to ${g.again.to[1].toFixed(1)} ft at ${when(g.again.to[0])}${g.again.open?', and still rising when the forecast ends':''}.`:'',g.issued&&now-g.issued>LIMIT.forecast?`The forecast is ${span(now-g.issued)} old.`:''].filter(Boolean);
 }
 
 // The water passing a gauge in cubic feet a second, and how fast that's changing. Under 2% an hour counts as steady, because USGS rounds large flows.

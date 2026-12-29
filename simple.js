@@ -1,6 +1,6 @@
-// The simple view: closed roads, the two rivers in words, and nothing to work out. The status box above it and the official warnings below it are the same ones the detailed view shows.
+// The simplified view: closed roads, the two rivers in words, and nothing to work out. The status box above it and the official warnings below it are the same ones the detailed view shows.
 // It reads the page's own rules (status.js), so the two views can't disagree. The functions that choose the words don't touch the page, so tests can run them.
-import {$,esc,icon,listed,tag,when,quarter} from './util.js';
+import {$,esc,icon,tag,when,quarter,used} from './util.js';
 import {RANK,TONE,WORD} from './gauges.js';
 import * as S from './status.js';
 
@@ -42,7 +42,31 @@ export function draw({M,rows,news}){
  $('sclosed').innerHTML=`${failed?`<p class="flag">${shut.length?'This list may be out of date.':'Closed roads couldn\'t be loaded.'} Call ${call} to check a road.</p>`:''}${shut.length?`<ul class="shut">${shut.map(n=>`<li>${icon('red',26)}<div><b>${esc(n.road)}</b><p>${esc(n.status.replace(/[\s.]+$/,''))}.</p><p class="soft">${esc(n.source)}, ${when(n.t)}${n.link?`. <a href="${esc(n.link)}">See the notice</a>`:''}</p></div></li>`).join('')}</ul>`:none}`;
  const p=places(rows),li=r=>`<li><b>${esc(r.name)}</b><span>${r.k?`${/^About/.test(r.t)?`Possible from ${esc(r.t.replace('About','about'))}`:esc(r.t)}: ${esc(r.what.replace(/^At this level, /,'').replace(/^[A-Z](?=[a-z])/,c=>c.toLowerCase()))}`:`${esc(S.listedAs(r))}${r.was?'. The river has dropped, but it can still be flooded':''}`}.</span></li>`;
  $('smaybe').innerHTML=p.now.length+p.later.length?`<h3>May also be flooded</h3><p class="soft">${tag('Calculated')} <i class="dis">Worked out from the river levels. Nobody has confirmed these.</i></p><ul class="maybe">${p.now.map(li).join('')}${p.later.map(li).join('')}</ul>`:'';
- $('srivers').innerHTML=rivers(M).map(r=>`<article class="rv"><h3>${r.name}</h3><p class="word">${icon(r.tone,26)}${r.word}${r.step>0?' now':''}</p>
+ const html=rivers(M).map(r=>`<article class="rv" data-river="${r.name}"><h3>${r.name}</h3><p class="word">${icon(r.tone,26)}${r.word}${r.step>0?' now':''}</p>
  <div class="steps" aria-hidden="true">${RANK.map((c,i)=>`<i class="${i<=r.step?`on t-${r.tone}`:''}"></i>`).join('')}</div><p class="ends" aria-hidden="true"><span>No flooding</span><span>Major flooding</span></p>
- ${r.move?`<p class="move"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="${MOVE[r.move][0]}" fill="currentColor"/></svg>${MOVE[r.move][1]}</p>`:''}<p>${esc(r.next)}</p></article>`).join('');
+ ${r.move?`<p class="move"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="${MOVE[r.move][0]}" fill="currentColor"/></svg>${MOVE[r.move][1]}</p>`:''}<p>${esc(r.next)}</p>
+ ${opener(r.name,open.has(r.name))}<div class="gd" id="${idOf(r.name)}"${open.has(r.name)?'':' hidden'}>${Object.values(M).filter(g=>g.river===r.name).map(gauge).join('')}<p class="soft"><i class="dis">Feet are measured at each gauge. They aren't how deep the water is on a street.</i></p></div></article>`).join('');
+ // Drawn again only when something changed, so nobody loses their place. If the button they were on is redrawn, they stay on it.
+ const box=$('srivers');if(html===drawn)return;const on=box.contains(document.activeElement)&&document.activeElement.closest('.rv')?.dataset.river;
+ box.innerHTML=drawn=html;if(on)box.querySelector(`[data-river="${on}"] .gdb`)?.focus({preventScroll:true});
 }
+
+// Tapping a river, or its button, opens the numbers from each of its gauges.
+const open=new Set(),idOf=name=>`gd-${name.split(' ')[0].toLowerCase()}`;let drawn='';
+const opener=(name,on)=>`<button type="button" class="gdb" aria-expanded="${on}" aria-controls="${idOf(name)}">${on?'Hide':'Show'} gauge details<span class="vh"> for the ${name}</span></button>`;
+export function gauge(g){
+ const n=g.now,{p,past,label}=S.peak(g),row=(t,v)=>`<div><dt>${t}</dt><dd>${v}</dd></div>`,c=p&&S.cat(g,p[1]);
+ return `<section class="g1"><h4>At ${esc(g.at)}</h4>${S.notes(g).map(f=>`<p class="flag">${esc(f)}</p>`).join('')}<dl>
+ ${row('Water level now',n?`<b>${n[1].toFixed(2)} ft</b>, ${g.trend==='steady'?'holding steady':`${g.trend} ${Math.abs(g.rate).toFixed(2)} ft an hour`}<br>${PLAIN[g.nc]}<span class="src">${tag('Observed')} ${when(n[0])}, USGS</span>`:'<b>No current reading.</b> That doesn\'t mean there is no risk.')}
+ ${row(p?label:'Forecast',p?`<b>${p[1].toFixed(1)} ft</b>, ${past?'':'about '}${when(quarter(p[0]))}<br>${PLAIN[c]}<span class="src">${tag('Forecast')} National Weather Service${g.issued?`, issued ${when(g.issued)}`:''}</span>`:'<b>No current forecast.</b> That doesn\'t mean there is no risk.')}
+ ${row('Flooding starts at',`<b>${g.st.minor} ft</b>`)}${row('Major flooding starts at',`<b>${g.st.major} ft</b>`)}</dl>
+ <p><a href="https://water.noaa.gov/gauges/${g.id.toLowerCase()}">Official gauge page</a></p></section>`;
+}
+export function toggle(name){
+ const box=[...document.querySelectorAll('#srivers .rv')].find(a=>a.dataset.river===name);if(!box)return;
+ const on=!open.has(name);on?open.add(name):open.delete(name);drawn='';
+ box.querySelector('.gd').hidden=!on;const b=box.querySelector('.gdb');b.setAttribute('aria-expanded',on);b.firstChild.data=`${on?'Hide':'Show'} gauge details`;if(on)used('Simplified view: gauge details opened');
+}
+globalThis.document?.addEventListener?.('click',e=>{
+ const box=e.target.closest?.('#srivers .rv');if(!box||e.target.closest('.gd,a')||String(getSelection?.()||''))return;toggle(box.dataset.river);
+});
