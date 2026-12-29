@@ -46,7 +46,7 @@ test('the choice sits in the header, and phone numbers work before any script ru
  assert.match(top,/data-mode="detailed" aria-pressed="true">Detailed view<.*data-mode="simple" aria-pressed="false">Simplified view</);
  const simple=page.slice(page.indexOf('id="scall"'),page.indexOf('<div class="deck">'));
  for(const n of ['911','+19736945533','+19736940401'])assert.ok(simple.includes(`href="tel:${n}"`),n);
- const order=['<h2>River detail</h2>','<h2>Closed roads</h2>','<h2>Official warnings</h2>','<h2>Who to call</h2>'].map(h=>page.indexOf(h));
+ const order=['<h2>River detail</h2>','<h2>Closed roads</h2>','<h2>Official statements</h2>','<h2>Who to call</h2>'].map(h=>page.indexOf(h));
  assert.ok(order[0]>0&&order.every((n,i)=>!i||n>order[i-1]),'the order of the simple view: rivers, closed roads, warnings, phone numbers');
  assert.ok(page.indexOf("dataset.mode='simple'")<page.indexOf('rel="stylesheet"'));
 });
