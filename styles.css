@@ -229,7 +229,7 @@ html[data-mode=simple] :is(.do .calls,#strip){display:none!important}html[data-m
 @media(min-width:820px){.g1 dl div{display:grid;grid-template-columns:230px 1fr;gap:14px}}
 .big3{display:grid;gap:12px;margin-top:12px}.big3 a{display:block;background:#0A4A86;color:#fff;text-decoration:none;border-radius:8px;padding:14px 18px;min-height:64px}.big3 b{display:block;font-size:28px;line-height:1.15}.big3 a:first-child{background:var(--red)}
 html[data-mode=simple] .more2{text-align:center;padding:6px 0}html[data-mode=simple] .more2 .btn{font-size:20px;min-height:58px;width:100%}.more2 span{display:block;margin-top:8px}html[data-mode=simple] .link{min-height:48px;font-size:19px}
-.offer{background:var(--raised);border-radius:6px;padding:12px 14px;margin-top:12px}.offer .btn{margin-top:10px;width:100%}html[data-mode=simple] .offer{display:none}
+.offer{background:var(--raised);border-radius:6px;padding:12px 14px;margin-top:12px}.offer .btn{margin-top:10px;width:100%}.offer .btn+p{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}html[data-mode=simple] .offer{display:none}
 html[data-mode=simple] #about .in{font-size:20px}html[data-mode=simple] #about :is(h2,h3){font-size:24px}
 html[data-mode=simple] .al h3{font-size:21px}html[data-mode=simple] .al p{font-size:20px}html[data-mode=simple] summary{min-height:48px}html[data-mode=simple] .al pre{font-size:19px}
 @media(min-width:820px){html[data-mode=simple] .big3{grid-template-columns:repeat(3,1fr)}html[data-mode=simple] .big3 b{font-size:22px;white-space:nowrap}}
