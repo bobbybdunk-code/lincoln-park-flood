@@ -2,14 +2,34 @@
 import {readFeeds,readWeather,said} from './feeds.js';
 import {BROOK,DAMS,GAUGES,TONE,UPRIVER,WORD} from './gauges.js';
 import * as S from './status.js';
-import * as MAP from './map.js';
-import * as OUT from './outlook.js';
-import * as CHART from './chart.js';
-import {PAST,SEED,against,highest,shown,track} from './history.js';
-import {CAMS,asOf,feed,old as stale,taken} from './cameras.js';
 import {NEWS,POLICE} from './config.js';
 import {phone} from './views.js';
 import {$,F,H,esc,ft,full,hm,icon,listed,pill,quarter,span,tag,when,used} from './util.js';
+
+// River levels, warnings and roads need only the files imported above. Each part below loads by itself after those, so one that's slow or missing can't hold up the rest.
+// A part is null until it arrives, and everything here works without it. `files` lists every file a part needs beyond the ones above.
+let MAP=null,OUT=null,CHART=null,PASTS=null,CAMERAS=null;
+const say=(i,t)=>{$(i).textContent=t;$(i).hidden=!t};
+const PARTS={
+ cameras:{what:['the river cameras'],files:['cameras'],set(m){CAMERAS=m;stamps()}},
+ history:{what:['the December 2023 comparison'],files:['history'],set(m){PASTS=m}},
+ map:{what:['the flood map','official closures'],files:['cameras','aerial','map'],set(m){MAP=m;say('mapmsg','');m.start(()=>{if(D)render()})},
+  sorry(){say('mapmsg','The flood map couldn\'t load. That doesn\'t mean there is no flooding.');say('repoff','Reports can\'t be sent because the map didn\'t load. You can call Lincoln Park\'s non-emergency line at 973-694-0401.');$('reperr').hidden=false}},
+ outlook:{what:['the weather'],files:['outlook'],set(m){OUT=m;$('rtime').textContent='Loading radar.';m.start()},
+  sorry(){$('wxnow').textContent=$('days').textContent='This part couldn\'t load.';$('rtime').textContent='Radar couldn\'t load. That doesn\'t mean it\'s dry.'}},
+ chart:{what:['the river chart'],files:['outlook','chart'],set(m){CHART=m;$('bigkey').textContent='';m.start()},sorry(){$('bigkey').textContent='The chart couldn\'t load.'}}
+};
+const lost=new Set(),got={},have=new Set();   // Parts that couldn't load, files already read, and parts that are in.
+// Reads each file first, with more tries if it doesn't arrive (readFile is in index.html). Starting a part only then means a browser never remembers a failed one.
+const whole=n=>got[n]||=Promise.resolve(globalThis.readFile?.(import.meta.resolve?.(`./${n}.js`)??`./${n}.js`)).catch(e=>{delete got[n];throw e});
+async function bring(id){
+ const p=PARTS[id];
+ try{await Promise.all(p.files.map(whole));const m=await import(`./${id}.js`);have.add(id);lost.delete(id);p.set(m)}
+ catch(e){console.error(e);if(!have.has(id)){lost.add(id);p.sorry?.()}}
+ if(D)render();
+}
+let bringing=null;
+const parts=()=>bringing||=Promise.all(Object.keys(PARTS).filter(id=>!have.has(id)).map(bring)).finally(()=>{bringing=null;if(D)fresh(D,M)});
 
 const NOTICES='https://forecast.weather.gov/showsigwx.php?warnzone=NJZ008&warncounty=NJC027&firewxzone=NJZ008&local_place1=Lincoln+Park+NJ&product1=Flood+Warning&lat=40.9243&lon=-74.3021';
 const official=g=>`https://water.noaa.gov/gauges/${g.id.toLowerCase()}`;
@@ -24,7 +44,9 @@ function fresh(d,M){
   :age>S.LIMIT.reading?`<b>River readings are ${span(age)} old.</b> Conditions may have changed. Official gauges: ${links}`
   :miss.length?`<b>Missing ${esc(listed(miss))}.</b> That doesn't mean there is no risk. Official gauges: ${links}`
   :broke?`<b>Part of this page couldn't load.</b> That doesn't mean there is no risk. Official gauges: ${links}`:'';
- $('fresh').hidden=!text;$('fresh').firstElementChild.innerHTML=text;
+ // A missing extra, such as the map, doesn't make the levels any less current, so the header still says when they're from.
+ const extra=!text&&lost.size?`<b>Couldn't load ${listed([...lost].flatMap(id=>PARTS[id].what))}.</b> River levels and warnings still work. ${bringing?'Trying again\u2026':'<button type="button" class="link" data-again>Try again</button>'}`:'';
+ $('fresh').hidden=!text&&!extra;$('fresh').firstElementChild.innerHTML=text||extra;
  $('live').innerHTML=text?`${icon('gray',12)}Not fully up to date`:`${icon('green',12)}Live. Levels from ${hm(worst)}`;
 }
 
@@ -78,23 +100,23 @@ const opened=new Set();   // River cards someone has opened on a phone. On wider
 function unfold(id,on){const c=$(`t${id}`).closest('.g');on?opened.add(id):opened.delete(id);c.classList.toggle('open',on);c.querySelector('[data-fold]').setAttribute('aria-expanded',on)}
 // River cameras on the river cards. stamp holds each camera's newest photo time, and feeds holds the photos someone has opened, so a refresh of the cards keeps them.
 const stamp={},feeds=new Map(),CAM='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3Z" fill="currentColor"/><circle cx="12" cy="13" r="4" fill="var(--card)"/></svg>';
-const camera=g=>CAMS.find(c=>c.id===g.cam);
+const camera=g=>CAMERAS?.CAMS.find(c=>c.id===g.cam);
 function camrow(g,cls){
  const c=camera(g);if(!c)return '';
- return `<p class="camrow ${cls}"><button type="button" data-feed="${g.id}" aria-expanded="${feeds.has(g.id)}">${CAM}<span><b>River camera feed</b> <span data-asof="${c.id}"${stale(stamp[c.id])?' class="old"':''}>${esc(asOf(stamp[c.id]))}</span>${g.camAt?`<small>${esc(g.camAt)}</small>`:''}</span></button></p>`;
+ return `<p class="camrow ${cls}"><button type="button" data-feed="${g.id}" aria-expanded="${feeds.has(g.id)}">${CAM}<span><b>River camera feed</b> <span data-asof="${c.id}"${CAMERAS.old(stamp[c.id])?' class="old"':''}>${esc(CAMERAS.asOf(stamp[c.id]))}</span>${g.camAt?`<small>${esc(g.camAt)}</small>`:''}</span></button></p>`;
 }
 function slots(){for(const [id,f] of feeds)document.querySelector(`[data-slot="${id}"]`)?.replaceChildren(f)}
 function watch(id){
- const on=!feeds.has(id);on?feeds.set(id,feed(camera(GAUGES[id]))):feeds.delete(id);
+ const on=!feeds.has(id);on?feeds.set(id,CAMERAS.feed(camera(GAUGES[id]))):feeds.delete(id);
  if(on)slots();else document.querySelector(`[data-slot="${id}"]`).replaceChildren();
  for(const b of document.querySelectorAll(`[data-feed="${id}"]`))b.setAttribute('aria-expanded',on);
 }
 // Asks when each gauge's camera last took a photo. A newer photo replaces one that's already open.
 function stamps(){
- for(const c of new Set(Object.values(GAUGES).map(camera).filter(Boolean)))taken(c).then(t=>{
+ for(const c of new Set(Object.values(GAUGES).map(camera).filter(Boolean)))CAMERAS.taken(c).then(t=>{
   const was=stamp[c.id];stamp[c.id]=t;
-  for(const x of document.querySelectorAll(`[data-asof="${c.id}"]`)){x.textContent=asOf(t);x.className=stale(t)?'old':''}
-  if(t&&was&&t!==was){for(const id of feeds.keys())if(GAUGES[id].cam===c.id)feeds.set(id,feed(c));slots()}
+  for(const x of document.querySelectorAll(`[data-asof="${c.id}"]`)){x.textContent=CAMERAS.asOf(t);x.className=CAMERAS.old(t)?'old':''}
+  if(t&&was&&t!==was){for(const id of feeds.keys())if(GAUGES[id].cam===c.id)feeds.set(id,CAMERAS.feed(c));slots()}
  });
 }
 // "Flow: 4,630 cu ft/s, up 400 an hour". The short form, for a folded card on a phone, gives the direction instead of the rate.
@@ -113,7 +135,7 @@ function brook(g){
  ${old?`<p class="flag">This reading is ${span(g.age)} old.</p>`:''}${note?`<p class="flag">${note}</p>`:''}<p class="small soft">${n?'':'No reading doesn\'t mean no risk. '}No official flood stage or forecast, and it doesn't change the flood status on this page.${$('cmpriver').checked?` December 2023 peak: ${g.dec23.toFixed(2)}&nbsp;ft.`:''} <a href="https://waterdata.usgs.gov/monitoring-location/USGS-${g.usgs}/">USGS gauge</a></p>`;
 }
 function gauge(g){
- const was=$('cmpriver').checked?PAST.peak[g.id]:null,hi=was&&highest(g,flood);
+ const {PAST,against,highest,shown}=PASTS||{},was=PASTS&&$('cmpriver').checked?PAST.peak[g.id]:null,hi=was&&highest(g,flood);
  const n=g.now,p=g.crest&&g.pk&&g.crest[1]>g.pk[1]?g.crest:g.pk,past=n&&p&&p[0]<=n[0],pc=p&&S.cat(g,p[1]),old=n&&g.age>S.LIMIT.reading;
  const arrow=ARROW[g.trend];
  const conf=g.fast?['Low',`the river is already ${n[1]>g.fast[1]+.02?'above':'close to'} the ${ft(g.fast[1])} ft forecast for ${when(g.fast[0])}, and still rising`]:g.issued&&Date.now()-g.issued>12*H?['Low',`the forecast is ${span(Date.now()-g.issued)} old`]:['Medium','the river is tracking the forecast, but more rain would change it'];
@@ -139,7 +161,7 @@ function dams(){
  const now=Date.now(),fast=S.climbing(W?.dams,now),note=$('damfast'),said=fast.map(x=>`Outflow below ${x.name} is climbing fast: ${Math.round(x.from).toLocaleString('en-US')} to ${Math.round(x.to).toLocaleString('en-US')} cu ft/s in 3 hours, as of ${when(x.t)}.`).join(' ');
  for(const x of fast){if(now-(climbs.get(x.id)??-Infinity)>3*H)$('damshow').checked=true;climbs.set(x.id,now)}
  note.hidden=!said;if(note.dataset.said!==said){note.dataset.said=said;note.textContent=said&&`${said}*`}
- const on=$('damshow').checked,was=$('cmpriver').checked,P=M?.PPPN4,measured=S.flowing(P),pompton=measured&&now-measured.t<=S.LIMIT.reading?measured.v:P?.now&&P.age<=S.LIMIT.reading?OUT.flow(P.now[1]):null,num=v=>Math.round(v).toLocaleString('en-US');
+ const on=$('damshow').checked,PAST=PASTS?.PAST,was=PAST&&$('cmpriver').checked,P=M?.PPPN4,measured=S.flowing(P),pompton=measured&&now-measured.t<=S.LIMIT.reading?measured.v:OUT&&P?.now&&P.age<=S.LIMIT.reading?OUT.flow(P.now[1]):null,num=v=>Math.round(v).toLocaleString('en-US');
  $('damfoot').hidden=!on&&!said;$('damfoot').querySelector('a').href=`https://waterdata.usgs.gov/monitoring-location/USGS-${DAMS[fast[0]?.id||'DAM'].usgs}/`;
  $('dams').hidden=!on;if(!on)return;
  const row=([id,x])=>{
@@ -149,7 +171,7 @@ function dams(){
   const path={rising:'M8 2 14 9H10V14H6V9H2Z',falling:'M8 14 2 7H6V2H10V7H14Z',steady:'M14 8 7 2V6H2V10H7V14Z'}[trend];
   return `<li><h3>${name}</h3><strong>${num(d.now)} cu ft/s <svg width="13" height="13" viewBox="0 0 16 16" role="img" aria-label="${trend}"><path d="${path}" fill="currentColor"/></svg></strong>
   <p>${when(t)}${old?`, <b>${span(Date.now()-t)} old</b>`:''}. ${trend==='steady'?'Steady':`${p>0?'Up':'Down'} ${Math.round(Math.abs(p)*100)}% in 3 hours`}.${share&&share<1?` About ${Math.round(share*100)}% of the Pompton's water.`:''}</p>${top?`<p>${mine?'Highest this flood':'Highest, past 3 days'}: ${num(top[1])}, ${when(Date.parse(top[0]))}</p>`:''}${then}</li>`};
- const known=PAST.release;
+ const known=PAST?.release;
  $('dams').innerHTML=`<h3 class="dh">Outflow below upstream dams ${tag('Observed')}</h3><ul>${Object.entries(DAMS).map(row).join('')}</ul>
  <p class="small"><b>Note: the above data is not an official announcement of a dam release*</b></p>
  <p class="small soft">${was?`Dam releases in December 2023: ${known?`${esc(known.text)}${known.link?` <a href="${esc(known.link)}">Source</a>`:''}`:'not known'}. `:''}Cu ft/s is cubic feet of water a second. Shares are this page's math. USGS gauges: ${Object.values(DAMS).map(x=>`<a href="https://waterdata.usgs.gov/monitoring-location/USGS-${x.usgs}/">${esc(x.name)}</a>`).join(', ')}.</p>`;
@@ -157,7 +179,7 @@ function dams(){
 
 function roads(M){
  // Official notices first, then what the river gauges say.
- const {official,failed}=MAP.announced(),rows=S.settle(S.roadRows(M),official,M),shut=S.notices(official).filter(n=>!S.reopened(n)),tone=['orange','yellow','gray','gray'];
+ const {official,failed}=MAP?MAP.announced():{official:[],failed:lost.has('map')},rows=S.settle(S.roadRows(M),official,M),shut=S.notices(official).filter(n=>!S.reopened(n)),tone=['orange','yellow','gray','gray'];
  const status=n=>esc(n.status.replace(/[\s.]+$/,'')),from=n=>`Announced by ${esc(n.source)}, ${full(n.t)}.${n.link?` <a href="${esc(n.link)}">See the announcement</a>`:''}`;
  const also=r=>r.said.filter(n=>n!==r.lead).map(n=>`${tag('Official')} ${esc(n.road)}: ${status(n)}. ${from(n)}`),back=r=>r.again?'The river has reached this level again since the road reopened.':'';
  const map=(i,name)=>` <button type="button" class="link" ${i} aria-label="Show ${esc(name)} on the map">Map</button>`,small=t=>t?`<p class="soft small">${t}</p>`:'';
@@ -175,12 +197,12 @@ function roads(M){
  $('avoid').innerHTML=top.length||low.length?`<ul>${top.join('')}${low.slice(0,Math.max(3,6-top.length)).join('')}</ul>`:main.length?'<p>River data is missing, so road times can\'t be worked out. That doesn\'t mean roads are clear.</p>':'<p>No listed road level is reached or forecast. Streets can still flood.</p>';
  const count=top.length+low.length;$('avoidall').textContent=count>6?`All ${count} roads, with times`:'Road times and trigger levels';
  for(const id of ['avoidbad','roadsbad'])$(id).hidden=!failed;
- $('roads').onclick=e=>{const b=e.target.closest('[data-road],[data-notice]');if(b)MAP.show(b.dataset.road?rows[b.dataset.road].lines:shut[b.dataset.notice].lines)};
+ $('roads').onclick=e=>{const b=e.target.closest('[data-road],[data-notice]');if(b)MAP?.show(b.dataset.road?rows[b.dataset.road].lines:shut[b.dataset.notice].lines)};
  return rows;
 }
 
 function next(M,W,rows){
- const list=S.upcoming(M,rows,W?OUT.rainfall(W,Date.now(),72*H):null),li=x=>`<li><time>${when(quarter(x.t))}</time><div><b>${esc(x.what)}</b><span>${x.tone?icon(x.tone,12):''}${esc(x.note)}</span>${tag(x.tag)}</div></li>`;
+ const list=S.upcoming(M,rows,W&&OUT?OUT.rainfall(W,Date.now(),72*H):null),li=x=>`<li><time>${when(quarter(x.t))}</time><div><b>${esc(x.what)}</b><span>${x.tone?icon(x.tone,12):''}${esc(x.note)}</span>${tag(x.tag)}</div></li>`;
  $('next').innerHTML=list.slice(0,5).map(li).join('');const no=S.blind(M).map(g=>g.at);$('nonext').hidden=!!list.length&&!no.length;
  $('nonext').textContent=no.length?`The river forecast is missing for ${listed(no)}, so its peak and road times aren't listed. That doesn't mean there is no risk.`:'No river peaks or listed road levels are ahead in the forecast.';
  $('nextmore').hidden=list.length<=5;$('nextrest').innerHTML=list.slice(5).map(li).join('');
@@ -194,7 +216,7 @@ function sources(d,M,W){
 
 let D=null,M=null,W=null,broke=0,flood=null,memory;   // memory: this flood's start and highest levels, from the saved copy.
 function render(){
- M=S.build(D);flood=track(D.gauges,memory||SEED,Date.now(),W?.dams);
+ M=S.build(D);flood=PASTS?PASTS.track(D.gauges,memory||PASTS.SEED,Date.now(),W?.dams):null;
  const open=[...document.querySelectorAll('details[id][open]')].map(e=>e.id);
  // Each part is drawn on its own, so a fault in one can't blank the rest. The yellow bar says when a part is missing.
  broke=0;const part=f=>{try{return f()}catch(e){broke++;console.error(e)}};
@@ -202,7 +224,7 @@ function render(){
  part(()=>{$('brook').innerHTML=Object.values(S.build(D,Date.now(),BROOK)).map(brook).join('')});
  part(()=>{$('upriver').innerHTML=`<h3 class="dh">Upstream early look</h3><p class="small soft">The Ramapo flows into the Pompton, so this gauge is upstream of Lincoln Park. It doesn't change the flood status on this page.</p>${Object.values(S.build(D,Date.now(),UPRIVER)).map(gauge).join('')}`});part(dams);
  const rows=part(()=>roads(M))||[];
- part(()=>next(M,W,rows));part(()=>MAP.update(M,rows));part(()=>OUT.update({M,W,rows}));part(()=>CHART.update({M,W,flood}));part(()=>sources(D,M,W));part(()=>fresh(D,M));
+ part(()=>next(M,W,rows));part(()=>MAP?.update(M,rows));part(()=>OUT?.update({M,W,rows}));part(()=>CHART?.update({M,W,flood,history:PASTS}));part(()=>sources(D,M,W));part(()=>fresh(D,M));
  open.forEach(i=>$(i)&&($(i).open=true));
 }
 // The saved copy fills gaps on the first load only. It keeps its old times, so the page marks it as old.
@@ -226,7 +248,7 @@ document.addEventListener('click',e=>{if(e.target.closest?.('[data-police] a'))u
 // The December 2023 comparison. The saved copy is read once, the first time either switch is turned on.
 for(const b of document.querySelectorAll('[data-compare]'))b.onchange=async()=>{if(D)render();if(memory===undefined){memory=null;memory=(await saved()).flood||null;if(D)render()}};
 const clock=()=>{$('clock').textContent=F(Date.now(),{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})};
-$('riverlist').onclick=$('upriver').onclick=e=>{const b=e.target.closest('[data-spot]'),c=e.target.closest('[data-feed]'),f=e.target.closest('[data-fold]');if(f)unfold(f.dataset.fold,!opened.has(f.dataset.fold));if(b)MAP.show(M[b.dataset.spot].spot);if(c)watch(c.dataset.feed)};
+$('riverlist').onclick=$('upriver').onclick=e=>{const b=e.target.closest('[data-spot]'),c=e.target.closest('[data-feed]'),f=e.target.closest('[data-fold]');if(f)unfold(f.dataset.fold,!opened.has(f.dataset.fold));if(b)MAP?.show(M[b.dataset.spot].spot);if(c)watch(c.dataset.feed)};
 // The levels in the phone's status box open that river's card.
 $('strip').onclick=e=>{const a=e.target.closest('[data-jump]');if(!a)return;e.preventDefault();unfold(a.dataset.jump,true);$(`t${a.dataset.jump}`).closest('.g').scrollIntoView({block:'start',behavior:'smooth'})};
 // The welcome box opens by itself once per browser, and once more each time NEWS changes in config.js. "About this page" opens it again. The current status stays at its top.
@@ -237,9 +259,11 @@ about.oncancel=done;about.onclick=e=>{if(e.target===about)done()};$('aboutclose'
 $('aboutopen').onclick=()=>{about.showModal();about.querySelector('.in').scrollTop=0};
 if(!seen)about.showModal?.();
 clock();setInterval(clock,1e4);police();setInterval(police,6e5);
-MAP.start(()=>{if(D)render()});OUT.start();CHART.start();load();weather();stamps();
+$('fresh').onclick=e=>{if(!e.target.closest('[data-again]'))return;parts();fresh(D,M)};
+parts();load();weather();
 // Rivers and warnings every 5 minutes, weather every 15, and nothing while the page is in the background.
-setInterval(()=>document.hidden||load(),3e5);setInterval(()=>{if(!document.hidden){weather();stamps()}},9e5);
+setInterval(()=>{if(!document.hidden){load();parts()}},3e5);addEventListener('online',parts);setInterval(()=>{if(!document.hidden){weather();stamps()}},9e5);
 setInterval(()=>{if(D){M=S.build(D);fresh(D,M);status(D,M)}},6e4);
 phone.addEventListener('change',()=>{if(D)render()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;clock();if(Date.now()-last>12e4)load();if(!W||Date.now()-Date.parse(W.checkedAt)>9e5)weather();stamps()});
+globalThis.pageRunning?.();   // Tells the backup in index.html that everything this page can't do without has loaded.

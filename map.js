@@ -4,9 +4,8 @@ import {closeup} from './aerial.js';
 import {CAMS,asOf,feed,old as stale,taken} from './cameras.js';
 import {GAUGES,TONE,WORD} from './gauges.js';
 import {LIMIT,flowing,listedAs,notices,ours,reopened} from './status.js';
-import {$,ago,el,senderCode,when,used} from './util.js';
+import {$,ago,el,leaflet,senderCode,when,used} from './util.js';
 import {go,phone} from './views.js';
-const LEAFLET='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/';
 const TIGER='https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Transportation/MapServer';
 const FIM='https://mapservices.weather.noaa.gov/static/rest/services/NWS_FIM/FIM_';
 const VIEW=[[40.862,-74.325],[40.972,-74.222]];   // All four gauges.
@@ -61,11 +60,6 @@ function drawnNames(){
  return t;
 }
 let L,map,layers={},pick,mode='now',M=null,roads=[],reports=[],official=[],picking=false,chosen=null,sending=false,failed=false;
-let ready;
-export const leaflet=()=>ready||=new Promise((ok,no)=>{
-  document.head.append(el('link',{rel:'stylesheet',href:LEAFLET+'leaflet.min.css'}));
-  document.head.append(el('script',{src:LEAFLET+'leaflet.min.js',onload:()=>window.L?ok(window.L):no(),onerror:no}));
- });
 const usgs=id=>`https://waterdata.usgs.gov/monitoring-location/USGS-${id}/`;
 const pop=(title,...lines)=>el('div',{},el('strong',{textContent:title}),...lines.map(t=>t instanceof Node?t:el('p',{textContent:t})));
 // Solid red is official only. Calculated road levels are see-through yellow, so the map shows under them. Neighbors' reports are purple.
@@ -242,7 +236,7 @@ function locate(){
  },()=>note('Location is off or unavailable.'),{enableHighAccuracy:true,timeout:12000,maximumAge:6e4});
 }
 export async function start(then){
- heard=then;
+ heard=then;refresh();setInterval(()=>document.hidden||refresh(),12e4);   // Closures and reports don't wait for the map to load.
  for(const b of document.querySelectorAll('[data-report]')){b.hidden=!REPORTS_ON;b.onclick=report}$('repoff').hidden=REPORTS_ON;$('sample').hidden=!PREVIEW;
  for(const b of document.querySelectorAll('[data-flood]'))b.onclick=()=>{mode=b.dataset.flood;document.querySelectorAll('[data-flood]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()};
  $('panel').open=innerWidth>=1180;
@@ -275,5 +269,5 @@ export async function start(then){
  if(wanted&&map)report();
  $('taphere').onclick=here;$('tapcancel').onclick=()=>{setPicking(false);say('')};
  $('repform').onsubmit=e=>e.preventDefault();for(const b of $('kinds').querySelectorAll('button'))b.onclick=()=>send(b.value);$('repcancel').onclick=()=>{$('repform').hidden=true;chosen=null;pick?.clearLayers();setPicking(false);say('')};
- await refresh();setInterval(()=>document.hidden||refresh(),12e4);
+ draw();
 }

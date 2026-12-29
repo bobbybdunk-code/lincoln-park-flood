@@ -1,8 +1,7 @@
 // Rain, the next three days, radar and the If/Then table.
-import {leaflet} from './map.js';
 import {RANK,TONE,WORD} from './gauges.js';
 import {cat,listedAs} from './status.js';
-import {$,H,esc,when,tag,icon} from './util.js';
+import {$,H,esc,leaflet,when,tag,icon} from './util.js';
 import {phone} from './views.js';
 export const BIN=6*H,PAST=72*H;
 const word=(g,v)=>WORD[cat(g,v)];
