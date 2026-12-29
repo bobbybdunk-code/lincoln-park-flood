@@ -200,13 +200,13 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 @media(min-width:1180px) and (max-width:1549px){.brand b{max-width:none}}
 @media(min-width:820px) and (max-width:1549px){.opts{order:5;flex-basis:100%;justify-content:center;border-top:1px solid var(--line);padding-top:8px}}
 @media(min-width:820px) and (max-width:999px){html:not([data-mode=simple]) .opts{flex:1;border:0;padding:0;justify-content:flex-start}html:not([data-mode=simple]) .clock{order:6}}
-#simple,.more2{display:none}
+#simple,#scall,.more2{display:none}
 @media(max-width:819px){.opts{display:contents}.pick{display:grid;grid-template-columns:1fr 1fr;width:100%;order:1}.pick button{min-height:46px;padding:0 6px}.clock{order:2;width:auto;flex:1;justify-content:flex-start;text-align:left;line-height:1.25}.clock b{display:none}.hue{order:3}.hue button{min-height:44px;font-size:14.5px}}
 
 /* The simple view: at least 20px type, one column. It hides most of the page and shows the same status box and warnings as the detailed view. */
 html[data-mode=simple]{scroll-padding-top:12px}
 html[data-mode=simple] body{font-size:20px;line-height:1.45;padding-bottom:0}
-html[data-mode=simple] .w{max-width:820px}html[data-mode=simple] main>*{display:none}html[data-mode=simple] main>#warnings{display:block}html[data-mode=simple] main>#status{display:grid}html[data-mode=simple] main>:is(.more2,.aboutrow,#privacy){display:block}
+html[data-mode=simple] .w{max-width:820px}html[data-mode=simple] main>*{display:none}html[data-mode=simple] main>#warnings{display:block}html[data-mode=simple] main>#status{display:grid}html[data-mode=simple] main>:is(#scall,.more2,.aboutrow,#privacy){display:block}
 html[data-mode=simple] main>#simple{display:grid;gap:14px}html[data-mode=simple] .top nav{display:none}html[data-mode=simple] .opts{order:5;flex-basis:100%;border:0;padding:0}html[data-mode=simple] .pick{flex:1;display:grid;grid-template-columns:1fr 1fr}html[data-mode=simple] .hue button{font-size:17px;min-height:52px}html[data-mode=simple] .pick button{font-size:18px;min-height:52px}
 html[data-mode=simple] .brand b{font-size:20px}html[data-mode=simple] :is(.brand small,.clock,.clock b){font-size:17px}html[data-mode=simple] .clock{margin-left:auto}
 html[data-mode=simple] .card{padding:18px 20px}html[data-mode=simple] h2{font-size:28px}html[data-mode=simple] h3{font-size:22px}html[data-mode=simple] :is(.small,.soft){font-size:18px}
