@@ -126,7 +126,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 .now.is-green{background:#3ECF7A}.now.is-yellow{background:#FFD23F}.now.is-orange{background:#FF9440}.now.is-red{background:var(--red);color:#fff}
 #about .in{overflow:auto;overscroll-behavior:contain;padding:18px 20px 6px;flex:1 1 auto}#about h2{font-size:24px;line-height:1.15;text-wrap:balance}#about h2:focus{outline:0}#about h3{margin-top:18px}#about .in p{margin-top:8px}#about h3+p{margin-top:4px}
 #about ul{padding-left:19px;margin-top:6px}#about li{margin-top:6px}#about details{margin-top:8px}#about .sign{border-top:1px solid var(--line);margin:18px 0 14px;padding-top:14px}
-#about a{white-space:nowrap}.police{margin-top:8px;line-height:1.35}.police>a{font-weight:600}.police span{display:block}#about .police{padding:9px 12px;border-radius:4px;background:var(--raised)}#about .police a{white-space:normal}#about .end{padding:12px 20px;border-top:1px solid var(--line);flex:none}#about .end .btn{width:100%}.aboutrow{text-align:center}
+#about a{white-space:nowrap}.police{margin-top:8px;line-height:1.35}.police>a{font-weight:600}.police span{display:block}#about .police{padding:9px 12px;border-radius:4px;background:var(--raised)}#about .police a{white-space:normal}#about .end{padding:12px 20px;border-top:1px solid var(--line);flex:none}#about .end .btn{width:100%}.aboutrow{text-align:center}#privacy{max-width:760px;margin:4px auto 0;padding:12px 0;border-top:1px solid var(--line);text-wrap:pretty}@media(min-width:820px){#privacy{text-align:center}}
 
 .ph,.do .towarn,#strip,.top nav svg,#openmap,#floodshort,#avoid-card,.t2,.fold{display:none}
 #tapmsg{display:flex;align-items:center;justify-content:space-between;gap:12px}#tapmsg button{background:none;border:0;color:inherit;font-weight:800;text-decoration:underline;padding:8px;margin:-8px;cursor:pointer}
@@ -203,7 +203,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 /* The simple view: at least 20px type, one column. It hides most of the page and shows the same status box and warnings as the detailed view. */
 html[data-mode=simple]{scroll-padding-top:12px}
 html[data-mode=simple] body{font-size:20px;line-height:1.45;padding-bottom:0}
-html[data-mode=simple] .w{max-width:820px}html[data-mode=simple] main>*{display:none}html[data-mode=simple] main>#warnings{display:block}html[data-mode=simple] main>#status{display:grid}html[data-mode=simple] main>:is(.more2,.aboutrow){display:block}
+html[data-mode=simple] .w{max-width:820px}html[data-mode=simple] main>*{display:none}html[data-mode=simple] main>#warnings{display:block}html[data-mode=simple] main>#status{display:grid}html[data-mode=simple] main>:is(.more2,.aboutrow,#privacy){display:block}
 html[data-mode=simple] main>#simple{display:grid;gap:14px}html[data-mode=simple] .top nav{display:none}html[data-mode=simple] .opts{order:5;flex-basis:100%;border:0;padding:0}html[data-mode=simple] .pick{flex:1;display:grid;grid-template-columns:1fr 1fr}html[data-mode=simple] .hue button{font-size:17px;min-height:52px}html[data-mode=simple] .pick button{font-size:18px;min-height:52px}
 html[data-mode=simple] .brand b{font-size:20px}html[data-mode=simple] :is(.brand small,.clock,.clock b){font-size:17px}html[data-mode=simple] .clock{margin-left:auto}
 html[data-mode=simple] .card{padding:18px 20px}html[data-mode=simple] h2{font-size:28px}html[data-mode=simple] h3{font-size:22px}html[data-mode=simple] :is(.small,.soft){font-size:18px}
