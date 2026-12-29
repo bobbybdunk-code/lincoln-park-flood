@@ -46,7 +46,7 @@ test('the choice sits in the header, and phone numbers work before any script ru
  assert.match(top,/data-mode="detailed" aria-pressed="true">Detailed view<.*data-mode="simple" aria-pressed="false">Simplified view</);
  const simple=page.slice(page.indexOf('id="scall"'),page.indexOf('<div class="deck">'));
  for(const n of ['911','+19736945533','+19736940401'])assert.ok(simple.includes(`href="tel:${n}"`),n);
- const order=['<h2>River detail</h2>','<h2>Closed roads</h2>','<h2>Official statements <small','<h2>Who to call</h2>'].map(h=>page.indexOf(h));
+ const order=['<h2>River Detail</h2>','<h2>Closed Roads</h2>','<h2>Official Statements <small','<h2>Who to Call</h2>'].map(h=>page.indexOf(h));
  assert.ok(order[0]>0&&order.every((n,i)=>!i||n>order[i-1]),'the order of the simple view: rivers, closed roads, warnings, phone numbers');
  assert.ok(page.indexOf("dataset.mode='simple'")<page.indexOf('rel="stylesheet"'));
 });
@@ -58,4 +58,11 @@ test('a river opens to the same numbers the detailed view uses, each with its so
 test('missing and old gauge numbers say so when a river is opened',()=>{
  const none=card(make({PINN4:{observed:[],flow:[]}}).PINN4);assert.match(none,/No current reading/);assert.match(none,/No current forecast/);assert.equal(none.match(/doesn't mean there is no risk/g).length,2);
  const late=build({gauges:{PPPN4:gauge(15,0,[[4,14.7]])}},now+3*H).PPPN4;assert.match(card(late),/class="flag">This reading is 3/);
+});
+test('every phone number on the page dials when tapped',()=>{
+ for(const f of ['index.html','dashboard.js','simple.js']){
+  const s=readFileSync(new URL('../'+f,import.meta.url),'utf8'),all=s.match(/973-694-\d{4}/g)||[],linked=s.match(/<a href="tel:\+1973694\d{4}">(<b>)?973-694-\d{4}/g)||[];
+  assert.equal(linked.length,all.length,f);
+ }
+ assert.match(page,/class="sos" href="tel:911"/);
 });

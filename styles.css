@@ -200,7 +200,11 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 @media(min-width:1180px){.brand :is(b,small){max-width:none}}
 @media(min-width:820px){.opts{order:5;flex-basis:100%;justify-content:center;border-top:1px solid var(--line);padding-top:8px}}
 @media(min-width:820px) and (max-width:999px){html:not([data-mode=simple]) .opts{flex:1;border:0;padding:0;justify-content:flex-start}html:not([data-mode=simple]) .clock{order:6}}
-#simple,#scall,.more2{display:none}
+#simple,#scall,.more2,.sos,.taps{display:none}
+/* Phone numbers look like the links they are. 911 needs no hint. */
+.calls a:not(:first-child) b{color:var(--accent);text-decoration:underline;text-underline-offset:2px}.big3 a:not(:first-child) b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+html[data-mode=simple] .sos{display:flex;align-items:center;gap:12px;min-height:54px;margin:14px 0 4px;padding:6px 16px;border:2px solid var(--redtext);border-radius:8px;color:var(--redtext);font-size:21px;font-weight:600;text-decoration:none}.sos b{font-weight:800;text-decoration:underline;text-underline-offset:3px}.sos svg{flex:none}
+@media(hover:none){html[data-mode=simple] .taps{display:block;margin-top:4px}}
 @media(max-width:819px){.opts{display:contents}.pick{display:grid;grid-template-columns:1fr 1fr;width:100%;order:1}.pick button{min-height:46px;padding:0 6px}.clock{order:2;width:auto;flex:1;justify-content:flex-start;text-align:left;line-height:1.25}.clock b{display:none}.hue{order:3}.hue button{min-height:44px;font-size:14.5px}}
 
 /* The simple view: at least 20px type, one column. It hides most of the page and shows the same status box and warnings as the detailed view. */
