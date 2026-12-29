@@ -64,6 +64,7 @@ GitHub Actions also saves a copy to `data.json` about once an hour. That's a bac
 
 1. **Settings > Pages:** choose either **GitHub Actions**, or **Deploy from a branch** with `main` and the root folder. Both work.
 2. Optional: **Settings > Secrets and variables > Actions:** add a secret named `CONTACT_EMAIL`. It is sent to the data providers with the hourly copy.
+3. Optional, for a saved copy every 15 minutes: GitHub's own timer often runs hours late, so a separate Apps Script project can ask for each save. Paste in `backend/Timer.gs`, add a script property named `GITHUB_TOKEN`, and run `start` once. The key is a GitHub fine-grained token for this repository only, with Actions set to read and write. Run `stop` to turn it off.
 
 ## Overall status
 
