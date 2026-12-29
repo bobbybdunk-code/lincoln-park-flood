@@ -2,8 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {build,roadRows,settle} from '../status.js';
-import {places,river,rivers} from '../simple.js';
+import {build,peak,roadRows,settle} from '../status.js';
+import {gauge as card,places,river,rivers} from '../simple.js';
 
 const now=Date.parse('2026-12-29T20:00:00Z'),H=36e5,iso=h=>new Date(now+h*H).toISOString(),page=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 // A gauge that moved at `rate` feet an hour to reach `level`, with a forecast given as [hours ahead, level].
@@ -43,10 +43,19 @@ test('an empty closure list is only believed once the list has loaded',()=>{
 });
 test('the choice sits in the header, and phone numbers work before any script runs',()=>{
  const top=page.slice(page.indexOf('<header'),page.indexOf('</header>'));
- assert.match(top,/data-mode="detailed" aria-pressed="true">Detailed view<.*data-mode="simple" aria-pressed="false">Simple view</);
+ assert.match(top,/data-mode="detailed" aria-pressed="true">Detailed view<.*data-mode="simple" aria-pressed="false">Simplified view</);
  const simple=page.slice(page.indexOf('id="scall"'),page.indexOf('<div class="deck">'));
  for(const n of ['911','+19736945533','+19736940401'])assert.ok(simple.includes(`href="tel:${n}"`),n);
  const order=['<h2>River detail</h2>','<h2>Closed roads</h2>','<h2>Official warnings</h2>','<h2>Who to call</h2>'].map(h=>page.indexOf(h));
  assert.ok(order[0]>0&&order.every((n,i)=>!i||n>order[i-1]),'the order of the simple view: rivers, closed roads, warnings, phone numbers');
  assert.ok(page.indexOf("dataset.mode='simple'")<page.indexOf('rel="stylesheet"'));
+});
+test('a river opens to the same numbers the detailed view uses, each with its source and time',()=>{
+ const M=make(),t=card(M.LTFN4).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ');
+ for(const w of ['At Little Falls','8.90 ft','holding steady','Moderate flooding','Observed','USGS','9.0 ft','Major flooding','Forecast','National Weather Service, issued','Flooding starts at 7 ft','Major flooding starts at 9 ft'])assert.ok(t.includes(w),w+' in: '+t);
+ assert.ok(t.includes(peak(M.LTFN4).label));
+});
+test('missing and old gauge numbers say so when a river is opened',()=>{
+ const none=card(make({PINN4:{observed:[],flow:[]}}).PINN4);assert.match(none,/No current reading/);assert.match(none,/No current forecast/);assert.equal(none.match(/doesn't mean there is no risk/g).length,2);
+ const late=build({gauges:{PPPN4:gauge(15,0,[[4,14.7]])}},now+3*H).PPPN4;assert.match(card(late),/class="flag">This reading is 3/);
 });

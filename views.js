@@ -13,7 +13,7 @@ function marks(){
 function pick(m){
  save('view',m);root.dataset.mode=m;   // Kept on the page too, for browsers that block storage.
  if(new URLSearchParams(location.search).has('view'))history.replaceState(null,'',location.pathname+location.hash);   // The choice just made beats the one in the link.
- globalThis.dress?.();marks();used(m==='simple'?'Simple view opened':'Detailed view opened');
+ globalThis.dress?.();marks();used(m==='simple'?'Simplified view opened':'Detailed view opened');
  if(location.hash)history.pushState(null,'',location.pathname);
  apply();scrollTo(0,0);for(const f of heard)f();
 }
