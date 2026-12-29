@@ -117,7 +117,7 @@ const shot=t=>{const P=Lf.CRS.EPSG3857,a=P.project(Lf.latLng(BOX[0])),b=P.projec
 function radar(){
  if(!rmap||playing||!$('radar').clientWidth)return;   // On phones the radar loads when its view opens.
  const o=Lf.imageOverlay(shot(),BOX,{opacity:.75,alt:'National Weather Service radar'});
- o.on('load',()=>{shots.forEach(s=>s.remove());shots=[o];$('rtime').textContent=`Newest radar picture, loaded ${when(Date.now())}.`;$('rplay').hidden=false});
+ o.on('load',()=>{shots.forEach(s=>s.remove());shots=[o];$('rtime').textContent=`Latest radar imagery refreshed as of ${when(Date.now())}.`;$('rtime').classList.add('dis');$('rplay').hidden=false});
  o.on('error',()=>{o.remove();if(!shots.length)$('rtime').textContent='Radar couldn\'t load. That doesn\'t mean it\'s dry.'});
  o.addTo(rmap);
 }
