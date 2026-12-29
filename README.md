@@ -179,7 +179,7 @@ A weak signal can drop one of the page's files. The page is split so that a miss
 
 - **Core:** river levels, warnings and roads need only `dashboard.js` and the seven files it imports. `index.html` asks for those first. If one doesn't arrive, a short script at the top of `index.html` says so, links to the official sources, keeps trying, and starts the page over once every file has come through. It starts over three times at most, then offers a "Try again" button.
 - **Extras:** the map with official closures, weather, the chart, cameras and the December 2023 comparison each load by themselves after the core. A missing file gets three more tries over about 13 seconds. If a part still can't load, the yellow bar names it and offers "Try again". The page also tries again every 5 minutes and when the connection comes back.
-- Official closures and reports are read before the map software loads, so a slow map doesn't hold them up.
+- Official closures and reports are read before the map software loads, so a slow map doesn't hold them up. If they still aren't in after 4 seconds, the road lists say so, because an empty list could look like good news.
 - The web font loads on the side. As an ordinary style sheet, a stalled font service left the page blank.
 
 `tests/loading.test.mjs` keeps it this way: it fails if the core starts to need another file, if a part leaves one off its list, or if a script has a typo. A new part goes in `PARTS` in `dashboard.js` and in the import map in `index.html`.

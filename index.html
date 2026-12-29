@@ -21,8 +21,8 @@
  let up=false,trying=false;
  // How many times this tab has started over. Without storage it can't count, so it never starts over by itself.
  const count=n=>{try{if(n!=null)sessionStorage.setItem('restarts',n);return +sessionStorage.getItem('restarts')||0}catch{return 9}};
- // Reads a file to the end, which leaves it in the browser's own store for the page to use.
- const read=async f=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),2e4);try{const r=await fetch(f,{signal:c.signal});if(!r.ok)throw new Error(`${r.status} ${f}`);await r.text()}finally{clearTimeout(t)}};
+ // Reads a file to the end, which leaves it in the browser's own store for the page to use. It gives up only after 20 seconds with nothing new, so a slow file isn't started over.
+ const read=async f=>{const c=new AbortController();let t;const wait=()=>{clearTimeout(t);t=setTimeout(()=>c.abort(),2e4)};wait();try{const r=await fetch(f,{signal:c.signal});if(!r.ok)throw new Error(`${r.status} ${f}`);const b=r.body.getReader();while(!(await b.read()).done)wait()}finally{clearTimeout(t)}};
  globalThis.readFile=async f=>{for(const ms of [1e3,3e3,9e3]){try{return await read(f)}catch{await pause(ms)}}return read(f)};
  globalThis.pageRunning=()=>{up=true;count(0)};
  function tell(over){
@@ -52,10 +52,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The font loads on the side. As an ordinary style sheet it could hold up the whole page. -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="./styles.css?v=20261229a">
+<link rel="stylesheet" href="./styles.css?v=20261229b">
 <!-- Every ?v= tag on this page sets a file's version. Change them all together so browsers fetch new copies. -->
-<script type="importmap">{"imports":{"./feeds.js":"./feeds.js?v=20261229a","./gauges.js":"./gauges.js?v=20261229a","./util.js":"./util.js?v=20261229a","./status.js":"./status.js?v=20261229a","./roads.js":"./roads.js?v=20261229a","./config.js":"./config.js?v=20261229a","./map.js":"./map.js?v=20261229a","./aerial.js":"./aerial.js?v=20261229a","./cameras.js":"./cameras.js?v=20261229a","./outlook.js":"./outlook.js?v=20261229a","./chart.js":"./chart.js?v=20261229a","./history.js":"./history.js?v=20261229a","./views.js":"./views.js?v=20261229a"}}</script>
-<link rel="modulepreload" href="./dashboard.js?v=20261229a"><link rel="modulepreload" href="./feeds.js?v=20261229a"><link rel="modulepreload" href="./gauges.js?v=20261229a"><link rel="modulepreload" href="./util.js?v=20261229a"><link rel="modulepreload" href="./status.js?v=20261229a"><link rel="modulepreload" href="./roads.js?v=20261229a"><link rel="modulepreload" href="./config.js?v=20261229a"><link rel="modulepreload" href="./views.js?v=20261229a">
+<script type="importmap">{"imports":{"./feeds.js":"./feeds.js?v=20261229b","./gauges.js":"./gauges.js?v=20261229b","./util.js":"./util.js?v=20261229b","./status.js":"./status.js?v=20261229b","./roads.js":"./roads.js?v=20261229b","./config.js":"./config.js?v=20261229b","./map.js":"./map.js?v=20261229b","./aerial.js":"./aerial.js?v=20261229b","./cameras.js":"./cameras.js?v=20261229b","./outlook.js":"./outlook.js?v=20261229b","./chart.js":"./chart.js?v=20261229b","./history.js":"./history.js?v=20261229b","./views.js":"./views.js?v=20261229b"}}</script>
+<link rel="modulepreload" href="./dashboard.js?v=20261229b"><link rel="modulepreload" href="./feeds.js?v=20261229b"><link rel="modulepreload" href="./gauges.js?v=20261229b"><link rel="modulepreload" href="./util.js?v=20261229b"><link rel="modulepreload" href="./status.js?v=20261229b"><link rel="modulepreload" href="./roads.js?v=20261229b"><link rel="modulepreload" href="./config.js?v=20261229b"><link rel="modulepreload" href="./views.js?v=20261229b">
 </head>
 <body id="top" data-view="dash">
 <a class="skip" href="#main">Skip to the dashboard</a>
@@ -249,7 +249,7 @@
   <div class="end"><button class="btn" type="button" id="aboutclose">Continue to the page</button></div>
 </dialog>
 <noscript><p class="w">This page needs JavaScript. Check <a href="https://water.noaa.gov/gauges/pppn4">the Pompton River</a> and <a href="https://water.noaa.gov/gauges/sign4">the Passaic River</a> on the National Weather Service site.</p></noscript>
-<script type="module" src="./dashboard.js?v=20261229a" onerror="startOver()"></script>
-<script type="module" src="./stats.js?v=20261229a"></script>
+<script type="module" src="./dashboard.js?v=20261229b" onerror="startOver()"></script>
+<script type="module" src="./stats.js?v=20261229b"></script>
 </body>
 </html>

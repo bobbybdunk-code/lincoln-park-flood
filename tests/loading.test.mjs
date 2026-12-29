@@ -34,3 +34,10 @@ test('the backup comes before anything that could hold it up, and starts when th
  assert.match(read('dashboard.js').trimEnd().split('\n').at(-1),/^globalThis\.pageRunning/);
 });
 test('the font can\'t hold up the page',()=>{for(const [l] of page.matchAll(/<link rel="stylesheet" href="https:[^>]+>/g))assert.match(l,/media="print" onload=/)});
+test('the road lists say when official closures are still on their way or couldn\'t load',()=>{
+ assert.match(read('map.js'),/announced=\(\)=>\(\{official,failed,asked\}\)/);
+ assert.match(read('dashboard.js'),/failed\?'Official closures couldn\\'t be loaded[^']*':!asked&&slow\?'Official closures are still loading/);
+});
+test('a slow file is never started over while it is still arriving',()=>{
+ assert.match(page,/while\(!\(await b\.read\(\)\)\.done\)wait\(\)/);
+});
