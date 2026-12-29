@@ -8,4 +8,4 @@ export const POLICE={page:'https://www.facebook.com/LincolnParkPoliceDepartment'
 export const STATS='lpflood';
 
 // Change this whenever "What's new" in the welcome box changes, so the box opens once more for everyone.
-export const NEWS='2026-12-27';
+export const NEWS='2026-12-29';
