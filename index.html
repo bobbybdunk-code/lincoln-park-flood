@@ -218,6 +218,8 @@ dress();
   <p class="small soft">This page follows flooding in Lincoln Park, NJ (07035), in Morris County. It shows levels and forecasts for the Pompton River at Pompton Plains and the Passaic River at Pine Brook, Little Falls and Singac, with official warnings, a flood map and road closures.</p>
   <p class="more2"><button type="button" class="btn" data-mode="detailed">Switch to the detailed view</button><span>It has the flood map, forecasts and charts.</span></p>
   <p class="aboutrow"><button class="link" type="button" id="aboutopen">About this page</button></p>
+  <!-- Shows at the bottom of every view. Keep it true: if a report, the visit counts or the browser starts saving something else, say so here. -->
+  <p class="small soft" id="privacy">Data privacy is a core principle of mine. This site uses no cookies and doesn't track you personally. <span data-counted>Visits are counted with <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>, which only tallies overall use, not who you are. </span>If you send a flood report, it saves the road, the spot you tapped, what you saw, the time and a random code for your browser. It never asks for your name.</p>
 </main>
 <dialog id="about" aria-labelledby="aboutt">
   <div class="now is-gray" id="aboutnow"><span>Checking for flood warnings</span></div>
@@ -262,7 +264,7 @@ dress();
       <li><b>Residents:</b> street flooding reports.</li></ul></details>
     <h3>Help make it better</h3>
     <p>Which streets flood first near you? Does anything look wrong or confusing? Tell me in the local flood group.</p>
-    <p class="small soft" data-counted hidden>This page counts visits with GoatCounter: which parts get opened, the type of device and the rough location. It doesn't use cookies or save names or IP addresses. Your browser only remembers that it was counted.</p>
+    <p class="small soft" data-counted hidden>This page counts visits with GoatCounter: which parts get opened, the type of device and the rough location. It doesn't use cookies or save names or IP addresses. Your browser remembers that it was counted, and which view and colors you picked.</p>
     <p class="sign">Stay safe, and look out for your neighbors.<br><b>Bobby Duncan</b><br><span class="soft">Lincoln Park resident</span></p>
   </div>
   <div class="end"><button class="btn" type="button" id="aboutclose">Continue to the page</button></div>
