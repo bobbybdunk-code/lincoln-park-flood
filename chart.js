@@ -2,7 +2,6 @@
 // "Compare to recent major flood events (December 2023)" lays that flood behind this one, in every view.
 import {WORD} from './gauges.js';
 import {cat} from './status.js';
-import {PAST as OLD,against,begin,highest,shown} from './history.js';
 import {BIN,PAST,rainfall} from './outlook.js';
 import {$,F,H,esc,full,hourOf,quarter,tag,when} from './util.js';
 
@@ -18,11 +17,11 @@ export function start(){
 export function update(a){args=a;draw()}
 
 function draw(){
- const {M,W,flood}=args,now=Date.now(),R=rainfall(W,now,NEXT),svg=$('big'),w=svg.clientWidth;if(!w)return;
+ const {M,W,flood,history}=args,{PAST:OLD,against,begin,highest,shown}=history||{},now=Date.now(),R=rainfall(W,now,NEXT),svg=$('big'),w=svg.clientWidth;if(!w)return;
  const one=M[view]||null,L=38,r=12,x0=now-PAST,x1=now+NEXT,X=t=>L+(t-x0)/(x1-x0)*(w-L-r),RT=30,RB=100,T=146,BT=w>700?424:356,HH=BT+28;
  svg.style.height=HH+'px';
  // December 2023, moved in time so that both floods start together. With no flood to line it up with, only its peaks are shown.
- const old=$('cmpchart').checked,b0=old?begin(flood,M):null,sh=b0?b0.t-OLD.start:null,was=new Map();
+ const old=!!history&&$('cmpchart').checked,b0=old?begin(flood,M):null,sh=b0?b0.t-OLD.start:null,was=new Map();
  if(b0)for(const [t,v] of OLD.rain){const k=Math.floor((t+H/2+sh)/BIN)*BIN;if(k>=x0-BIN&&k<x1)was.set(k,(was.get(k)||0)+v)}
  // Rain: solid bars are measured, hatched bars are forecast.
  const past=[...R.pastBins].filter(b=>b[0]+BIN>x0),next=[...R.nextBins],most=Math.max(.5,...past.map(([k,v])=>v+(R.nextBins.get(k)||0)),...next.map(b=>b[1]),...was.values()),rs=[.25,.5,1,2,5].find(s=>most/s<=3)||5,rtop=Math.ceil(most*1.12/rs)*rs,ry=v=>RB-v/rtop*(RB-RT);
@@ -44,7 +43,7 @@ function draw(){
  const D=Object.values(M).filter(g=>!one||g===one).map(g=>{
   const z=one?0:g.st.minor,o=g.o.filter(p=>p[0]>=x0).map(p=>[p[0],p[1]-z,p[1]]),h=g.f.filter(p=>p[0]>(g.now?.[0]??0)).map(p=>[p[0],p[1]-z,p[1]]),fw=h.filter(p=>p[0]<=x1),nx=h.find(p=>p[0]>x1),l=fw.at(-1);
   if(nx&&l)fw.push([x1,l[1]+(nx[1]-l[1])*(x1-l[0])/(nx[0]-l[0]),l[2]+(nx[2]-l[2])*(x1-l[0])/(nx[0]-l[0])]);
-  const pk=OLD.peak[g.id],p=b0?OLD.levels[g.id].map(([t,v])=>[t+sh,v-z,v]).filter(q=>q[0]>=x0&&q[0]<=x1):[];
+  const pk=OLD?.peak[g.id],p=b0?OLD.levels[g.id].map(([t,v])=>[t+sh,v-z,v]).filter(q=>q[0]>=x0&&q[0]<=x1):[];
   return{g,name:g.short,col:g.color,o,fw,p,top:b0&&pk[0]+sh>=x0&&pk[0]+sh<=x1?[pk[0]+sh,pk[1]-z,pk[1]]:null}});
  const vals=D.flatMap(d=>[...d.o,...d.fw,...d.p,...(d.top?[d.top]:[])].map(p=>p[1])).concat(old&&one&&!b0?OLD.peak[one.id][1]:[]),base=one?one.st.minor:0,hi=Math.max(base+1,...vals)+.9,lo=Math.min(base-1,...vals)-.3,st=[1,2,5].find(q=>(hi-lo)/q<=7)||5,Y=v=>T+(hi-v)/(hi-lo)*(BT-T);
  for(let v=Math.ceil(lo/st)*st;v<=hi;v+=st)s+=`<path d="M${L} ${Y(v)}H${w-r}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+5}" text-anchor="end">${one?v:`${v>0?'+':v<0?'−':''}${Math.abs(v)}`}</text>`;
@@ -101,7 +100,7 @@ function draw(){
  $('bigtable').innerHTML=`<table><tr><th>6 hours from</th><th>Rain (in)</th>${D.map(d=>`<th>${esc(d.name)} (ft)</th>`).join('')}${b0?`<th>Rain, Dec 2023 (in)</th>${D.map(d=>`<th>${esc(d.name)}, Dec 2023 (ft)</th>`).join('')}`:''}</tr>${cells.join('')}</table><p class="small soft">River levels are at the end of each 6 hours.</p>`;
 
  $('past').hidden=!old;
- const day=t=>F(t,{month:'short',day:'numeric'}),total=OLD.rain.reduce((n,x)=>n+x[1],0).toFixed(1);
+ const day=t=>F(t,{month:'short',day:'numeric'}),total=old?OLD.rain.reduce((n,x)=>n+x[1],0).toFixed(1):'';
  $('past').innerHTML=old?`<h3>${flood?'This flood and December 2023':'December 2023 peaks'}</h3><div class="scroll"><table><tr><th>River</th><th>${flood?'Highest this flood':'Highest, past 3 days or forecast'}</th><th>December 2023 peak</th><th>Difference ${tag('Calculated')}</th></tr>${D.map(({g,name})=>{const h=highest(g,flood),k=OLD.peak[g.id];return `<tr><td>${esc(name)}</td><td>${h?`<b>${shown(h)} ft</b><br><span class="soft small">${day(h.t)}</span> ${tag(h.tag)}`:'No data'}</td><td><b>${k[1].toFixed(2)} ft</b><br><span class="soft small">${day(k[0])}</span> ${tag('Observed')}</td><td>${h?against(h.v,k[1]):'No data'}</td></tr>`}).join('')}</table></div>
  <p class="small"><b>A lower peak than 2023 can still flood roads and homes,</b> and the forecast can change.</p>
  <p class="small soft">${b0?`The two floods are lined up on when the Pompton River reached flood stage: ${b0.ahead?`forecast for ${full(b0.t)}`:full(b0.t)} this time, and ${full(OLD.start)} in 2023.`:'The Pompton River isn\'t at flood stage or forecast to reach it, so there\'s nothing to line the 2023 flood up with. Only its peaks are shown.'} The 2023 levels are approved USGS readings.${b0?` The 2023 rain, ${total} inches in all, is from the National Weather Service station at Caldwell airport, because the Lincoln Park rain gauge has no 2023 readings.`:''}</p>`:'';
