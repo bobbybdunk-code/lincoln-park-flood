@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
-import {address,allowed} from '../stats.js';
+import {address,allowed,tally} from '../stats.js';
 const live='bobbybdunk-code.github.io';
 test('visits count only on the live page, and only once a code is set',()=>{
  assert.ok(allowed('lpflood',live));
@@ -16,4 +16,8 @@ test('a count names the page or the action, where the visit came from and the sc
 });
 test('no other file depends on the counter, so an ad blocker that stops it can\'t break the page',()=>{
  for(const f of readdirSync(new URL('..',import.meta.url)).filter(f=>f.endsWith('.js')&&f!=='stats.js'))assert.doesNotMatch(readFileSync(new URL(`../${f}`,import.meta.url),'utf8'),/import[^;]*stats\.js/,f);
+});
+test('the visit total reads any thousands separator, and an empty or failed count shows nothing',()=>{
+ assert.equal(tally({count:'1,234'}),'1,234');assert.equal(tally({count:'12\u202f345'}),'12,345');assert.equal(tally({count:'87'}),'87');
+ for(const j of [{count:'0'},{count:''},{},null])assert.equal(tally(j),null);
 });

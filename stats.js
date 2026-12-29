@@ -6,6 +6,12 @@ const LIVE='bobbybdunk-code.github.io',sent=new Set();
 const keep=(k,v)=>{try{if(v)localStorage.setItem(k,v);return localStorage.getItem(k)}catch{return null}};
 export const address=(site,name,event,from='',size='')=>`https://${site}.goatcounter.com/count?${new URLSearchParams({p:name,e:!!event,r:from,s:size})}`;
 export const allowed=(site,host,robot,skip)=>/^[a-z0-9-]+$/.test(site||'')&&host===LIVE&&!robot&&!skip;
+// The visits so far, for the line under "About this page". It needs "Allow adding visitor counts on your website" on in GoatCounter's settings. Until then, or if the count can't be read, the line stays hidden.
+export const tally=j=>{const n=Number(String(j?.count??'').replace(/\D/g,''));return n?n.toLocaleString('en-US'):null};
+async function visits(){
+ const x=document.querySelector('[data-visits]');if(!x||!/^[a-z0-9-]+$/.test(STATS||''))return;
+ try{const r=await fetch(`https://${STATS}.goatcounter.com/counter//.json`),n=r.ok&&tally(await r.json());if(n){x.querySelector('b').textContent=n;x.hidden=false}}catch{}
+}
 let on=false;
 // Each name counts once per page load. GoatCounter also leaves out repeats from the same browser within 8 hours.
 function count(name,event=true){
@@ -16,6 +22,7 @@ if(globalThis.document){
  if(new URLSearchParams(location.search).has('skipcount'))keep('skipcount','1');
  on=allowed(STATS,location.hostname,navigator.webdriver,keep('skipcount'));
  for(const x of document.querySelectorAll('[data-counted]'))x.hidden=!on;
+ visits();
  if(on){
   count('/',false);
   if(!keep('counted')&&keep('counted','1'))count('First time on this device');   // A yes or no kept in the browser, not an ID.
