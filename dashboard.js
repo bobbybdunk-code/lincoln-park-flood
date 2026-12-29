@@ -63,7 +63,7 @@ function status(d,M){
 // The newest post from Lincoln Park Police, in the status box and the welcome box. An old post drops out by itself.
 function police(){
  const on=Date.now()<Date.parse(POLICE.until);
- for(const e of document.querySelectorAll('[data-police]'))e.innerHTML=on?`<a href="${esc(POLICE.link)}">${esc(POLICE.title)} from Lincoln Park Police</a> <span class="soft small">Posted ${when(Date.parse(POLICE.posted))}, on Facebook. <a href="${esc(POLICE.page)}">See all police posts</a></span>`:`<a href="${esc(POLICE.page)}">Updates from Lincoln Park Police</a> <span class="soft small">On Facebook.</span>`;
+ for(const e of document.querySelectorAll('[data-police]'))e.innerHTML=on?`<a href="${esc(POLICE.link)}">${esc(POLICE.title)} from Lincoln Park Police</a> <span class="soft small">As of ${when(Date.parse(POLICE.posted))}, on Facebook. <a href="${esc(POLICE.page)}">See all police posts</a></span>`:`<a href="${esc(POLICE.page)}">Updates from Lincoln Park Police</a> <span class="soft small">On Facebook.</span>`;
 }
 
 function warnings(d){

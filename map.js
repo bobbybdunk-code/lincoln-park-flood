@@ -85,13 +85,13 @@ function about(g,fit){
 // Official notices, and whether the last try to load them failed. The dashboard's road lists use them too.
 export const announced=()=>({official,failed});
 function draw(){
- const notes=[],shapes=[],aged=M?Object.values(M).filter(g=>g.now&&g.age>LIMIT.reading).map(g=>g.at):[],quiet=M?Object.values(M).filter(g=>!g.now).map(g=>g.at):[];
+ let over=false;const notes=[],shapes=[],aged=M?Object.values(M).filter(g=>g.now&&g.age>LIMIT.reading).map(g=>g.at):[],quiet=M?Object.values(M).filter(g=>!g.now).map(g=>g.at):[];
  if(M&&mode!=='off')for(const id in MAPS){
   const g=M[id],ft=mode==='peak'?Math.max(g.pk?.[1]??-1,g.now?.[1]??-1):g.now?.[1],s=step(id,ft,g.st.action);if(!s)continue;
-  shapes.push([id,s.layer]);notes.push(`${g.at} ${s.ft.toFixed(1)} ft${s.over?' (its highest map)':''}`);
+  shapes.push([id,s.layer]);notes.push(`${g.at} ${s.ft.toFixed(1)} ft (${mode==='peak'?'peak':'river'} at ${ft.toFixed(1)}${s.over?', above the highest map':''})`);over||=s.over;
  }
- $('floodnote').textContent=!M?'Loading river levels.':mode==='off'?'Flood shading is off.':notes.length?`Blue is the National Weather Service flood map for ${mode==='peak'?'the forecast peak':'the latest river levels'}: ${notes.join(', ')}. These maps are made ahead of time. They aren't live flooding. Each is the next step up from the river level, so it can look a little larger than the flooding.${aged.length?` Readings at ${aged.join(' and ')} are old, so this may be out of date.`:''}${quiet.length?` No reading from ${quiet.join(' and ')}, so its area isn't shaded.`:''}`:quiet.length?`No flood shading, because ${quiet.join(' and ')} ${quiet.length>1?'aren\'t':'isn\'t'} reporting. That doesn't mean there is no flooding.`:'No river is high enough for a flood map right now. Streets can still flood.';
- $('floodshort').textContent=M&&mode!=='off'&&notes.length?`Blue is a National Weather Service flood model, not live flooding.${aged.length||quiet.length?' Some gauge readings are missing or old.':''}`:$('floodnote').textContent;
+ $('floodnote').textContent=!M?'Loading river levels.':mode==='off'?'Flood shading is off.':notes.length?`Blue is the National Weather Service flood map for ${mode==='peak'?'the forecast peak':'the latest river levels'}. These maps are made ahead of time. They aren't live flooding. They come in steps, and this uses the next one up, so it can show more flooding than there is. Maps used: ${notes.join(', ')}.${over?' Where the river is above the highest map, flooding can be larger than shown.':''}${aged.length?` Readings at ${aged.join(' and ')} are old, so this may be out of date.`:''}${quiet.length?` No reading from ${quiet.join(' and ')}, so its area isn't shaded.`:''}`:quiet.length?`No flood shading, because ${quiet.join(' and ')} ${quiet.length>1?'aren\'t':'isn\'t'} reporting. That doesn't mean there is no flooding.`:'No river is high enough for a flood map right now. Streets can still flood.';
+ $('floodshort').textContent=M&&mode!=='off'&&notes.length?`Blue is a National Weather Service flood model, not live flooding.${over?' Flooding can be larger than shown.':' It can show more than there is.'}${aged.length||quiet.length?' Some gauge readings are missing or old.':''}`:$('floodnote').textContent;
  if(!map)return;
  layer('flood',shapes,group=>{
   const P=L.CRS.EPSG3857;
