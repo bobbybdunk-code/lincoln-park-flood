@@ -15,7 +15,7 @@ const PARTS={
  cameras:{what:['the river cameras'],files:['cameras'],set(m){CAMERAS=m;stamps()}},
  history:{what:['the December 2023 comparison'],files:['history'],set(m){PASTS=m}},
  map:{what:['the flood map','official closures'],files:['cameras','aerial','map'],set(m){MAP=m;say('mapmsg','');m.start(()=>{if(D)render()})},
-  sorry(){say('mapmsg','The flood map couldn\'t load. That doesn\'t mean there is no flooding.');say('repoff','Reports can\'t be sent because the map didn\'t load. You can call Lincoln Park\'s non-emergency line at 973-694-0401.');$('reperr').hidden=false}},
+  sorry(){say('mapmsg','The flood map couldn\'t load. That doesn\'t mean there is no flooding.');$('repoff').innerHTML='Reports can\'t be sent because the map didn\'t load. You can call Lincoln Park\'s non-emergency line at <a href="tel:+19736940401">973-694-0401</a>.';$('repoff').hidden=false;$('reperr').hidden=false}},
  outlook:{what:['the weather'],files:['outlook'],set(m){OUT=m;$('rtime').textContent='Loading radar.';m.start()},
   sorry(){$('wxnow').textContent=$('days').textContent='This part couldn\'t load.';$('rtime').textContent='Radar couldn\'t load. That doesn\'t mean it\'s dry.'}},
  chart:{what:['the river chart'],files:['outlook','chart'],set(m){CHART=m;$('bigkey').textContent='';m.start()},sorry(){$('bigkey').textContent='The chart couldn\'t load.'}}
