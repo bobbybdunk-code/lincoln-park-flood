@@ -241,7 +241,7 @@ On since December 28, 2026, with the [GoatCounter](https://www.goatcounter.com) 
 
 Previews and tests never count. Open the live page once with `?skipcount` at the end of the address to leave out your own browser. If GoatCounter is down or blocked, the page works the same and that visit isn't counted.
 
-The privacy note at the bottom of every view (`#privacy` in `index.html`) says what's counted and what a flood report saves. A report saves what the person submits (the spot, its road and what they saw), the time, and a random code kept in their browser that limits how many reports it can send. If any of that changes, change the note too.
+The privacy note at the bottom of every view (`#privacy` in `index.html`) covers cookies and visit counts. It doesn't cover flood reports. A report saves what the person submits (the spot, its road and what they saw), the time, and a random code kept in their browser that limits how many reports it can send. If the site starts using cookies or counting something else, change the note.
 
 ## Files
 
