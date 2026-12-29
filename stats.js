@@ -10,7 +10,7 @@ export const allowed=(site,host,robot,skip)=>/^[a-z0-9-]+$/.test(site||'')&&host
 export const tally=j=>{const n=Number(String(j?.count??'').replace(/\D/g,''));return n?n.toLocaleString('en-US'):null};
 async function visits(){
  const x=document.querySelector('[data-visits]');if(!x||!/^[a-z0-9-]+$/.test(STATS||''))return;
- try{const r=await fetch(`https://${STATS}.goatcounter.com/counter//.json`),n=r.ok&&tally(await r.json());if(n){x.querySelector('b').textContent=n;x.hidden=false}}catch{}
+ try{const r=await fetch(`https://${STATS}.goatcounter.com/counter//.json?start=2026-12-28`),n=r.ok&&tally(await r.json());if(n){x.querySelector('b').textContent=n;x.hidden=false}}catch{}
 }
 let on=false;
 // Each name counts once per page load. GoatCounter also leaves out repeats from the same browser within 8 hours.
