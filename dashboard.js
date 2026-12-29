@@ -1,6 +1,6 @@
 // Loads the data, works out the status, and fills in the page. The rules are in status.js.
 import {readFeeds,readWeather,said} from './feeds.js';
-import {DAMS,GAUGES,TONE,UPRIVER,WORD} from './gauges.js';
+import {BROOK,DAMS,GAUGES,TONE,UPRIVER,WORD} from './gauges.js';
 import * as S from './status.js';
 import * as MAP from './map.js';
 import * as OUT from './outlook.js';
@@ -105,10 +105,17 @@ function flowline(g,brief){
  const but=f.trend==='falling'&&g.now&&g.trend!=='falling'?", but the level isn't falling":'';
  return`Flow: <b>${n(f.v)} cu ft/s</b>${off}${!f.trend?'':f.trend==='steady'?', steady':brief?`, ${f.trend}`:`, ${f.rate>0?'up':'down'} ${n(Math.round(Math.abs(f.rate)/step)*step)} an hour`}${but}`;
 }
+const ARROW={rising:'M8 2 14 9H10V14H6V9H2Z',falling:'M8 14 2 7H6V2H10V7H14Z',steady:'M14 8 7 2V6H2V10H7V14Z'};
+// The brook in town: a level and its direction, with no flood category, because nobody has set one.
+function brook(g){
+ const n=g.now,old=n&&g.age>S.LIMIT.reading,note=S.jumpNote(g.jumps);
+ return`<p class="brk"><b>${esc(g.at)}</b> ${n?`<span class="num"><b>${n[1].toFixed(2)} ft</b>${old?'':` <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="${ARROW[g.trend]}" fill="currentColor"/></svg> ${g.trend}`}</span> <span class="soft">${when(n[0])}</span>`:'<span class="num">No data</span>'}</p>
+ ${old?`<p class="flag">This reading is ${span(g.age)} old.</p>`:''}${note?`<p class="flag">${note}</p>`:''}<p class="small soft">${n?'':'No reading doesn\'t mean no risk. '}No official flood stage or forecast, and it doesn't change the flood status on this page.${$('cmpriver').checked?` December 2023 peak: ${g.dec23.toFixed(2)}&nbsp;ft.`:''} <a href="https://waterdata.usgs.gov/monitoring-location/USGS-${g.usgs}/">USGS gauge</a></p>`;
+}
 function gauge(g){
  const was=$('cmpriver').checked?PAST.peak[g.id]:null,hi=was&&highest(g,flood);
  const n=g.now,p=g.crest&&g.pk&&g.crest[1]>g.pk[1]?g.crest:g.pk,past=n&&p&&p[0]<=n[0],pc=p&&S.cat(g,p[1]),old=n&&g.age>S.LIMIT.reading;
- const arrow={rising:'M8 2 14 9H10V14H6V9H2Z',falling:'M8 14 2 7H6V2H10V7H14Z',steady:'M14 8 7 2V6H2V10H7V14Z'}[g.trend];
+ const arrow=ARROW[g.trend];
  const conf=g.fast?['Low',`the river is already ${n[1]>g.fast[1]+.02?'above':'close to'} the ${ft(g.fast[1])} ft forecast for ${when(g.fast[0])}, and still rising`]:g.issued&&Date.now()-g.issued>12*H?['Low',`the forecast is ${span(Date.now()-g.issued)} old`]:['Medium','the river is tracking the forecast, but more rain would change it'];
  const flags=[old?`This reading is ${span(g.age)} old.`:'',S.jumpNote(g.jumps),g.fast?n[1]>g.fast[1]?`Running ahead of the forecast: ${ft(n[1])} ft at ${when(n[0])}, against ${ft(g.fast[1])} ft forecast for ${when(g.fast[0])}.`:`Rising sooner than forecast: already ${ft(n[1])} ft at ${when(n[0])}. The forecast is ${ft(g.fast[1])} ft for ${when(g.fast[0])}.`:g.over&&g.trend==='rising'?'Above its forecast peak and still rising.':'',g.again?`Forecast to rise again after ${when(g.again.from[0])}, to ${g.again.to[1].toFixed(1)} ft at ${when(g.again.to[0])}${g.again.open?', and still rising when the forecast ends':''}.`:'',g.issued&&Date.now()-g.issued>S.LIMIT.forecast?`The forecast is ${span(Date.now()-g.issued)} old.`:''].filter(Boolean);
  const ahead=p&&(past?'Forecast peak was':n&&(n[1]>p[1]+.02||g.passed)&&g.trend!=='rising'?'Highest forecast ahead':g.held||g.open?'Forecast to reach':'Forecast peak'),on=opened.has(g.id),name=`${esc(g.at)} <span>at ${esc(g.river)}</span>`;
@@ -182,7 +189,7 @@ function next(M,W,rows){
 function sources(d,M,W){
  const row=(url,name,t,limit,word='')=>{const at=Date.parse(t)||(Number.isFinite(t)?t:0),ok=at&&Date.now()-at<=limit;return `<tr><td><a href="${url}">${esc(name)}</a></td><td>${at?word+full(at):'No data'}</td><td>${pill(ok?'green':'gray',ok?'Current':at?'Old':'Missing')}</td></tr>`};
  const u='https://waterdata.usgs.gov/monitoring-location/USGS-';
- $('sources').innerHTML=`<table><tr><th>Source</th><th>Latest</th><th>Status</th></tr>${Object.values({...M,...S.build(d,Date.now(),UPRIVER)}).map(g=>row(`${u}${g.usgs}/`,`USGS level and flow, ${g.at}`,g.now?.[0],S.LIMIT.reading)+row(official(g),`NWS river forecast, ${g.at}`,g.issued,S.LIMIT.forecast,'Issued ')).join('')}${row('https://www.weather.gov/phi','NWS warnings',d.alerts?.checkedAt,S.LIMIT.warnings,'Checked ')}${W?row(`${u}405529074180901/`,'USGS rain gauge, Lincoln Park',W.rain?.last,3*H)+row('https://forecast.weather.gov/MapClick.php?lat=40.9243&lon=-74.3021','NWS weather forecast',W.forecast?.updated,24*H,'Updated ')+row('https://www.weather.gov/wrh/timeseries?site=KCDW','NWS weather station, Caldwell airport',W.now?.at,3*H)+Object.entries(DAMS).map(([id,x])=>row(`${u}${x.usgs}/`,`USGS flow below the dam, ${x.name}`,W.dams?.[id]?.last,3*H)).join(''):''}</table>`;
+ $('sources').innerHTML=`<table><tr><th>Source</th><th>Latest</th><th>Status</th></tr>${Object.values({...M,...S.build(d,Date.now(),UPRIVER)}).map(g=>row(`${u}${g.usgs}/`,`USGS level and flow, ${g.at}`,g.now?.[0],S.LIMIT.reading)+row(official(g),`NWS river forecast, ${g.at}`,g.issued,S.LIMIT.forecast,'Issued ')).join('')}${Object.values(S.build(d,Date.now(),BROOK)).map(g=>row(`${u}${g.usgs}/`,`USGS level, ${g.at}`,g.now?.[0],S.LIMIT.reading)).join('')}${row('https://www.weather.gov/phi','NWS warnings',d.alerts?.checkedAt,S.LIMIT.warnings,'Checked ')}${W?row(`${u}405529074180901/`,'USGS rain gauge, Lincoln Park',W.rain?.last,3*H)+row('https://forecast.weather.gov/MapClick.php?lat=40.9243&lon=-74.3021','NWS weather forecast',W.forecast?.updated,24*H,'Updated ')+row('https://www.weather.gov/wrh/timeseries?site=KCDW','NWS weather station, Caldwell airport',W.now?.at,3*H)+Object.entries(DAMS).map(([id,x])=>row(`${u}${x.usgs}/`,`USGS flow below the dam, ${x.name}`,W.dams?.[id]?.last,3*H)).join(''):''}</table>`;
 }
 
 let D=null,M=null,W=null,broke=0,flood=null,memory;   // memory: this flood's start and highest levels, from the saved copy.
@@ -192,6 +199,7 @@ function render(){
  // Each part is drawn on its own, so a fault in one can't blank the rest. The yellow bar says when a part is missing.
  broke=0;const part=f=>{try{return f()}catch(e){broke++;console.error(e)}};
  part(()=>status(D,M));part(()=>warnings(D));part(()=>{$('riverlist').innerHTML=Object.values(M).map(gauge).join('');slots()});
+ part(()=>{$('brook').innerHTML=Object.values(S.build(D,Date.now(),BROOK)).map(brook).join('')});
  part(()=>{$('upriver').innerHTML=`<h3 class="dh">Upstream early look</h3><p class="small soft">The Ramapo flows into the Pompton, so this gauge is upstream of Lincoln Park. It doesn't change the flood status on this page.</p>${Object.values(S.build(D,Date.now(),UPRIVER)).map(gauge).join('')}`});part(dams);
  const rows=part(()=>roads(M))||[];
  part(()=>next(M,W,rows));part(()=>MAP.update(M,rows));part(()=>OUT.update({M,W,rows}));part(()=>CHART.update({M,W,flood}));part(()=>sources(D,M,W));part(()=>fresh(D,M));

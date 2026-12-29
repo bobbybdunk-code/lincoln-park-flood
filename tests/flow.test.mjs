@@ -3,9 +3,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {readFeeds} from '../feeds.js';
-import {GAUGES,UPRIVER} from '../gauges.js';
+import {BROOK,GAUGES,UPRIVER} from '../gauges.js';
 import {build,flowing,gaps,overall} from '../status.js';
-const H=36e5,q=9e5,now=Math.floor(Date.now()/q)*q,z=t=>new Date(t).toISOString().replace('.000Z','Z'),real=globalThis.fetch,all={...GAUGES,...UPRIVER};
+const H=36e5,q=9e5,now=Math.floor(Date.now()/q)*q,z=t=>new Date(t).toISOString().replace('.000Z','Z'),real=globalThis.fetch,all={...GAUGES,...UPRIVER,...BROOK};
 const series=f=>Array.from({length:29},(_,i)=>[now-(28-i)*q,f(-(28-i)/4)]);
 const river=f=>({w:series(f)});
 test('levels and flow come from one request and never mix',async()=>{
@@ -17,7 +17,7 @@ test('levels and flow come from one request and never mix',async()=>{
  };
  try{
   const d=await readFeeds({tries:1});
-  assert.equal(asked.filter(u=>u.includes('usgs')).length,1);assert.deepEqual(Object.keys(d.gauges).sort(),Object.keys(all).sort());assert.deepEqual(d.errors,[]);
+  assert.equal(asked.filter(u=>u.includes('usgs')).length,1);assert.ok(!asked.some(u=>/lnpn4/i.test(u)),'the brook has no forecast to ask for');assert.deepEqual(Object.keys(d.gauges).sort(),Object.keys(all).sort());assert.deepEqual(d.errors,[]);
   for(const g of Object.values(d.gauges)){assert.ok(g.observed.every(p=>p[1]===9.5));assert.ok(g.flow.length>=23&&g.flow.every(p=>p[1]===4000))}
  }finally{globalThis.fetch=real}
 });
@@ -36,4 +36,14 @@ test('the upstream gauge never changes the flood status or hides missing data',(
  d.gauges.MAWN4={observed:d.gauges.PPPN4.observed.map(([t])=>[t,15.8]),flow:[],forecast:null};
  assert.deepEqual(see(),before);assert.equal(build(d,at,UPRIVER).MAWN4.nc,'major');
  for(const id in UPRIVER)assert.ok(!GAUGES[id]);
+});
+test('the brook shows a level, never a flood category or a change in status',()=>{
+ const d=JSON.parse(readFileSync(new URL('./flood-dec-25.json',import.meta.url))),at=Date.parse(d.checkedAt),see=()=>{const M=build(d,at);return[Object.keys(M),overall(d,M,at),gaps(d,M,at)]},before=see();
+ d.gauges.LNPN4={observed:d.gauges.PPPN4.observed.map(([t],i)=>[t,6+i*.05]),flow:[],forecast:null};
+ const b=build(d,at,BROOK).LNPN4;assert.deepEqual(see(),before);assert.equal(b.trend,'rising');assert.equal(b.nc,'none');for(const id in BROOK)assert.ok(!GAUGES[id]&&!UPRIVER[id]);
+});
+test('an impossible brook reading is left out',async()=>{
+ const f=(c,t,v)=>({properties:{monitoring_location_id:'USGS-01388700',parameter_code:c,time:z(t),value:String(v)}});
+ globalThis.fetch=async u=>String(u).includes('/continuous/')?Response.json({features:[f('00065',now-q,6.9),f('00065',now,1454.6)]}):Response.json({features:[]});
+ try{assert.deepEqual((await readFeeds({tries:1})).gauges.LNPN4.observed,[[z(now-q),6.9]])}finally{globalThis.fetch=real}
 });

@@ -119,6 +119,12 @@ Each river card shows the flow in cubic feet a second (`flowing()` in `status.js
 
 The dam section's share of the Pompton's water uses the measured flow at Pompton Plains, and the flow scale on the NWS forecast chart when that reading is missing or old.
 
+## Beaver Dam Brook
+
+One line under the river cards shows the level at Beaver Dam Brook at Lincoln Park (USGS 01388700, NOAA LNPN4), whether it's rising, and its time. It's `BROOK` in `gauges.js`. Nobody has set a flood stage for it, so it has no color or category and never changes the flood status. Readings above 20 ft are sensor faults and are left out (the record since 2011 is 10.65 ft).
+
+It isn't an early warning. Against the 22 Pompton Plains crests of 12 ft or more from October 2020 to December 2026, the brook crested at about the same time (a median half hour earlier, and earlier in 11 of 22). Mahwah began rising a median 2 hours before the Pompton (21 of 22) and crested a median 8 hours before it (16 of 22). The brook is here because it's the only gauge on the brook, and it can crest before the rivers get high: in 3 of its 17 crests of 6 ft or more, it crested 12 to 30 hours before any of the four river gauges came near flood stage. 6 ft is a cutoff picked for the comparison, not a flood level. `test/brook.html`, `brook2.html` and `brook3.html` on the `imagery-compare` branch run the comparison.
+
 ## Upstream dam gauges
 
 "View upstream dam gauges", under the December 2023 switch, shows how much water is passing just below three dams on the rivers that feed the Pompton. It's off when the page opens, unless outflow is climbing fast (see below). `DAMS` in `gauges.js` lists them:
@@ -197,7 +203,7 @@ The rain and river chart and the river cards each have a "Compare to recent majo
 
 - There's no public feed of dam release notices. The page can show the flow just below three upstream dams, but that can't tell a release from a full reservoir spilling over.
 - Official closures and reopenings are entered by hand, so the page only knows the ones someone has typed in. The state's 511NJ feed blocks automated access.
-- Beaver Dam Brook, storm drains and street flooding have no official forecast and aren't covered.
+- Beaver Dam Brook has no official flood stage or forecast, so the page shows only its level. Storm drains and street flooding aren't covered.
 - Road triggers haven't been checked by residents or the borough yet.
 
 ## Visit counts

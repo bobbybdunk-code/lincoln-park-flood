@@ -13,6 +13,11 @@ export const GAUGES={
 export const UPRIVER={
  MAWN4:{river:'Ramapo River',short:'Ramapo, Mahwah',place:'at Mahwah',at:'Mahwah',usgs:'01387500',st:{action:7.5,minor:8,moderate:9,major:12}}
 };
+// The gauge on the brook that runs through town. It has no official flood stage or forecast, so the page shows its level and never a flood category. It never affects the flood status.
+// `most` is the highest believable reading: the record since 2011 is 10.65 ft, on December 19, 2023. Anything above it is a sensor fault and is left out.
+export const BROOK={
+ LNPN4:{at:'Beaver Dam Brook',usgs:'01388700',st:{},dec23:10.65,most:20}
+};
 // Gauges just below dams on the rivers that feed the Pompton. They measure flow in cubic feet a second and don't affect the flood status.
 // `fast` is the climb over three hours that opens the dam section by itself. README, "Upstream dam gauges", says how it was picked.
 export const DAMS={

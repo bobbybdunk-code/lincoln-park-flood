@@ -1,7 +1,7 @@
 // Reads river levels, forecasts and warnings straight from USGS, NOAA and the National Weather Service.
 // readFeeds covers the rivers and warnings; readWeather covers rain. Used by the page in the browser and by scripts/update-data.mjs. If one source fails, its last good
 // values from `old` stay, with their old timestamps, so the page can flag them as old.
-import {DAMS,GAUGES,UPRIVER} from './gauges.js';
+import {BROOK,DAMS,GAUGES,UPRIVER} from './gauges.js';
 const LIVE={noaa:'https://api.water.noaa.gov/nwps/v1',usgs:'https://api.waterdata.usgs.gov/ogcapi/v1',nws:'https://api.weather.gov'};
 const HOURS=72;   // how much history to read
 const iso=t=>new Date(t).toISOString().replace(/\.\d+Z/,'Z');
@@ -35,12 +35,12 @@ export async function readFeeds({old={},base=LIVE,...net}={}){
   const now=Date.now(),errors=[],gauges={},get=getter(net);
   const attempt=async(name,fn,last)=>{try{return await fn()}catch(e){errors.push(`${name}: ${e.message}`);return last}};
   // Levels in feet and flow in cubic feet a second, in one request.
-  const all={...GAUGES,...UPRIVER},levels=usgs(get,base,Object.values(all).map(g=>g.usgs),'00065,00060',now-HOURS*36e5,now+36e5,true);levels.catch(()=>{});
-  const rivers=Object.entries(all).map(async([id,{usgs:site}])=>{
+  const all={...GAUGES,...UPRIVER,...BROOK},levels=usgs(get,base,Object.values(all).map(g=>g.usgs),'00065,00060',now-HOURS*36e5,now+36e5,true);levels.catch(()=>{});
+  const rivers=Object.entries(all).map(async([id,{usgs:site,most=Infinity}])=>{
     const last=old.gauges?.[id]||{};
     const [observed,forecast]=await Promise.all([
-      attempt(`USGS ${id}`,async()=>{const a=(await levels)[`${site} 00065`];if(!a.length)throw new Error('no readings');return a},last.observed||[]),
-      attempt(`NOAA ${id}`,async()=>{
+      attempt(`USGS ${id}`,async()=>{const a=(await levels)[`${site} 00065`].filter(p=>p[1]<=most);if(!a.length)throw new Error('no readings');return a},last.observed||[]),
+      BROOK[id]?null:attempt(`NOAA ${id}`,async()=>{
         const j=await get(`${base.noaa}/gauges/${id.toLowerCase()}/stageflow/forecast`);
         const points=(j.data||[]).map(p=>[iso(p.validTime),p.primary]).filter(p=>real(p[1]));
         if(!points.length)throw new Error('no forecast');return {issued:iso(j.issuedTime),points};
