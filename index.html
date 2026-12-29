@@ -70,7 +70,7 @@ dress();
 <body id="top" data-view="dash">
 <a class="skip" href="#main">Skip to the dashboard</a>
 <header class="top"><div class="w">
-  <a class="brand" href="#top"><img src="icon.svg" width="40" height="40" alt=""><span><b>Lincoln Park, New&nbsp;Jersey Flood&nbsp;Dashboard</b><small>Unofficial. Made by a resident.</small></span></a>
+  <a class="brand" href="#top"><img src="icon.svg" width="40" height="40" alt=""><span><b>Lincoln Park, New&nbsp;Jersey Flood&nbsp;Dashboard</b><small class="dis">Unofficial. Made by a resident.</small></span></a>
   <nav aria-label="Main"><a href="#top"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d='M3 11 12 4l9 7v9h-6v-6H9v6H3Z'/></svg>Dashboard</a><a href="#map-card"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d='M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2ZM9 4v14M15 6v14'/></svg>Flood map</a><a href="#outlook"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d='M3 4v16h18M6 15l4-5 4 3 6-7'/></svg>Outlook</a><a href="#community"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d='M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM2.5 20c0-3.5 2.9-6 6.5-6s6.5 2.5 6.5 6M15.5 4.3a3.5 3.5 0 0 1 0 6.4M18 14.6c2.1.9 3.5 2.9 3.5 5.4'/></svg>Community</a></nav>
   <div class="opts"><div class="pick" role="group" aria-label="Choose how much to show"><button type="button" data-mode="detailed" aria-pressed="true">Detailed view</button><button type="button" data-mode="simple" aria-pressed="false">Simple view</button></div>
   <div class="hue" role="group" aria-label="Colors"><button type="button" data-hue="light" aria-pressed="false"><svg viewBox='0 0 24 24' width='18' height='18' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='2.4' stroke-linecap='round'><circle cx='12' cy='12' r='4.5'/><path d='M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19'/></svg>Light</button><button type="button" data-hue="dark" aria-pressed="false"><svg viewBox='0 0 24 24' width='18' height='18' aria-hidden='true' fill='currentColor'><path d='M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z'/></svg>Dark</button></div></div>
@@ -121,16 +121,16 @@ dress();
         <button class="btn" type="button" id="maprep" data-report hidden>Report flooding</button>
         <a id="openmap" href="#map-card"><span>Open the full map</span></a>
         <details id="panel"><summary>Layers and legend</summary><ul>
-          <li><label><input type="checkbox" data-layer="flood" checked><i class="k flood"></i><span>NWS flood map<small>Modeled, not live flooding</small></span></label></li>
+          <li><label><input type="checkbox" data-layer="flood" checked><i class="k flood"></i><span>NWS flood map<small class="dis">Modeled, not live flooding</small></span></label></li>
           <li><label><input type="checkbox" data-layer="gauges" checked><i class="k gauge"></i><span>River gauges<small>Observed level, with a camera photo where there's one close by</small></span></label></li>
           <li><label><input type="checkbox" data-layer="cameras" checked><svg class="k cam" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="3" fill="#fff"/><path d="M4 9h3.2l1.5-2.2h6.6L16.8 9H20v9H4Z" fill="#0A1420"/><circle cx="12" cy="13.2" r="2.7" fill="#fff"/></svg><span>Other river cameras<small>Observed, hourly photos</small></span></label></li>
-          <li class="why"><label><input type="checkbox" data-layer="roads" checked><i class="k likely"></i><span>Road closure risk<small>From gauge levels. Not an active closure</small></span></label><button type="button" class="info" aria-label="How road closure risk works" aria-expanded="false" aria-controls="roadwhy">i</button>
+          <li class="why"><label><input type="checkbox" data-layer="roads" checked><i class="k likely"></i><span>Road closure risk<small class="dis">From gauge levels. Not an active closure</small></span></label><button type="button" class="info" aria-label="How road closure risk works" aria-expanded="false" aria-controls="roadwhy">i</button>
             <div id="roadwhy" hidden><p><b>Why it's here:</b> to show nearby roads at risk of flooding or closing because of how high the rivers are. <b>A yellow line isn't an active road closure.</b> Official closures show in red.</p>
             <p><b>How it's calculated:</b> the National Weather Service lists the river level where each of these roads floods or closes. When a river gauge reaches that level, the road gets a yellow line.</p>
             <p>If the river drops, the line stays for up to two days, because the road can still be flooded. "Forecast peak" adds roads the river is forecast to reach.</p>
             <p>Nobody has checked these roads in person. One may already be closed, and a road with no line can still be flooded.</p></div></li>
           <li><label><input type="checkbox" data-layer="closures" checked><i class="k closed"></i><span>Road closures<small>Official</small></span></label></li>
-          <li><label><input type="checkbox" data-layer="reports" checked><i class="k report"></i><span>Community reports<small>Not confirmed</small></span></label></li></ul><label><input type="checkbox" id="sharp" checked><span></span><span>2025 high-resolution photos<small>Zoom in close to see them. Uses more data</small></span></label></details>
+          <li><label><input type="checkbox" data-layer="reports" checked><i class="k report"></i><span>Community reports<small class="dis">Not confirmed</small></span></label></li></ul><label><input type="checkbox" id="sharp" checked><span></span><span>2025 high-resolution photos<small>Zoom in close to see them. Uses more data</small></span></label></details>
         <form id="repform" hidden>
           <div>Flooded road</div><p class="road" id="reproad"></p>
           <fieldset id="kinds"><legend>Tap what you see. It sends right away.</legend>
@@ -141,7 +141,7 @@ dress();
           <p class="small soft">Emergency services don't see this. If someone is in danger, call 911. We don't ask your name. The spot is public for 6 hours.</p>
         </form></div>
       <button class="btn" type="button" id="dashrep" data-report hidden>Report flooding on your street</button>
-      <p class="soft small" id="floodnote"></p><p class="soft small" id="floodshort"></p><p class="small" id="floodbad" hidden>The flood map couldn't load. That doesn't mean there is no flooding.</p>
+      <p class="soft small dis" id="floodnote"></p><p class="soft small dis" id="floodshort"></p><p class="small" id="floodbad" hidden>The flood map couldn't load. That doesn't mean there is no flooding.</p>
     </section>
       <section id="whatsnext" class="card" data-in="outlook"><h2>What's next</h2><ol id="next" class="next"></ol><p id="nonext" hidden>No river peaks or listed road levels are ahead in the forecast.</p>
         <details id="nextmore" hidden><summary>Later</summary><ol id="nextrest" class="next"></ol></details></section>
@@ -172,9 +172,9 @@ dress();
   </div>
 
   <div class="pair" id="impacts">
-    <section class="card" id="avoid-card" data-in="dash"><h2>Roads to avoid</h2><p class="soft small">Official closures come first when this page has one. The rest is <span class="tag calculated">Calculated</span> from river levels. It isn't a confirmed closure or an evacuation order.</p><p class="flag" id="avoidbad" hidden>Official closures couldn't be loaded, so some may be missing.</p><div id="avoid"></div><a class="more" href="#road-list" id="avoidall">Road times and trigger levels</a></section>
+    <section class="card" id="avoid-card" data-in="dash"><h2>Roads to avoid</h2><p class="soft small">Official closures come first when this page has one. The rest is <span class="tag calculated">Calculated</span> from river levels. <i class="dis">It isn't a confirmed closure or an evacuation order.</i></p><p class="flag" id="avoidbad" hidden>Official closures couldn't be loaded, so some may be missing.</p><div id="avoid"></div><a class="more" href="#road-list" id="avoidall">Road times and trigger levels</a></section>
     <section class="card" id="road-list" data-in="roads"><h2>Road impacts</h2>
-      <p class="soft small"><span class="tag calculated">Calculated</span> The trigger levels are the National Weather Service's. The times are this page's estimates, read between the forecast's six-hour steps. These aren't confirmed closures, and roads can close earlier. When this page has an official notice for a road, that comes first.</p>
+      <p class="soft small"><span class="tag calculated">Calculated</span> The trigger levels are the National Weather Service's. <i class="dis">The times are this page's estimates, read between the forecast's six-hour steps. These aren't confirmed closures, and roads can close earlier.</i> When this page has an official notice for a road, that comes first.</p>
       <p class="flag" id="roadsbad" hidden>Official closures couldn't be loaded, so some may be missing.</p>
       <div id="roads"></div></section>
     <div class="stack" id="community"><section class="card" id="reports" data-in="community"><h2>Closures and reports</h2>
@@ -182,7 +182,7 @@ dress();
         <p id="repoff" hidden>Community reports aren't switched on yet. For now, call Lincoln Park's non-emergency line at <a href="tel:+19736940401">973-694-0401</a>.</p>
         <button class="btn" type="button" data-report hidden>Report flooding</button>
         <p class="small soft">Report only from somewhere safe, and don't go out to check. Emergency services don't see these reports. If someone is in danger, call 911.</p></div>
-      <p class="soft small"><span class="tag official">Official</span> closures name their source. <span class="tag community">Community</span> reports come from neighbors and aren't confirmed.</p>
+      <p class="soft small"><span class="tag official">Official</span> closures name their source. <span class="tag community">Community</span> <i class="dis">reports come from neighbors and aren't confirmed.</i></p>
       <ul id="closures"></ul><p id="noclose"></p>
       <p id="reperr" class="flag" hidden>Reports couldn't be loaded. Some may be missing.</p></section>
     <section class="card" id="links" data-in="community"><h2>Local help and links</h2>
@@ -190,7 +190,7 @@ dress();
       <li><a href="https://getrave.com/login/lincolnpark">Lincoln Park emergency alerts</a><span>Texts and emails from the borough. Tap Register.</span></li>
       <li><a href="https://www.morriscountynj.gov/Departments/Emergency-Management/Sign-Up-for-Emergency-Alerts">Morris County alerts</a><span>AlertMorris, plus NJ Register Ready for anyone who may need help in an emergency.</span></li></ul>
       <h3>Talk with neighbors</h3><ul class="links">
-      <li><a href="https://www.facebook.com/groups/LPFloodTalk/">Lincoln Park, NJ. Flood&nbsp;Talk</a><span>*Note: See what your neighbors are posting locally. This is a private Facebook group, so you'll need to ask to join. These aren't official reports.</span></li></ul>
+      <li><a href="https://www.facebook.com/groups/LPFloodTalk/">Lincoln Park, NJ. Flood&nbsp;Talk</a><span>*Note: See what your neighbors are posting locally. This is a private Facebook group, so you'll need to ask to join. <i class="dis">These aren't official reports.</i></span></li></ul>
       <h3>Local updates</h3><ul class="links">
       <li><a href="https://lincolnpark.org/">Borough of Lincoln Park</a><span>Flood notices and borough news.</span></li>
       <li><a href="https://www.facebook.com/LincolnParkPoliceDepartment">Lincoln Park Police</a><span>Road closures and storm updates, on Facebook.</span></li>
@@ -198,7 +198,7 @@ dress();
       <li><a href="https://www.511nj.org/">511NJ</a><span>State traffic and road closures.</span></li>
       <li><a href="https://www.firstenergycorp.com/outages_help/current_outages_maps/my-town.html/nj/Morris/Lincoln%20Park%20Borough">JCP&amp;L power outages</a><span>Report an outage or check on one.</span></li></ul></section>
     <section class="card" id="studies" data-in="community"><h2>Studies and background</h2>
-      <p class="soft small">Past studies of flooding in the Passaic River basin. They're history, not current flood information.</p><ul class="links">
+      <p class="soft small">Past studies of flooding in the Passaic River basin. <i class="dis">They're history, not current flood information.</i></p><ul class="links">
       <li><a href="https://www.nan.usace.army.mil/Media/Fact-Sheets/Fact-Sheet-Article-View/Article/487436/fact-sheet-passaic-river-mainstem-and-tributaries-nj/">Passaic River Mainstem and Tributaries fact sheet</a><span>U.S. Army Corps of Engineers. Flood projects studied for the basin, including a tunnel with an inlet on the Pompton River in Wayne. The Corps lists the study as suspended.</span></li></ul></section>
     <!-- Switched off December 27, 2026. Remove "hidden" to bring it back. -->
     <section class="card" id="limits" data-in="community" hidden><h2>What this page can't tell you</h2><ul class="limits">
@@ -214,28 +214,28 @@ dress();
     <div id="ifs"><p>Loading.</p></div></section>
 
   <section class="card" id="src" data-in="community"><h2>Sources and system status</h2><div class="scroll" id="sources"></div>
-      <p class="small soft">USGS readings are provisional and can be corrected later. Background: <a href="https://apps.dtic.mil/sti/pdfs/ADA058155.pdf">1978 Charlotteburg Dam inspection</a>, <a href="https://nj.gov/dep/njgs/pricelst/tmemo/tm18-1.pdf">state report on 2012 reservoir releases</a>, <a href="https://rstudio-pubs-static.s3.amazonaws.com/809195_d98adbf3c1df44eaa5e3113d3f4f83db.html">Newark's August 2021 releases</a>, <a href="https://waterandsewer.newarknj.gov/projects/charlotteburg-dam-bascule-gate-improvements">Newark on the dam's gate</a>, <a href="https://lincolnpark.org/244/Flood-Gauge-Sites">Lincoln Park flood information</a>.</p></section>
+      <p class="small soft"><i class="dis">USGS readings are provisional and can be corrected later.</i> Background: <a href="https://apps.dtic.mil/sti/pdfs/ADA058155.pdf">1978 Charlotteburg Dam inspection</a>, <a href="https://nj.gov/dep/njgs/pricelst/tmemo/tm18-1.pdf">state report on 2012 reservoir releases</a>, <a href="https://rstudio-pubs-static.s3.amazonaws.com/809195_d98adbf3c1df44eaa5e3113d3f4f83db.html">Newark's August 2021 releases</a>, <a href="https://waterandsewer.newarknj.gov/projects/charlotteburg-dam-bascule-gate-improvements">Newark on the dam's gate</a>, <a href="https://lincolnpark.org/244/Flood-Gauge-Sites">Lincoln Park flood information</a>.</p></section>
   <p class="small soft">This page follows flooding in Lincoln Park, NJ (07035), in Morris County. It shows levels and forecasts for the Pompton River at Pompton Plains and the Passaic River at Pine Brook, Little Falls and Singac, with official warnings, a flood map and road closures.</p>
   <p class="more2"><button type="button" class="btn" data-mode="detailed">Switch to the detailed view</button><span>It has the flood map, forecasts and charts.</span></p>
   <p class="aboutrow"><button class="link" type="button" id="aboutopen">About this page</button></p>
   <!-- Shows at the bottom of every view. Keep it true: if the site starts using cookies or counting something else, change it. -->
-  <p class="small soft" id="privacy">Data privacy is a core principle of mine. The site does not use cookies and does not track your personal data. <span data-counted>Site visits are counted by <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>, which only tallies overall use.</span></p>
+  <p class="small soft dis" id="privacy">Data privacy is a core principle of mine. The site does not use cookies and does not track your personal data. <span data-counted>Site visits are counted by <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>, which only tallies overall use.</span></p>
 </main>
 <dialog id="about" aria-labelledby="aboutt">
   <div class="now is-gray" id="aboutnow"><span>Checking for flood warnings</span></div>
   <div class="in">
     <h2 id="aboutt" tabindex="-1" autofocus>Welcome to the Lincoln Park, New&nbsp;Jersey Flood&nbsp;Dashboard</h2>
-    <p><b>This page is unofficial and still a work in progress.</b> Always go by official warnings. If someone is in danger, <a href="tel:911">call 911</a>.</p>
+    <p><b class="dis">This page is unofficial and still a work in progress.</b> Always go by official warnings. If someone is in danger, <a href="tel:911">call 911</a>.</p>
     <div class="offer"><p><b>New: the simple view.</b> Larger type and just the basics: closed roads, the rivers and who to call. You can switch back any time at the top of the page, and choose light or dark colors there too.</p><button type="button" class="btn" data-mode="simple">Open the simple view</button></div>
     <p class="police" data-police></p>
     <h3>What's new</h3>
     <p>Thanks for the feedback on the dashboard. Here's what was added this weekend.</p>
     <ul>
-      <li><b>River cameras:</b> tap "River camera feed" on the dashboard to see the river at Pompton Plains or Little Falls. It's a new photo about every hour, not live video. More cameras are on the flood map.</li>
-      <li><b>Upstream dam gauges:</b> see how much water is flowing below the Charlotteburg, Pompton Lakes and Wanaque dams. The section opens by itself if outflow climbs fast. This is public USGS data, not an official announcement of a dam release.</li>
+      <li><b>River cameras:</b> tap "River camera feed" on the dashboard to see the river at Pompton Plains or Little Falls. <i class="dis">It's a new photo about every hour, not live video.</i> More cameras are on the flood map.</li>
+      <li><b>Upstream dam gauges:</b> see how much water is flowing below the Charlotteburg, Pompton Lakes and Wanaque dams. The section opens by itself if outflow climbs fast. <i class="dis">This is public USGS data, not an official announcement of a dam release.</i></li>
       <li><b>Little Falls gauge:</b> added alongside Pompton Plains, Pine Brook and Singac, with levels, forecasts and warnings.</li>
       <li><b>December 2023 comparison:</b> check one box to see how this flood compares with December 2023.</li>
-      <li><b>Road closure risk:</b> yellow lines on the map show roads that may close at the current river levels. These are estimates, not confirmed closures.</li>
+      <li><b>Road closure risk:</b> yellow lines on the map show roads that may close at the current river levels. <i class="dis">These are estimates, not confirmed closures.</i></li>
       <li><b>Sharper flood map:</b> clearer aerial photos, so it's easier to find your street.</li>
       <li><b>Community page:</b> neighbor reports, emergency alert sign-ups and local links in one place.</li>
       <li><b>Improvements:</b> widget optimization and user experience updates throughout, especially on phones, plus fixes to street flooding reports and a faulty rain gauge reading.</li>
@@ -246,13 +246,13 @@ dress();
     <ul>
       <li><b>River levels:</b> current levels, trends and forecasts for the Pompton and Passaic.</li>
       <li><b>Flood warnings:</b> active warnings for our area, in the National Weather Service's own words.</li>
-      <li><b>Flood map:</b> National Weather Service flood maps matched to the river levels. It's a model, not a live picture of the water.</li>
-      <li><b>Road impacts:</b> nearby roads the National Weather Service lists as flooding at certain river levels, with estimated times. These aren't confirmed closures.</li>
+      <li><b>Flood map:</b> National Weather Service flood maps matched to the river levels. <i class="dis">It's a model, not a live picture of the water.</i></li>
+      <li><b>Road impacts:</b> nearby roads the National Weather Service lists as flooding at certain river levels, with estimated times. <i class="dis">These aren't confirmed closures.</i></li>
       <li><b>Weather and rain:</b> recent rain, rain on the way and radar.</li>
       <li hidden><b>What-ifs:</b> rough estimates, like what another inch of rain could mean.</li>
     </ul>
     <h3>Report flooding on your street</h3>
-    <p>Tap <b>Report flooding</b>, tap the road, then tap what you see. There's no sign-in, and it doesn't ask your name. Reports aren't confirmed, and they show on the map for 6 hours.</p>
+    <p>Tap <b>Report flooding</b>, tap the road, then tap what you see. There's no sign-in, and it doesn't ask your name. <i class="dis">Reports aren't confirmed, and they show on the map for 6 hours.</i></p>
     <p>Report only from somewhere safe, and don't go out to check. Emergency services don't see these reports.</p>
     <h3>What it doesn't cover</h3>
     <p>Official road closures don't come in automatically, so call the borough at <a href="tel:+19736940401">973-694-0401</a> for those. There's no forecast for Beaver Dam Brook or storm drains, and the page doesn't get dam release notices.</p>
@@ -264,7 +264,7 @@ dress();
       <li><b>Residents:</b> street flooding reports.</li></ul></details>
     <h3>Help make it better</h3>
     <p>Which streets flood first near you? Does anything look wrong or confusing? Tell me in the local flood group.</p>
-    <p class="small soft" data-counted hidden>This page counts visits with GoatCounter: which parts get opened, the type of device and the rough location. It doesn't use cookies or save names or IP addresses. Your browser remembers that it was counted, and which view and colors you picked.</p>
+    <p class="small soft dis" data-counted hidden>This page counts visits with GoatCounter: which parts get opened, the type of device and the rough location. It doesn't use cookies or save names or IP addresses. Your browser remembers that it was counted, and which view and colors you picked.</p>
     <p class="sign">Stay safe, and look out for your neighbors.<br><b>Bobby Duncan</b><br><span class="soft">Lincoln Park resident</span></p>
   </div>
   <div class="end"><button class="btn" type="button" id="aboutclose">Continue to the page</button></div>

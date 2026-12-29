@@ -171,6 +171,10 @@ A switch at the top of the page turns the detailed view (the one everyone sees f
 
 The Light and Dark buttons sit beside the view switch. The page picks in this order: what someone chose in that browser, then light for the simple view, then the setting on their phone or computer. The script at the top of `index.html` does this before anything is drawn. Every color comes from the two lists at the top of `styles.css`, and `tests/theme.test.mjs` checks that text is readable in both. The map's own colors don't change, because they sit on an aerial photo.
 
+## Disclaimers
+
+Disclaimers are in italics, with the class `dis`: what the page isn't, and what nobody has confirmed. Safety instructions, warnings and notes about old or missing data stay upright. There are no numbered footnotes, because each disclaimer sits next to what it's about.
+
 ## Welcome box
 
 The page opens with a short introduction the first time someone visits in a browser. It's the `<dialog id="about">` block in `index.html`. The current flood status is always its top bar. **About this page**, at the bottom of every view, opens it again.

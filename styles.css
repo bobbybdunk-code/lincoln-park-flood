@@ -189,6 +189,9 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 @media(max-width:374px){#chart-card .seg button{font-size:12.5px;padding:0 1px}.days{gap:0 7px}.next li{grid-template-columns:72px minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
+/* Disclaimers: what this page isn't, and what nobody has confirmed. Safety instructions, warnings and old-data notes stay upright, so they don't blend in. */
+.dis{font-style:italic}.dis .tag{font-style:normal}
+
 /* The choice between the two views, at the top of every screen. */
 .opts{display:flex;align-items:center;gap:8px 14px}.pick,.hue{display:inline-flex;border:2px solid var(--accent);border-radius:8px;overflow:hidden}
 .pick button,.hue button{border:0;background:none;color:var(--ink);font-weight:800;font-size:16px;min-height:44px;padding:0 13px;cursor:pointer;white-space:nowrap}.hue button{display:flex;align-items:center;gap:6px;font-size:15px;padding:0 10px}.hue{border-width:1px;border-color:var(--edge)}
