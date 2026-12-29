@@ -114,11 +114,11 @@ function draw(){
   }
  });
  const show=roads.filter(r=>r.lines&&!r.rule&&(r.k===0||mode==='peak'&&r.k===1)),told=notices(official);   // An official notice replaces the yellow line.
- layer('roads',show.map(r=>[r.name,r.t]),group=>{for(const r of show)line(group,r.lines,'likely',pop(r.name,el('p',{},el('b',{textContent:'At risk of flooding or closing. Not a confirmed closure.'})),`${r.t}: ${r.lv} ft on the ${r.at} gauge. For that level, the National Weather Service lists "${r.what}".`,'It may already be flooded or closed. Never drive through water or around barricades.'))});
+ layer('roads',show.map(r=>[r.name,r.t]),group=>{for(const r of show)line(group,r.lines,'likely',pop(r.name,el('p',{},el('b',{},'At risk of flooding or closing. ',el('i',{className:'dis',textContent:'Not a confirmed closure.'}))),`${r.t}: ${r.lv} ft on the ${r.at} gauge. For that level, the National Weather Service lists "${r.what}".`,'It may already be flooded or closed. Never drive through water or around barricades.'))});
  const shut=told.filter(o=>!reopened(o)).map(o=>{const r=roads.filter(r=>r.lead===o);return{o,r,lines:o.lines?.length?o.lines:r.flatMap(r=>r.lines||[])}});
  layer('closures',shut.map(({o,r,lines})=>[o,lines.length,r.map(r=>r.t)]),group=>{for(const {o,r,lines} of shut)if(lines.length)line(group,lines,'official',pop(o.road,`Official: ${o.status}. Announced ${when(o.t)}.`,el('p',{},'Source: ',o.link?el('a',{href:o.link,textContent:o.source}):o.source),...r.map(r=>`River gauge: ${r.t}, ${r.lv} ft at ${r.at}.`)))});
  layer('reports',reports,group=>{for(const r of reports){
-  const h=()=>pop(r.road,`${KINDS[r.kind]}. Reported ${when(r.t)}, ${ago(r.t)}.`,r.sample?'Sample report, not real.':'Reported by a neighbor. Not confirmed.');
+  const h=()=>pop(r.road,`${KINDS[r.kind]}. Reported ${when(r.t)}, ${ago(r.t)}.`,el('p',{className:'dis',textContent:r.sample?'Sample report, not real.':'Reported by a neighbor. Not confirmed.'}));
   if(r.line?.length>1)line(group,[r.line],'report',h);
   L.marker([r.lat,r.lon],{icon:L.divIcon({className:'pin',html:`<svg viewBox="0 0 26 26" width="26" height="26" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="${PURPLE}" stroke="${DARK}" stroke-width="2.5"/><path d="M13 7v7.5M13 17.6v1.8" stroke="${DARK}" stroke-width="2.8" stroke-linecap="round"/></svg>`,iconSize:[26,26],iconAnchor:[13,13]}),alt:`Community report: ${r.road}`}).addTo(group).bindPopup(h);
  }});
@@ -139,7 +139,7 @@ function list(){
  const box=$('closures');box.replaceChildren();
  const item=(c,t,s,l)=>el('li',{className:c},el('b',{textContent:t}),el('span',{textContent:s}),...(l?[' ',l]:[]));
  for(const o of notices(official))box.append(item(reopened(o)?'official open':'official',o.road,`${o.status}. Announced ${when(o.t)} by ${o.source}.`,o.link?el('a',{href:o.link,textContent:'See the announcement'}):null));
- for(const r of [...reports].sort((a,b)=>b.t-a.t))box.append(item('community',r.road,`${KINDS[r.kind]}. ${r.sample?'Sample report, not real':'From a neighbor, not confirmed'}, ${ago(r.t)}.`));
+ for(const r of [...reports].sort((a,b)=>b.t-a.t))box.append(item('community',r.road,`${KINDS[r.kind]}. Reported ${ago(r.t)}.`,el('i',{className:'dis',textContent:r.sample?'Sample report, not real.':'From a neighbor, not confirmed.'})));
  $('noclose').hidden=!!box.children.length;
  $('noclose').textContent=REPORTS_ON?'No official closures or community reports are listed right now. That doesn\'t mean roads are clear.':'This page doesn\'t receive official closures or community reports yet, so none are listed. That doesn\'t mean roads are clear.';
 }

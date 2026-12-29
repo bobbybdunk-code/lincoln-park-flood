@@ -134,7 +134,7 @@ const ARROW={rising:'M8 2 14 9H10V14H6V9H2Z',falling:'M8 14 2 7H6V2H10V7H14Z',st
 function brook(g){
  const n=g.now,old=n&&g.age>S.LIMIT.reading,note=S.jumpNote(g.jumps);
  return`<p class="brk"><b>${esc(g.at)}</b> ${n?`<span class="num"><b>${n[1].toFixed(2)} ft</b>${old?'':` <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="${ARROW[g.trend]}" fill="currentColor"/></svg> ${g.trend}`}</span> <span class="soft">${when(n[0])}</span>`:'<span class="num">No data</span>'}</p>
- ${old?`<p class="flag">This reading is ${span(g.age)} old.</p>`:''}${note?`<p class="flag">${note}</p>`:''}<p class="small soft">${n?'':'No reading doesn\'t mean no risk. '}No official flood stage or forecast, and it doesn't change the flood status on this page.${$('cmpriver').checked?` December 2023 peak: ${g.dec23.toFixed(2)}&nbsp;ft.`:''} <a href="https://waterdata.usgs.gov/monitoring-location/USGS-${g.usgs}/">USGS gauge</a></p>`;
+ ${old?`<p class="flag">This reading is ${span(g.age)} old.</p>`:''}${note?`<p class="flag">${note}</p>`:''}<p class="small soft">${n?'':'No reading doesn\'t mean no risk. '}<i class="dis">No official flood stage or forecast, and it doesn't change the flood status on this page.</i>${$('cmpriver').checked?` December 2023 peak: ${g.dec23.toFixed(2)}&nbsp;ft.`:''} <a href="https://waterdata.usgs.gov/monitoring-location/USGS-${g.usgs}/">USGS gauge</a></p>`;
 }
 function gauge(g){
  const {PAST,against,highest,shown}=PASTS||{},was=PASTS&&$('cmpriver').checked?PAST.peak[g.id]:null,hi=was&&highest(g,flood);
@@ -175,7 +175,7 @@ function dams(){
   <p>${when(t)}${old?`, <b>${span(Date.now()-t)} old</b>`:''}. ${trend==='steady'?'Steady':`${p>0?'Up':'Down'} ${Math.round(Math.abs(p)*100)}% in 3 hours`}.${share&&share<1?` About ${Math.round(share*100)}% of the Pompton's water.`:''}</p>${top?`<p>${mine?'Highest this flood':'Highest, past 3 days'}: ${num(top[1])}, ${when(Date.parse(top[0]))}</p>`:''}${then}</li>`};
  const known=PAST?.release;
  $('dams').innerHTML=`<h3 class="dh">Outflow below upstream dams ${tag('Observed')}</h3><ul>${Object.entries(DAMS).map(row).join('')}</ul>
- <p class="small"><b>Note: the above data is not an official announcement of a dam release*</b></p>
+ <p class="small dis"><b>Note: the above data is not an official announcement of a dam release*</b></p>
  <p class="small soft">${was?`Dam releases in December 2023: ${known?`${esc(known.text)}${known.link?` <a href="${esc(known.link)}">Source</a>`:''}`:'not known'}. `:''}Cu ft/s is cubic feet of water a second. Shares are this page's math. USGS gauges: ${Object.values(DAMS).map(x=>`<a href="https://waterdata.usgs.gov/monitoring-location/USGS-${x.usgs}/">${esc(x.name)}</a>`).join(', ')}.</p>`;
 }
 
@@ -224,7 +224,7 @@ function render(){
  broke=0;const part=f=>{try{return f()}catch(e){broke++;console.error(e)}};
  part(()=>status(D,M));part(()=>warnings(D));part(()=>{$('riverlist').innerHTML=Object.values(M).map(gauge).join('');slots()});
  part(()=>{$('brook').innerHTML=Object.values(S.build(D,Date.now(),BROOK)).map(brook).join('')});
- part(()=>{$('upriver').innerHTML=`<h3 class="dh">Upstream early look</h3><p class="small soft">The Ramapo flows into the Pompton, so this gauge is upstream of Lincoln Park. It doesn't change the flood status on this page.</p>${Object.values(S.build(D,Date.now(),UPRIVER)).map(gauge).join('')}`});part(dams);
+ part(()=>{$('upriver').innerHTML=`<h3 class="dh">Upstream early look</h3><p class="small soft">The Ramapo flows into the Pompton, so this gauge is upstream of Lincoln Park. <i class="dis">It doesn't change the flood status on this page.</i></p>${Object.values(S.build(D,Date.now(),UPRIVER)).map(gauge).join('')}`});part(dams);
  const rows=part(()=>roads(M))||[];
  part(()=>basics({M,rows,news:MAP?.announced()||{failed:lost.has('map')}}));
  part(()=>next(M,W,rows));part(()=>MAP?.update(M,rows));part(()=>OUT?.update({M,W,rows}));part(()=>CHART?.update({M,W,flood,history:PASTS}));part(()=>sources(D,M,W));part(()=>fresh(D,M));
