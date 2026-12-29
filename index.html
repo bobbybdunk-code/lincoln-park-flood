@@ -23,6 +23,8 @@
   <a class="brand" href="#top"><img src="icon.svg" width="40" height="40" alt=""><span><b>Lincoln Park, New&nbsp;Jersey Flood&nbsp;Dashboard</b><small>Unofficial. Made by a resident.</small></span></a>
   <nav aria-label="Main"><a href="#top"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d='M3 11 12 4l9 7v9h-6v-6H9v6H3Z'/></svg>Dashboard</a><a href="#map-card"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d='M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2ZM9 4v14M15 6v14'/></svg>Flood map</a><a href="#outlook"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d='M3 4v16h18M6 15l4-5 4 3 6-7'/></svg>Outlook</a><a href="#community"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d='M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM2.5 20c0-3.5 2.9-6 6.5-6s6.5 2.5 6.5 6M15.5 4.3a3.5 3.5 0 0 1 0 6.4M18 14.6c2.1.9 3.5 2.9 3.5 5.4'/></svg>Community</a></nav>
   <div class="clock"><b id="clock"></b><span id="live">Loading</span></div>
+  <!-- The page went up December 24, 2026, and counting began December 28, so the line says so. -->
+  <p class="visits" data-visits hidden><b></b> site visits since launch (counted from Dec&nbsp;28)</p>
 </div></header>
 <div id="fresh" role="status" hidden><div class="w"></div></div>
 
@@ -159,8 +161,6 @@
   <section class="card" id="src" data-in="community"><h2>Sources and system status</h2><div class="scroll" id="sources"></div>
       <p class="small soft">USGS readings are provisional and can be corrected later. Background: <a href="https://apps.dtic.mil/sti/pdfs/ADA058155.pdf">1978 Charlotteburg Dam inspection</a>, <a href="https://nj.gov/dep/njgs/pricelst/tmemo/tm18-1.pdf">state report on 2012 reservoir releases</a>, <a href="https://rstudio-pubs-static.s3.amazonaws.com/809195_d98adbf3c1df44eaa5e3113d3f4f83db.html">Newark's August 2021 releases</a>, <a href="https://waterandsewer.newarknj.gov/projects/charlotteburg-dam-bascule-gate-improvements">Newark on the dam's gate</a>, <a href="https://lincolnpark.org/244/Flood-Gauge-Sites">Lincoln Park flood information</a>.</p></section>
   <p class="aboutrow"><button class="link" type="button" id="aboutopen">About this page</button></p>
-  <!-- Counting began December 28, 2026, a few days after the page went up. -->
-  <p class="aboutrow small soft" data-visits hidden>Visits since December 28, 2026: <b></b></p>
 </main>
 <dialog id="about" aria-labelledby="aboutt">
   <div class="now is-gray" id="aboutnow"><span>Checking for flood warnings</span></div>

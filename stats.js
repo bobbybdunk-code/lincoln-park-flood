@@ -6,7 +6,7 @@ const LIVE='bobbybdunk-code.github.io',sent=new Set();
 const keep=(k,v)=>{try{if(v)localStorage.setItem(k,v);return localStorage.getItem(k)}catch{return null}};
 export const address=(site,name,event,from='',size='')=>`https://${site}.goatcounter.com/count?${new URLSearchParams({p:name,e:!!event,r:from,s:size})}`;
 export const allowed=(site,host,robot,skip)=>/^[a-z0-9-]+$/.test(site||'')&&host===LIVE&&!robot&&!skip;
-// The visits so far, for the line under "About this page". It needs "Allow adding visitor counts on your website" on in GoatCounter's settings. Until then, or if the count can't be read, the line stays hidden.
+// The visits so far, for the line in the header. It needs "Allow adding visitor counts on your website" on in GoatCounter's settings. Until then, or if the count can't be read, the line stays hidden.
 export const tally=j=>{const n=Number(String(j?.count??'').replace(/\D/g,''));return n?n.toLocaleString('en-US'):null};
 async function visits(){
  const x=document.querySelector('[data-visits]');if(!x||!/^[a-z0-9-]+$/.test(STATS||''))return;
