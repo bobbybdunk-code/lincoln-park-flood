@@ -161,7 +161,7 @@ A close match is expected, because this water flows into the Pompton and the sam
 
 ## Detailed view and simple view
 
-A switch at the top of the page turns the detailed view (the one everyone sees first) into a simple one: at least 20px type, one column, and only the flood status, official warnings, closed roads, the rivers in plain words and who to call. It leaves out the map, charts, dam gauges, cameras and neighbor reports. It never leaves out a warning, a note that the data is old, or a note that something didn't load.
+A switch at the top of the page turns the detailed view (the one everyone sees first) into a simple one: at least 20px type, one column, and only the flood status, official warnings, the rivers in plain words, closed roads and who to call. It leaves out the map, charts, dam gauges, cameras and neighbor reports. It never leaves out a warning, a note that the data is old, or a note that something didn't load.
 
 - Both views use the same data and the same rules in `status.js`. `simple.js` only writes the words.
 - The choice is remembered in that browser. To send someone straight to it, add `?view=simple` to the page's address.
