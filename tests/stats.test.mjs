@@ -19,5 +19,6 @@ test('no other file depends on the counter, so an ad blocker that stops it can\'
 });
 test('the visit total reads any thousands separator, and an empty or failed count shows nothing',()=>{
  assert.equal(tally({count:'1,234'}),'1,234');assert.equal(tally({count:'12\u202f345'}),'12,345');assert.equal(tally({count:'87'}),'87');
+ assert.equal(tally({count:'117'},1900),'About 2,000');assert.equal(tally({count:'1,234'},1900),'About 3,150');assert.equal(tally({count:'0'},1900),null,'never the estimate by itself');
  for(const j of [{count:'0'},{count:''},{},null])assert.equal(tally(j),null);
 });

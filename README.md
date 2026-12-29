@@ -212,7 +212,11 @@ On since December 28, 2026, with the [GoatCounter](https://www.goatcounter.com) 
 
 Previews and tests never count. Open the live page once with `?skipcount` at the end of the address to leave out your own browser. If GoatCounter is down or blocked, the page works the same and that visit isn't counted.
 
-A line in the header shows the visits so far. The page went up December 24, 2026 and counting began December 28, so the line says "counted from Dec 28". It needs "Allow adding visitor counts on your website" turned on in GoatCounter's settings, and stays hidden without it. GoatCounter can take up to four hours to update that number.
+A line in the header shows the visits since launch, December 24, 2026: the real count from December 28, plus `VISITS_BEFORE` in `config.js`, an estimate for the days before. It says "About" and "part estimated", and "About this page" explains it.
+
+The estimate comes from the report script, which runs once when a page opens and every 2 minutes while it's on screen. It ran 7,015 times from midday December 26 to 4:56 PM December 28. It ran about 376 times while the first 117 visits were counted, or 3.2 runs a visit. Taking off 1,000 runs for our own testing leaves about 1,900 visits. The true number is probably between 1,900 and 2,500. Nothing recorded December 24 to midday December 26, so those visits are missing.
+
+It needs "Allow adding visitor counts on your website" turned on in GoatCounter's settings, and stays hidden without it. GoatCounter can take up to four hours to update that number.
 
 ## Files
 

@@ -7,5 +7,8 @@ export const POLICE={page:'https://www.facebook.com/LincolnParkPoliceDepartment'
 // The GoatCounter code that counts visits: the first part of its address, such as lincolnpark in lincolnpark.goatcounter.com. Leave it empty to turn counting off.
 export const STATS='lpflood';
 
+// Visits from December 26 to 28, 2026, before counting began. It's an estimate, and README, "Visit counts", shows the math. The total at the top adds it to the real count and says part is estimated.
+export const VISITS_BEFORE=1900;
+
 // Change this whenever "What's new" in the welcome box changes, so the box opens once more for everyone.
 export const NEWS='2026-12-27';

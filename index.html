@@ -23,8 +23,8 @@
   <a class="brand" href="#top"><img src="icon.svg" width="40" height="40" alt=""><span><b>Lincoln Park, New&nbsp;Jersey Flood&nbsp;Dashboard</b><small>Unofficial. Made by a resident.</small></span></a>
   <nav aria-label="Main"><a href="#top"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d='M3 11 12 4l9 7v9h-6v-6H9v6H3Z'/></svg>Dashboard</a><a href="#map-card"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d='M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2ZM9 4v14M15 6v14'/></svg>Flood map</a><a href="#outlook"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d='M3 4v16h18M6 15l4-5 4 3 6-7'/></svg>Outlook</a><a href="#community"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d='M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM2.5 20c0-3.5 2.9-6 6.5-6s6.5 2.5 6.5 6M15.5 4.3a3.5 3.5 0 0 1 0 6.4M18 14.6c2.1.9 3.5 2.9 3.5 5.4'/></svg>Community</a></nav>
   <div class="clock"><b id="clock"></b><span id="live">Loading</span></div>
-  <!-- The page went up December 24, 2026, and counting began December 28, so the line says so. -->
-  <p class="visits" data-visits hidden><b></b> site visits since launch (counted from Dec&nbsp;28)</p>
+  <!-- The page went up December 24, 2026. Counting began December 28, and visits before that are estimated: VISITS_BEFORE in config.js. -->
+  <p class="visits" data-visits hidden><b></b> site visits since launch (Dec&nbsp;24, part estimated)</p>
 </div></header>
 <div id="fresh" role="status" hidden><div class="w"></div></div>
 
@@ -205,6 +205,7 @@
     <h3>Help make it better</h3>
     <p>Which streets flood first near you? Does anything look wrong or confusing? Tell me in the local flood group.</p>
     <p class="small soft" data-counted hidden>This page counts visits with GoatCounter: which parts get opened, the type of device and the rough location. It doesn't use cookies or save names or IP addresses. Your browser only remembers that it was counted.</p>
+    <p class="small soft" data-visits hidden>The number of visits at the top is counted from December 28, 2026. Visits before that are an estimate, because nothing counted them.</p>
     <p class="sign">Stay safe, and look out for your neighbors.<br><b>Bobby Duncan</b><br><span class="soft">Lincoln Park resident</span></p>
   </div>
   <div class="end"><button class="btn" type="button" id="aboutclose">Continue to the page</button></div>
