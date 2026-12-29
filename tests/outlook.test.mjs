@@ -46,3 +46,7 @@ test('the next listed level is never one the river just dropped below',()=>{
  const m=build(d,NOW),r=whatIfs({M:m,W,rows:roadRows(m,NOW),now:NOW}).find(x=>/goes .+ higher/.test(x.c));
  assert.equal(r.c,'Passaic River at Little Falls goes 1.0 ft higher than it is now');assert.match(r.t,/10\.5 ft.*Willowbrook Mall/);
 });
+test('the freezing line is never called a Freeze Warning, which is an official alert this page would have to get from the National Weather Service',()=>{
+ const js=readFileSync(new URL('../outlook.js',import.meta.url),'utf8'),line=js.match(/\$\('cold'\)\.innerHTML=`[^;]*`;/)[0];
+ assert.match(line,/Freeze Alert/);assert.doesNotMatch(line,/Freeze Warning/i);assert.match(line,/tag\('Forecast'\)/);
+});
