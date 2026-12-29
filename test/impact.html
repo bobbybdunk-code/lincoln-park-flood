@@ -1,7 +1,7 @@
 <!doctype html><meta charset="utf-8"><title>Lots inside the modeled flood area</title><pre id="o" style="white-space:pre-wrap"></pre><script type="module">
 // Feasibility test. Counts Lincoln Park tax lots whose center point falls inside each National Weather Service flood map. Totals only: no addresses are read or shown.
 const o=document.querySelector('#o'),say=t=>o.textContent+=t+'\n';
-const P='https://services2.arcgis.com/XVOqAjTOJ5P6ngMu/arcgis/rest/services/Parcels_MODIV_NJ_WM/FeatureServer',F='https://mapservices.weather.noaa.gov/static/rest/services/NWS_FIM/FIM_';
+const P='https://services2.arcgis.com/XVOqAjTOJ5P6ngMu/arcgis/rest/services/Parcels_Composite_NJ_WM/FeatureServer',F='https://mapservices.weather.noaa.gov/static/rest/services/NWS_FIM/FIM_';
 const MAPS={pppn4:[159.07,[173.8,175.6,176.8,178.2,180,181]],sign4:[155.02,[163.4,164.6,165.2,166,167.1,167.8]],pinn4:[148.3,[166.3,167.5,168.3,169.1,169.7,170.3]]},ALL={pppn4:[173.8,175.6,176.8,178.2,180,181,181.7],sign4:[163.4,164.6,165.2,166,167.1,167.8,168.5],pinn4:[166.3,166.6,167.5,168.3,169.1,169.7,170.3]};
 const j=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(r.status+' '+u.slice(0,90));const x=await r.json();if(x.error)throw new Error(JSON.stringify(x.error).slice(0,200));return x};
 try{
@@ -23,6 +23,8 @@ try{
  }
  const both=(...k)=>{const s=new Set();for(const n of k)for(const l of wet[n]||[])s.add(l);const a=[...s];return`${k.join(' + ')}: ${a.filter(home).length} residential, ${a.filter(biz).length} commercial or industrial, $${(sum(a.filter(l=>home(l)||biz(l)))/1e6).toFixed(0)}M`};
  say('Either river, near this flood\'s levels: '+both('pppn419.1','sign411.0'));say('Either river, near December 2023: '+both('pppn420.9','sign412.1'));
+ const S='https://services2.arcgis.com/XVOqAjTOJ5P6ngMu/arcgis/rest/services/';
+ for(const n of ['Census_Blocks_2020_Hosted_3424','NJ_Long_Term_Care_Facilities','School_Point_Locations_of_NJ','Hospitals'])try{const q=await j(`${S}${n}/FeatureServer?f=json`),l=q.layers[0].id,f=await j(`${S}${n}/FeatureServer/${l}?f=json`),env=encodeURIComponent(b.join(',')),k=await j(`${S}${n}/FeatureServer/${l}/query?geometry=${env}&geometryType=esriGeometryEnvelope&inSR=3857&spatialRel=esriSpatialRelIntersects&where=1%3D1&returnCountOnly=true&f=json`);say(`${n}: ${k.count} in the box around town. Fields: ${f.fields.map(x=>x.name).slice(0,24).join(', ')}`)}catch(e){say(n+' failed '+e.message)}
 }catch(e){say('Failed '+e.message)}
 say('All ready');
 </script>
