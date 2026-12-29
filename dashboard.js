@@ -73,7 +73,7 @@ function warnings(d){
  // Newer statements for the same river come first. Earlier ones stay available below them.
  for(const x of [...it].sort((p,q)=>Date.parse(q.issued)-Date.parse(p.issued))){const k=x.gauge?x.event+x.gauge:x.event+said(x.text,'WHERE');groups.set(k,[...(groups.get(k)||[]),x])}
  const order=it.map(x=>[...groups.values()].find(g=>g.includes(x))).filter((g,i,l)=>l.indexOf(g)===i);
- $('alnote').innerHTML=at?`${tag('Official')} <span class="wide">The wording is the National Weather Service's. </span>Checked ${full(at)}.<span class="wide">${a.total>it.length?` Morris County has ${a.total-it.length} more flood notice${a.total-it.length>1?'s':''}, for other areas.`:''}</span> <a href="${NOTICES}">See all current notices for Morris County</a>`
+ $('alnote').innerHTML=at?`${tag('Official')} <span class="wide">Shown word for word. </span>Checked ${full(at)}.<span class="wide">${a.total>it.length?` Morris County has ${a.total-it.length} more flood notice${a.total-it.length>1?'s':''}, for other areas.`:''}</span> <a href="${NOTICES}">See all current notices for Morris County</a>`
   :`Warnings couldn't be loaded. <a href="https://www.weather.gov/phi">Check the National Weather Service</a>.`;
  $('alold').hidden=!(at&&now-at>S.LIMIT.warnings);$('alold').textContent=at?`This list is ${span(now-at)} old. Check for newer warnings.`:'';
  const body=x=>`<pre>${esc(x.headline)}\n\n${esc(x.text.replace(/([^\n])\n(?=[^\n*-])/g,'$1 '))}</pre>`;
