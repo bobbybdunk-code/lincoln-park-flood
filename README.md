@@ -206,6 +206,12 @@ The rain and river chart and the river cards each have a "Compare to recent majo
 - Beaver Dam Brook has no official flood stage or forecast, so the page shows only its level. Storm drains and street flooding aren't covered.
 - Road triggers haven't been checked by residents or the borough yet.
 
+## Google search
+
+The page's title, description and the line above "About this page" say "Lincoln Park, NJ" in plain text, because most of the page only appears after its data loads. The `google-site-verification` tag in `index.html` confirms the owner in Google Search Console, so keep it. The `canonical` line tells search engines which address is the real one, so copies and previews don't compete with it.
+
+If the page moves to its own domain, change the address in the `canonical` and `og:image` lines, `LIVE` in `stats.js`, `tests/stats.test.mjs`, `tests/listing.test.mjs` and the check in `.github/workflows/publish.yml`, and add the new address to Search Console.
+
 ## Visit counts
 
 On since December 28, 2026, with the [GoatCounter](https://www.goatcounter.com) code in `STATS` in `config.js`. Emptying `STATS` turns it off. `stats.js` counts visits to the live page, first visits from each browser, and how often people open the flood map, Outlook, Community, the full road list, a river camera or the police update, or send a report. It uses no cookies, and the "About this page" box says the page counts visits. GoatCounter counts someone again after 8 hours.
