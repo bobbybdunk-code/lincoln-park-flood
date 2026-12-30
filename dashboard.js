@@ -29,7 +29,7 @@ async function bring(id){
  catch(e){console.error(e);if(!have.has(id)){lost.add(id);p.sorry?.()}}
  if(D)render();
 }
-let bringing=null;
+let bringing=null,slow=false;setTimeout(()=>{slow=true;if(D)render()},4e3);   // slow: the page has been open long enough to say what's still loading.
 // The simple view needs only the map's list of closures, so on a weak signal it skips the rest until someone switches.
 const parts=()=>bringing||=Promise.all(Object.keys(PARTS).filter(id=>!have.has(id)&&(id==='map'||!simple())).map(bring)).finally(()=>{bringing=null;if(D)fresh(D,M)});
 
@@ -181,7 +181,7 @@ function dams(){
 
 function roads(M){
  // Official notices first, then what the river gauges say.
- const {official,failed}=MAP?MAP.announced():{official:[],failed:lost.has('map')},rows=S.settle(S.roadRows(M),official,M),shut=S.notices(official).filter(n=>!S.reopened(n)),tone=['orange','yellow','gray','gray'];
+ const {official,failed,ready}=MAP?MAP.announced():{official:[],failed:lost.has('map'),ready:false},rows=S.settle(S.roadRows(M),official,M),shut=S.notices(official).filter(n=>!S.reopened(n)),tone=['orange','yellow','gray','gray'];
  const status=n=>esc(n.status.replace(/[\s.]+$/,'')),from=n=>`Announced by ${esc(n.source)}, ${full(n.t)}.${n.link?` <a href="${esc(n.link)}">See the announcement</a>`:''}`;
  const also=r=>r.said.filter(n=>n!==r.lead).map(n=>`${tag('Official')} ${esc(n.road)}: ${status(n)}. ${from(n)}`),back=r=>r.again?'The river has reached this level again since the road reopened.':'';
  const map=(i,name)=>` <button type="button" class="link" ${i} aria-label="Show ${esc(name)} on the map">Map</button>`,small=t=>t?`<p class="soft small">${t}</p>`:'';
@@ -198,7 +198,8 @@ function roads(M){
  const low=near.map(r=>r.lead?li('gray',r.name,[`${tag('Official')} ${status(r.lead)}. ${from(r.lead)}`,`River gauge: ${gaugeSays(r)}`]):li(tone[r.k],r.name,[...also(r),gaugeSays(r),back(r)]));
  $('avoid').innerHTML=top.length||low.length?`<ul>${top.join('')}${low.slice(0,Math.max(3,6-top.length)).join('')}</ul>`:main.length?'<p>River data is missing, so road times can\'t be worked out. That doesn\'t mean roads are clear.</p>':'<p>No listed road level is reached or forecast. Streets can still flood.</p>';
  const count=top.length+low.length;$('avoidall').textContent=count>6?`All ${count} roads, with times`:'Road times and trigger levels';
- for(const id of ['avoidbad','roadsbad'])$(id).hidden=!failed;
+ // An empty list must never look like good news, so a slow connection gets a note while the closures are on their way.
+ for(const id of ['avoidbad','roadsbad'])say(id,failed?'Official closures couldn\'t be loaded, so some may be missing.':!ready&&slow?'Official closures are still loading, so none are listed yet. That doesn\'t mean roads are open.':'');
  $('roads').onclick=e=>{const b=e.target.closest('[data-road],[data-notice]');if(b)MAP?.show(b.dataset.road?rows[b.dataset.road].lines:shut[b.dataset.notice].lines)};
  return rows;
 }
