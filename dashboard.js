@@ -3,7 +3,8 @@ import {readFeeds,readWeather,said} from './feeds.js';
 import {BROOK,DAMS,GAUGES,TONE,UPRIVER,WORD} from './gauges.js';
 import * as S from './status.js';
 import {NEWS,POLICE} from './config.js';
-import {phone} from './views.js';
+import {onMode,phone,simple} from './views.js';
+import {draw as basics} from './simple.js';
 import {$,F,H,esc,ft,full,hm,icon,listed,pill,quarter,span,tag,when,used} from './util.js';
 
 // River levels, warnings and roads need only the files imported above. Each part below loads by itself after those, so one that's slow or missing can't hold up the rest.
@@ -14,7 +15,7 @@ const PARTS={
  cameras:{what:['the river cameras'],files:['cameras'],set(m){CAMERAS=m;stamps()}},
  history:{what:['the December 2023 comparison'],files:['history'],set(m){PASTS=m}},
  map:{what:['the flood map','official closures'],files:['cameras','aerial','map'],set(m){MAP=m;say('mapmsg','');m.start(()=>{if(D)render()})},
-  sorry(){say('mapmsg','The flood map couldn\'t load. That doesn\'t mean there is no flooding.');say('repoff','Reports can\'t be sent because the map didn\'t load. You can call Lincoln Park\'s non-emergency line at 973-694-0401.');$('reperr').hidden=false}},
+  sorry(){say('mapmsg','The flood map couldn\'t load. That doesn\'t mean there is no flooding.');$('repoff').innerHTML='Reports can\'t be sent because the map didn\'t load. You can call Lincoln Park\'s non-emergency line at <a href="tel:+19736940401">973-694-0401</a>.';$('repoff').hidden=false;$('reperr').hidden=false}},
  outlook:{what:['the weather'],files:['outlook'],set(m){OUT=m;$('rtime').textContent='Loading radar.';m.start()},
   sorry(){$('wxnow').textContent=$('days').textContent='This part couldn\'t load.';$('rtime').textContent='Radar couldn\'t load. That doesn\'t mean it\'s dry.'}},
  chart:{what:['the river chart'],files:['outlook','chart'],set(m){CHART=m;$('bigkey').textContent='';m.start()},sorry(){$('bigkey').textContent='The chart couldn\'t load.'}}
@@ -28,8 +29,9 @@ async function bring(id){
  catch(e){console.error(e);if(!have.has(id)){lost.add(id);p.sorry?.()}}
  if(D)render();
 }
-let bringing=null,slow=false;setTimeout(()=>{slow=true;if(D)render()},4e3);
-const parts=()=>bringing||=Promise.all(Object.keys(PARTS).filter(id=>!have.has(id)).map(bring)).finally(()=>{bringing=null;if(D)fresh(D,M)});
+let bringing=null,slow=false;setTimeout(()=>{slow=true;if(D)render()},4e3);   // slow: the page has been open long enough to say what's still loading.
+// The simple view needs only the map's list of closures, so on a weak signal it skips the rest until someone switches.
+const parts=()=>bringing||=Promise.all(Object.keys(PARTS).filter(id=>!have.has(id)&&(id==='map'||!simple())).map(bring)).finally(()=>{bringing=null;if(D)fresh(D,M)});
 
 const NOTICES='https://forecast.weather.gov/showsigwx.php?warnzone=NJZ008&warncounty=NJC027&firewxzone=NJZ008&local_place1=Lincoln+Park+NJ&product1=Flood+Warning&lat=40.9243&lon=-74.3021';
 const official=g=>`https://water.noaa.gov/gauges/${g.id.toLowerCase()}`;
@@ -71,7 +73,7 @@ function warnings(d){
  // Newer statements for the same river come first. Earlier ones stay available below them.
  for(const x of [...it].sort((p,q)=>Date.parse(q.issued)-Date.parse(p.issued))){const k=x.gauge?x.event+x.gauge:x.event+said(x.text,'WHERE');groups.set(k,[...(groups.get(k)||[]),x])}
  const order=it.map(x=>[...groups.values()].find(g=>g.includes(x))).filter((g,i,l)=>l.indexOf(g)===i);
- $('alnote').innerHTML=at?`${tag('Official')} <span class="wide">The wording is the National Weather Service's. </span>Checked ${full(at)}.<span class="wide">${a.total>it.length?` Morris County has ${a.total-it.length} more flood notice${a.total-it.length>1?'s':''}, for other areas.`:''}</span> <a href="${NOTICES}">See all current notices for Morris County</a>`
+ $('alnote').innerHTML=at?`${tag('Official')} <span class="wide">Shown word for word. </span>Checked ${full(at)}.<span class="wide">${a.total>it.length?` Morris County has ${a.total-it.length} more flood notice${a.total-it.length>1?'s':''}, for other areas.`:''}</span> <a href="${NOTICES}">See all current notices for Morris County</a>`
   :`Warnings couldn't be loaded. <a href="https://www.weather.gov/phi">Check the National Weather Service</a>.`;
  $('alold').hidden=!(at&&now-at>S.LIMIT.warnings);$('alold').textContent=at?`This list is ${span(now-at)} old. Check for newer warnings.`:'';
  const body=x=>`<pre>${esc(x.headline)}\n\n${esc(x.text.replace(/([^\n])\n(?=[^\n*-])/g,'$1 '))}</pre>`;
@@ -87,7 +89,7 @@ function post(g,was){
  const top=g.top?.[1],now=g.now?.[1],v=[now,top,was].filter(Number.isFinite),lo=Math.floor(Math.min(g.st.action-1,...v)-.5),hi=Math.ceil(Math.max(g.st.major+.5,...v)+.3),Hh=phone.matches?138:176,Y=x=>8+(hi-x)/(hi-lo)*(Hh-16),step=hi-lo>14?2:1;
  let s='';
  if(now!=null)s+=`<rect x="0" y="${Y(now)}" width="26" height="${Hh-Y(now)}" fill="var(--accent)" opacity=".3"/>`;
- s+=`<rect x="12" y="8" width="14" height="${Hh-16}" fill="#EEF4F8"/>`;
+ s+=`<rect x="12" y="8" width="14" height="${Hh-16}" fill="#EEF4F8" stroke="var(--edge)"/>`;
  for(let f=lo;f<hi;f+=step)s+=`<rect x="12" y="${Y(f+step/2)}" width="14" height="${Y(f)-Y(f+step/2)}" fill="#0A1420"/>`;
  if(now!=null)s+=`<rect x="12" y="${Y(now)}" width="14" height="${Hh-8-Y(now)}" fill="var(--accent)" opacity=".5"/><path d="M0 ${Y(now)}H27" stroke="var(--accent)" stroke-width="3"/>`;
  let label=Infinity;   // Labels that would overlap move up, and their marks stay put.
@@ -132,15 +134,15 @@ const ARROW={rising:'M8 2 14 9H10V14H6V9H2Z',falling:'M8 14 2 7H6V2H10V7H14Z',st
 function brook(g){
  const n=g.now,old=n&&g.age>S.LIMIT.reading,note=S.jumpNote(g.jumps);
  return`<p class="brk"><b>${esc(g.at)}</b> ${n?`<span class="num"><b>${n[1].toFixed(2)} ft</b>${old?'':` <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="${ARROW[g.trend]}" fill="currentColor"/></svg> ${g.trend}`}</span> <span class="soft">${when(n[0])}</span>`:'<span class="num">No data</span>'}</p>
- ${old?`<p class="flag">This reading is ${span(g.age)} old.</p>`:''}${note?`<p class="flag">${note}</p>`:''}<p class="small soft">${n?'':'No reading doesn\'t mean no risk. '}No official flood stage or forecast, and it doesn't change the flood status on this page.${$('cmpriver').checked?` December 2023 peak: ${g.dec23.toFixed(2)}&nbsp;ft.`:''} <a href="https://waterdata.usgs.gov/monitoring-location/USGS-${g.usgs}/">USGS gauge</a></p>`;
+ ${old?`<p class="flag">This reading is ${span(g.age)} old.</p>`:''}${note?`<p class="flag">${note}</p>`:''}<p class="small soft">${n?'':'No reading doesn\'t mean no risk. '}<i class="dis">No official flood stage or forecast, and it doesn't change the flood status on this page.</i>${$('cmpriver').checked?` December 2023 peak: ${g.dec23.toFixed(2)}&nbsp;ft.`:''} <a href="https://waterdata.usgs.gov/monitoring-location/USGS-${g.usgs}/">USGS gauge</a></p>`;
 }
 function gauge(g){
  const {PAST,against,highest,shown}=PASTS||{},was=PASTS&&$('cmpriver').checked?PAST.peak[g.id]:null,hi=was&&highest(g,flood);
- const n=g.now,p=g.crest&&g.pk&&g.crest[1]>g.pk[1]?g.crest:g.pk,past=n&&p&&p[0]<=n[0],pc=p&&S.cat(g,p[1]),old=n&&g.age>S.LIMIT.reading;
+ const n=g.now,{p,past,label:ahead}=S.peak(g),pc=p&&S.cat(g,p[1]),old=n&&g.age>S.LIMIT.reading;
  const arrow=ARROW[g.trend];
  const conf=g.fast?['Low',`the river is already ${n[1]>g.fast[1]+.02?'above':'close to'} the ${ft(g.fast[1])} ft forecast for ${when(g.fast[0])}, and still rising`]:g.issued&&Date.now()-g.issued>12*H?['Low',`the forecast is ${span(Date.now()-g.issued)} old`]:['Medium','the river is tracking the forecast, but more rain would change it'];
- const flags=[old?`This reading is ${span(g.age)} old.`:'',S.jumpNote(g.jumps),g.fast?n[1]>g.fast[1]?`Running ahead of the forecast: ${ft(n[1])} ft at ${when(n[0])}, against ${ft(g.fast[1])} ft forecast for ${when(g.fast[0])}.`:`Rising sooner than forecast: already ${ft(n[1])} ft at ${when(n[0])}. The forecast is ${ft(g.fast[1])} ft for ${when(g.fast[0])}.`:g.over&&g.trend==='rising'?'Above its forecast peak and still rising.':'',g.again?`Forecast to rise again after ${when(g.again.from[0])}, to ${g.again.to[1].toFixed(1)} ft at ${when(g.again.to[0])}${g.again.open?', and still rising when the forecast ends':''}.`:'',g.issued&&Date.now()-g.issued>S.LIMIT.forecast?`The forecast is ${span(Date.now()-g.issued)} old.`:''].filter(Boolean);
- const ahead=p&&(past?'Forecast peak was':n&&(n[1]>p[1]+.02||g.passed)&&g.trend!=='rising'?'Highest forecast ahead':g.held||g.open?'Forecast to reach':'Forecast peak'),on=opened.has(g.id),name=`${esc(g.at)} <span>at ${esc(g.river)}</span>`;
+ const flags=S.notes(g);
+ const on=opened.has(g.id),name=`${esc(g.at)} <span>at ${esc(g.river)}</span>`;
  // On phones each river is a short row that opens the rest of its card. Warnings about the gauge show either way.
  const row=`<h3 class="fold"><button type="button" data-fold="${g.id}" aria-expanded="${on}"><span class="who">${name}</span><b class="num">${n?`${icon(old?'gray':TONE[g.nc],12)}${n[1].toFixed(2)} ft <svg width="13" height="13" viewBox="0 0 16 16" role="img" aria-label="${g.trend}"><path d="${arrow}" fill="currentColor"/></svg>`:'No data'}</b><span class="sum">${n?`${WORD[g.nc]}. `:'No reading doesn\'t mean no risk. '}${p?`${past?'Forecast peak was':'Forecast:'} ${p[1].toFixed(1)}&nbsp;ft, ${when(p[0]).replaceAll(' ','&nbsp;')}`:'No current forecast'}${was?`<br>December 2023 peak: ${was[1].toFixed(2)}&nbsp;ft`:''}<br>${flowline(g,true)}</span></button></h3>`;
  return `<article class="g${on?' open':''}">${row}${camrow(g,'low')}${post(g,was?.[1])}<div><h3 class="wide">${name}</h3>${camrow(g,'wide')}
@@ -173,13 +175,13 @@ function dams(){
   <p>${when(t)}${old?`, <b>${span(Date.now()-t)} old</b>`:''}. ${trend==='steady'?'Steady':`${p>0?'Up':'Down'} ${Math.round(Math.abs(p)*100)}% in 3 hours`}.${share&&share<1?` About ${Math.round(share*100)}% of the Pompton's water.`:''}</p>${top?`<p>${mine?'Highest this flood':'Highest, past 3 days'}: ${num(top[1])}, ${when(Date.parse(top[0]))}</p>`:''}${then}</li>`};
  const known=PAST?.release;
  $('dams').innerHTML=`<h3 class="dh">Outflow below upstream dams ${tag('Observed')}</h3><ul>${Object.entries(DAMS).map(row).join('')}</ul>
- <p class="small"><b>Note: the above data is not an official announcement of a dam release*</b></p>
+ <p class="small dis"><b>Note: the above data is not an official announcement of a dam release*</b></p>
  <p class="small soft">${was?`Dam releases in December 2023: ${known?`${esc(known.text)}${known.link?` <a href="${esc(known.link)}">Source</a>`:''}`:'not known'}. `:''}Cu ft/s is cubic feet of water a second. Shares are this page's math. USGS gauges: ${Object.values(DAMS).map(x=>`<a href="https://waterdata.usgs.gov/monitoring-location/USGS-${x.usgs}/">${esc(x.name)}</a>`).join(', ')}.</p>`;
 }
 
 function roads(M){
  // Official notices first, then what the river gauges say.
- const {official,failed,asked}=MAP?MAP.announced():{official:[],failed:lost.has('map'),asked:false},rows=S.settle(S.roadRows(M),official,M),shut=S.notices(official).filter(n=>!S.reopened(n)),tone=['orange','yellow','gray','gray'];
+ const {official,failed,ready}=MAP?MAP.announced():{official:[],failed:lost.has('map'),ready:false},rows=S.settle(S.roadRows(M),official,M),shut=S.notices(official).filter(n=>!S.reopened(n)),tone=['orange','yellow','gray','gray'];
  const status=n=>esc(n.status.replace(/[\s.]+$/,'')),from=n=>`Announced by ${esc(n.source)}, ${full(n.t)}.${n.link?` <a href="${esc(n.link)}">See the announcement</a>`:''}`;
  const also=r=>r.said.filter(n=>n!==r.lead).map(n=>`${tag('Official')} ${esc(n.road)}: ${status(n)}. ${from(n)}`),back=r=>r.again?'The river has reached this level again since the road reopened.':'';
  const map=(i,name)=>` <button type="button" class="link" ${i} aria-label="Show ${esc(name)} on the map">Map</button>`,small=t=>t?`<p class="soft small">${t}</p>`:'';
@@ -197,7 +199,7 @@ function roads(M){
  $('avoid').innerHTML=top.length||low.length?`<ul>${top.join('')}${low.slice(0,Math.max(3,6-top.length)).join('')}</ul>`:main.length?'<p>River data is missing, so road times can\'t be worked out. That doesn\'t mean roads are clear.</p>':'<p>No listed road level is reached or forecast. Streets can still flood.</p>';
  const count=top.length+low.length;$('avoidall').textContent=count>6?`All ${count} roads, with times`:'Road times and trigger levels';
  // An empty list must never look like good news, so a slow connection gets a note while the closures are on their way.
- for(const id of ['avoidbad','roadsbad'])say(id,failed?'Official closures couldn\'t be loaded, so some may be missing.':!asked&&slow?'Official closures are still loading, so none are listed yet. That doesn\'t mean roads are open.':'');
+ for(const id of ['avoidbad','roadsbad'])say(id,failed?'Official closures couldn\'t be loaded, so some may be missing.':!ready&&slow?'Official closures are still loading, so none are listed yet. That doesn\'t mean roads are open.':'');
  $('roads').onclick=e=>{const b=e.target.closest('[data-road],[data-notice]');if(b)MAP?.show(b.dataset.road?rows[b.dataset.road].lines:shut[b.dataset.notice].lines)};
  return rows;
 }
@@ -223,8 +225,9 @@ function render(){
  broke=0;const part=f=>{try{return f()}catch(e){broke++;console.error(e)}};
  part(()=>status(D,M));part(()=>warnings(D));part(()=>{$('riverlist').innerHTML=Object.values(M).map(gauge).join('');slots()});
  part(()=>{$('brook').innerHTML=Object.values(S.build(D,Date.now(),BROOK)).map(brook).join('')});
- part(()=>{$('upriver').innerHTML=`<h3 class="dh">Upstream early look</h3><p class="small soft">The Ramapo flows into the Pompton, so this gauge is upstream of Lincoln Park. It doesn't change the flood status on this page.</p>${Object.values(S.build(D,Date.now(),UPRIVER)).map(gauge).join('')}`});part(dams);
+ part(()=>{$('upriver').innerHTML=`<h3 class="dh">Upstream early look</h3><p class="small soft">The Ramapo flows into the Pompton, so this gauge is upstream of Lincoln Park. <i class="dis">It doesn't change the flood status on this page.</i></p>${Object.values(S.build(D,Date.now(),UPRIVER)).map(gauge).join('')}`});part(dams);
  const rows=part(()=>roads(M))||[];
+ part(()=>basics({M,rows,news:MAP?.announced()||{failed:lost.has('map')}}));
  part(()=>next(M,W,rows));part(()=>MAP?.update(M,rows));part(()=>OUT?.update({M,W,rows}));part(()=>CHART?.update({M,W,flood,history:PASTS}));part(()=>sources(D,M,W));part(()=>fresh(D,M));
  open.forEach(i=>$(i)&&($(i).open=true));
 }
@@ -258,7 +261,7 @@ let seen=false;try{seen=localStorage.getItem('about')===NEWS}catch{}
 const done=()=>{try{localStorage.setItem('about',NEWS)}catch{}about.close()};
 about.oncancel=done;about.onclick=e=>{if(e.target===about)done()};$('aboutclose').onclick=done;
 $('aboutopen').onclick=()=>{about.showModal();about.querySelector('.in').scrollTop=0};
-if(!seen)about.showModal?.();
+if(!seen&&!simple())about.showModal?.();
 clock();setInterval(clock,1e4);police();setInterval(police,6e5);
 $('fresh').onclick=e=>{if(!e.target.closest('[data-again]'))return;parts();fresh(D,M)};
 parts();load();weather();
@@ -266,5 +269,6 @@ parts();load();weather();
 setInterval(()=>{if(!document.hidden){load();parts()}},3e5);addEventListener('online',parts);setInterval(()=>{if(!document.hidden){weather();stamps()}},9e5);
 setInterval(()=>{if(D){M=S.build(D);fresh(D,M);status(D,M)}},6e4);
 phone.addEventListener('change',()=>{if(D)render()});
+onMode(()=>{if(about.open)done();if(D)render();Promise.resolve(bringing).then(parts)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;clock();if(Date.now()-last>12e4)load();if(!W||Date.now()-Date.parse(W.checkedAt)>9e5)weather();stamps()});
 globalThis.pageRunning?.();   // Tells the backup in index.html that everything this page can't do without has loaded.

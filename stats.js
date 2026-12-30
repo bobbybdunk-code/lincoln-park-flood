@@ -15,7 +15,7 @@ function count(name,event=true){
 if(globalThis.document){
  if(new URLSearchParams(location.search).has('skipcount'))keep('skipcount','1');
  on=allowed(STATS,location.hostname,navigator.webdriver,keep('skipcount'));
- for(const x of document.querySelectorAll('[data-counted]'))x.hidden=!on;
+ for(const x of document.querySelectorAll('[data-counted]'))x.hidden=!STATS;   // The wording about counting shows whenever the live page counts, previews included.
  if(on){
   count('/',false);
   if(!keep('counted')&&keep('counted','1'))count('First time on this device');   // A yes or no kept in the browser, not an ID.

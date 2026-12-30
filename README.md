@@ -159,6 +159,23 @@ If someone closes the section, the same climb doesn't open it again. The yellow 
 
 A close match is expected, because this water flows into the Pompton and the same rain feeds all of it. It shows that outflow and crests rise together. It doesn't show that a release caused a flood, or that any release was badly timed. The footnote says "outflows" and not "releases" for that reason. Newark runs only Charlotteburg. The North Jersey District Water Supply Commission runs Wanaque, and the state controls the Pompton Lakes gates.
 
+## Detailed view and simplified view
+
+A switch at the top of the page turns the detailed view (the one everyone sees first) into a simplified one: at least 20px type, one column, and only the flood status, official warnings, the rivers in plain words, closed roads and who to call. It leaves out the map, charts, dam gauges, cameras and neighbor reports. It never leaves out a warning, a note that the data is old, or a note that something didn't load.
+
+- Tapping a river opens the numbers from each of its gauges: level, trend, forecast high, and where flooding and major flooding start.
+- Both views use the same data and the same rules in `status.js`. `simple.js` only writes the words.
+- The choice is remembered in that browser. To send someone straight to it, add `?view=simple` to the page's address.
+- In the simplified view the page doesn't load the charts, cameras or radar, so it uses less data on a weak signal.
+
+## Light and dark colors
+
+The Light and Dark buttons sit beside the view switch. The page picks in this order: what someone chose in that browser, then light for the simplified view, then the setting on their phone or computer. The script at the top of `index.html` does this before anything is drawn. Every color comes from the two lists at the top of `styles.css`, and `tests/theme.test.mjs` checks that text is readable in both. The map's own colors don't change, because they sit on an aerial photo.
+
+## Disclaimers
+
+Disclaimers are in italics, with the class `dis`: what the page isn't, and what nobody has confirmed. Safety instructions, warnings and notes about old or missing data stay upright. There are no numbered footnotes, because each disclaimer sits next to what it's about.
+
 ## Welcome box
 
 The page opens with a short introduction the first time someone visits in a browser. It's the `<dialog id="about">` block in `index.html`. The current flood status is always its top bar. **About this page**, at the bottom of every view, opens it again.
@@ -229,6 +246,8 @@ On since December 28, 2026, with the [GoatCounter](https://www.goatcounter.com) 
 
 Previews and tests never count. Open the live page once with `?skipcount` at the end of the address to leave out your own browser. If GoatCounter is down or blocked, the page works the same and that visit isn't counted.
 
+The privacy note at the bottom of every view (`#privacy` in `index.html`) covers cookies and visit counts. It doesn't cover flood reports. A report saves what the person submits (the spot, its road and what they saw), the time, and a random code kept in their browser that limits how many reports it can send. If the site starts using cookies or counting something else, change the note.
+
 ## Files
 
 - `index.html`, `styles.css`: the page and its look
@@ -242,7 +261,8 @@ Previews and tests never count. Open the live page once with `?skipcount` at the
 - `outlook.js`: rain, the three-day cards, radar and the If/Then table
 - `chart.js`: the rain and river timeline
 - `history.js`: the December 2023 flood, and how it's lined up with the one happening now
-- `views.js`: the four phone views (Dashboard, Flood map, Outlook, Community), the full road list that opens from the dashboard, and the bar at the bottom
+- `simple.js`: the closed roads, places and river words in the simplified view
+- `views.js`: the view and color switches, the four phone views (Dashboard, Flood map, Outlook, Community), the full road list that opens from the dashboard, and the bar at the bottom
 - `stats.js`: counts visits, once it's turned on
 - `util.js`: dates, icons and labels
 - `roads.js`: road triggers and road lines

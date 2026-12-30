@@ -11,10 +11,10 @@ const all=(n,seen=new Set())=>{if(!seen.has(n)){seen.add(n);uses(n).forEach(x=>a
 const core=all('dashboard'),parts=[...read('dashboard.js').matchAll(/^ (\w+):\{what:\[[^\]]+\],files:\[([^\]]+)\]/gm)].map(m=>[m[1],m[2].match(/\w+/g)]);
 
 test('every script can be read by a browser',()=>{for(const f of readdirSync(at('.')).filter(f=>f.endsWith('.js')))execFileSync(process.execPath,['--check',fileURLToPath(at(f))],{stdio:'pipe'})});
-test('the page needs only eight files to show river levels, warnings and roads',()=>{
- assert.deepEqual([...core].sort(),['config','dashboard','feeds','gauges','roads','status','util','views']);
+test('the page needs only nine files to show river levels, warnings and roads',()=>{
+ assert.deepEqual([...core].sort(),['config','dashboard','feeds','gauges','roads','simple','status','util','views']);
 });
-test('the page asks for those eight files up front, and the backup checks the same list',()=>{
+test('the page asks for those nine files up front, and the backup checks the same list',()=>{
  assert.deepEqual([...page.matchAll(/rel="modulepreload" href="\.\/(\w+)\.js\?v=/g)].map(m=>m[1]).sort(),[...core].sort());
  assert.match(page,/link\[rel=modulepreload\]/);
 });
@@ -35,8 +35,8 @@ test('the backup comes before anything that could hold it up, and starts when th
 });
 test('the font can\'t hold up the page',()=>{for(const [l] of page.matchAll(/<link rel="stylesheet" href="https:[^>]+>/g))assert.match(l,/media="print" onload=/)});
 test('the road lists say when official closures are still on their way or couldn\'t load',()=>{
- assert.match(read('map.js'),/announced=\(\)=>\(\{official,failed,asked\}\)/);
- assert.match(read('dashboard.js'),/failed\?'Official closures couldn\\'t be loaded[^']*':!asked&&slow\?'Official closures are still loading/);
+ assert.match(read('map.js'),/announced=\(\)=>\(\{official,failed,ready\}\)/);
+ assert.match(read('dashboard.js'),/failed\?'Official closures couldn\\'t be loaded[^']*':!ready&&slow\?'Official closures are still loading/);
 });
 test('a slow file is never started over while it is still arriving',()=>{
  assert.match(page,/while\(!\(await b\.read\(\)\)\.done\)wait\(\)/);

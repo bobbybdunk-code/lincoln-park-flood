@@ -32,7 +32,8 @@ export function feed(c,fit=()=>{}){
  img.onload=()=>fit();img.onerror=()=>{img.remove();time.textContent='The camera photo isn\'t loading. That doesn\'t mean the river is safe.';fit()};
  taken(c).then(t=>{
   img.src=photo(c,t||Date.now());if(t)full.href=photo(c,t,'overlay');
-  time.textContent=!t?'We couldn\'t confirm when this was taken. Check the time printed on the photo.':old(t)?`This photo is old, from ${when(t)}. The river may look different now.`:`Taken ${when(t)}, ${ago(t)}. The camera takes one photo an hour. It isn't live video.`;
+  time.textContent=!t?'We couldn\'t confirm when this was taken. Check the time printed on the photo.':old(t)?`This photo is old, from ${when(t)}. The river may look different now.`:`Taken ${when(t)}, ${ago(t)}. `;
+  if(t&&!old(t))time.append(el('i',{className:'dis',textContent:'The camera takes one photo an hour. It isn\'t live video.'}));
   time.className=old(t)?'old':'';fit();
  });
  return box;

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 globalThis.location={search:'',hash:''};
 globalThis.matchMedia=()=>({matches:false,addEventListener(){}});globalThis.addEventListener=()=>{};
-globalThis.document={querySelectorAll:()=>[],addEventListener(){},body:{dataset:{}}};
+globalThis.document={querySelectorAll:()=>[],addEventListener(){},documentElement:{dataset:{}},body:{dataset:{}}};
 const {days,fallen,flow,level,rainfall,whatIfs}=await import('../outlook.js');
 const {build,roadRows}=await import('../status.js');
 const {step}=await import('../map.js');
@@ -45,4 +45,8 @@ test('the next listed level is never one the river just dropped below',()=>{
  set('PPPN4',9.3,9.3);set('SIGN4',11.4,11.4);set('PINN4',14.2,14.2);set('LTFN4',9.6,9);o.slice(-3).forEach(p=>p[1]=9.46);
  const m=build(d,NOW),r=whatIfs({M:m,W,rows:roadRows(m,NOW),now:NOW}).find(x=>/goes .+ higher/.test(x.c));
  assert.equal(r.c,'Passaic River at Little Falls goes 1.0 ft higher than it is now');assert.match(r.t,/10\.5 ft.*Willowbrook Mall/);
+});
+test('the freezing line is never called a Freeze Warning, which is an official alert this page would have to get from the National Weather Service',()=>{
+ const js=readFileSync(new URL('../outlook.js',import.meta.url),'utf8'),line=js.match(/\$\('cold'\)\.innerHTML=`[^;]*`;/)[0];
+ assert.match(line,/Freeze Alert/);assert.doesNotMatch(line,/Freeze Warning/i);assert.match(line,/tag\('Forecast'\)/);
 });

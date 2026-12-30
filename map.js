@@ -59,7 +59,7 @@ function drawnNames(){
  t.getTileUrl=c=>{const w=2*Math.PI*6378137/2**(Math.min(c.z,19)-1),h=Math.PI*6378137,x=c.x*w-h,y=h-c.y*w;return `${TIGER}/export?bbox=${[x,y-w,x+w,y].map(v=>v.toFixed(2))}&bboxSR=3857&imageSR=3857&size=${512*hi},${512*hi}&dpi=${96*hi}&format=png32&transparent=true&f=image`};
  return t;
 }
-let L,map,layers={},pick,mode='now',M=null,roads=[],reports=[],official=[],picking=false,chosen=null,sending=false,failed=false,asked=false;
+let L,map,layers={},pick,mode='now',M=null,roads=[],reports=[],official=[],picking=false,chosen=null,sending=false,failed=false,ready=false;   // ready: the closures have been asked for at least once, so an empty list means none are listed.
 const usgs=id=>`https://waterdata.usgs.gov/monitoring-location/USGS-${id}/`;
 const pop=(title,...lines)=>el('div',{},el('strong',{textContent:title}),...lines.map(t=>t instanceof Node?t:el('p',{textContent:t})));
 // Solid red is official only. Calculated road levels are see-through yellow, so the map shows under them. Neighbors' reports are purple.
@@ -82,8 +82,8 @@ function about(g,fit){
   `Flood stage is ${g.st.minor} ft, and major flooding starts at ${g.st.major} ft.${g.down?' This gauge is downstream of Lincoln Park.':''}`,
   el('p',{},'Sources: ',el('a',{href:usgs(g.usgs),textContent:`USGS gauge ${g.usgs}`}),' and ',el('a',{href:`https://water.noaa.gov/gauges/${g.id.toLowerCase()}`,textContent:'National Weather Service'}),g.issued?`, forecast issued ${when(g.issued)}.`:'.'));
 }
-// Official notices, whether the last try to load them failed, and whether any try has finished. The dashboard's road lists use them too.
-export const announced=()=>({official,failed,asked});
+// Official notices, and whether the last try to load them failed. The dashboard's road lists use them too.
+export const announced=()=>({official,failed,ready});
 function draw(){
  let over=false;const notes=[],shapes=[],aged=M?Object.values(M).filter(g=>g.now&&g.age>LIMIT.reading).map(g=>g.at):[],quiet=M?Object.values(M).filter(g=>!g.now).map(g=>g.at):[];
  if(M&&mode!=='off')for(const id in MAPS){
@@ -114,11 +114,11 @@ function draw(){
   }
  });
  const show=roads.filter(r=>r.lines&&!r.rule&&(r.k===0||mode==='peak'&&r.k===1)),told=notices(official);   // An official notice replaces the yellow line.
- layer('roads',show.map(r=>[r.name,r.t]),group=>{for(const r of show)line(group,r.lines,'likely',pop(r.name,el('p',{},el('b',{textContent:'At risk of flooding or closing. Not a confirmed closure.'})),`${r.t}: ${r.lv} ft on the ${r.at} gauge. For that level, the National Weather Service lists "${r.what}".`,'It may already be flooded or closed. Never drive through water or around barricades.'))});
+ layer('roads',show.map(r=>[r.name,r.t]),group=>{for(const r of show)line(group,r.lines,'likely',pop(r.name,el('p',{},el('b',{},'At risk of flooding or closing. ',el('i',{className:'dis',textContent:'Not a confirmed closure.'}))),`${r.t}: ${r.lv} ft on the ${r.at} gauge. For that level, the National Weather Service lists "${r.what}".`,'It may already be flooded or closed. Never drive through water or around barricades.'))});
  const shut=told.filter(o=>!reopened(o)).map(o=>{const r=roads.filter(r=>r.lead===o);return{o,r,lines:o.lines?.length?o.lines:r.flatMap(r=>r.lines||[])}});
  layer('closures',shut.map(({o,r,lines})=>[o,lines.length,r.map(r=>r.t)]),group=>{for(const {o,r,lines} of shut)if(lines.length)line(group,lines,'official',pop(o.road,`Official: ${o.status}. Announced ${when(o.t)}.`,el('p',{},'Source: ',o.link?el('a',{href:o.link,textContent:o.source}):o.source),...r.map(r=>`River gauge: ${r.t}, ${r.lv} ft at ${r.at}.`)))});
  layer('reports',reports,group=>{for(const r of reports){
-  const h=()=>pop(r.road,`${KINDS[r.kind]}. Reported ${when(r.t)}, ${ago(r.t)}.`,r.sample?'Sample report, not real.':'Reported by a neighbor. Not confirmed.');
+  const h=()=>pop(r.road,`${KINDS[r.kind]}. Reported ${when(r.t)}, ${ago(r.t)}.`,el('p',{className:'dis',textContent:r.sample?'Sample report, not real.':'Reported by a neighbor. Not confirmed.'}));
   if(r.line?.length>1)line(group,[r.line],'report',h);
   L.marker([r.lat,r.lon],{icon:L.divIcon({className:'pin',html:`<svg viewBox="0 0 26 26" width="26" height="26" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="${PURPLE}" stroke="${DARK}" stroke-width="2.5"/><path d="M13 7v7.5M13 17.6v1.8" stroke="${DARK}" stroke-width="2.8" stroke-linecap="round"/></svg>`,iconSize:[26,26],iconAnchor:[13,13]}),alt:`Community report: ${r.road}`}).addTo(group).bindPopup(h);
  }});
@@ -139,7 +139,7 @@ function list(){
  const box=$('closures');box.replaceChildren();
  const item=(c,t,s,l)=>el('li',{className:c},el('b',{textContent:t}),el('span',{textContent:s}),...(l?[' ',l]:[]));
  for(const o of notices(official))box.append(item(reopened(o)?'official open':'official',o.road,`${o.status}. Announced ${when(o.t)} by ${o.source}.`,o.link?el('a',{href:o.link,textContent:'See the announcement'}):null));
- for(const r of [...reports].sort((a,b)=>b.t-a.t))box.append(item('community',r.road,`${KINDS[r.kind]}. ${r.sample?'Sample report, not real':'From a neighbor, not confirmed'}, ${ago(r.t)}.`));
+ for(const r of [...reports].sort((a,b)=>b.t-a.t))box.append(item('community',r.road,`${KINDS[r.kind]}. Reported ${ago(r.t)}.`,el('i',{className:'dis',textContent:r.sample?'Sample report, not real.':'From a neighbor, not confirmed.'})));
  $('noclose').hidden=!!box.children.length;
  $('noclose').textContent=REPORTS_ON?'No official closures or community reports are listed right now. That doesn\'t mean roads are clear.':'This page doesn\'t receive official closures or community reports yet, so none are listed. That doesn\'t mean roads are clear.';
 }
@@ -154,7 +154,7 @@ let heard=null;   // Runs after each load, so the road lists can put official no
 async function refresh(){
  if(PREVIEW){if(!reports.length)reports=[{t:Date.now()-12*6e4,road:'Lincoln Blvd',kind:'deep',lat:40.9052,lon:-74.27644,line:[[40.90368,-74.27389],[40.90462,-74.2758],[40.9052,-74.27644],[40.90582,-74.27551],[40.90615,-74.27477],[40.90635,-74.27466]],sample:1},{t:Date.now()-41*6e4,road:'Comly Rd',kind:'water',lat:40.92621,lon:-74.30216,line:[[40.924,-74.30264],[40.92513,-74.30221],[40.92621,-74.30216],[40.92834,-74.3018],[40.92915,-74.30167]],sample:1}]}
  else if(REPORTS_URL)try{const d=await(await fetch(REPORTS_URL)).json();reports=d.reports||[];official=(d.official||[]).map(o=>({...o,lines:ours(o)}));failed=false}catch{failed=true}
- asked=true;$('reperr').hidden=!failed;draw();list();heard?.();
+ ready=true;$('reperr').hidden=!failed;draw();list();heard?.();
 }
 // Messages show in the form while it's open, and above the map otherwise.
 const say=(t,c='')=>{const open=!$('repform').hidden;for(const [id,on] of [['formmsg',open],['repmsg',!open]]){$(id).textContent=on?t:'';$(id).className=c}};

@@ -117,7 +117,7 @@ const shot=t=>{const P=Lf.CRS.EPSG3857,a=P.project(Lf.latLng(BOX[0])),b=P.projec
 function radar(){
  if(!rmap||playing||!$('radar').clientWidth)return;   // On phones the radar loads when its view opens.
  const o=Lf.imageOverlay(shot(),BOX,{opacity:.75,alt:'National Weather Service radar'});
- o.on('load',()=>{shots.forEach(s=>s.remove());shots=[o];$('rtime').textContent=`Newest radar picture, loaded ${when(Date.now())}.`;$('rplay').hidden=false});
+ o.on('load',()=>{shots.forEach(s=>s.remove());shots=[o];$('rtime').textContent=`Latest radar imagery refreshed as of ${when(Date.now())}.`;$('rtime').classList.add('dis');$('rplay').hidden=false});
  o.on('error',()=>{o.remove();if(!shots.length)$('rtime').textContent='Radar couldn\'t load. That doesn\'t mean it\'s dry.'});
  o.addTo(rmap);
 }
@@ -152,7 +152,7 @@ export function update({M,W,rows}){
  $('fell').innerHTML=[6,24,72].map(h=>cell(`Past ${h} hours`,W?amount(sum(h)):no)).join('');
  $('coming').innerHTML=[24,48,72].map(h=>cell(`Next ${h} hours`,W?amount(rainfall(W,now,h*H).next):no)).join('');
  $('wxsub').innerHTML=!W?'':[u?`Upstream, where the Pompton gets its water, ${u.n} gauges averaged <b>${u.avg.toFixed(1)} in</b> since ${when(Date.parse(u.at)-48*H).split(' ').at(-1)} (${u.min.toFixed(1)} to ${u.max.toFixed(1)}).`:'',R.gaps?'The Lincoln Park gauge missed some readings, so the true total may be higher.':'',R.past==null||R.next==null?'Missing data doesn\'t mean there is no risk.':''].filter(Boolean).join(' ');
- $('cold').hidden=!R.cold;if(R.cold)$('cold').textContent=`Below freezing ${R.cold[0]<=now?`now, until about ${when(R.cold[1])}`:`from about ${when(R.cold[0])} to ${when(R.cold[1])}`}. Water left on roads can turn to ice.`;
+ $('cold').hidden=!R.cold;if(R.cold)$('cold').innerHTML=`<b>Freeze Alert:</b> ${R.cold[0]<=now?`now until about ${when(R.cold[1])}`:`${when(R.cold[0])} to ${when(R.cold[1])}`}. Standing water remaining on roads is subject to freezing and icy conditions. ${tag('Forecast')}`;   // Worked out from the forecast temperatures. "Freeze Warning" is the name of an official National Weather Service alert, so it isn't used here.
  $('rsrc').innerHTML=`${R.last?`Rain: <a href="https://waterdata.usgs.gov/monitoring-location/USGS-405529074180901/">USGS gauge in Lincoln Park</a>, last reading ${when(R.last)}${now-R.last>3*H?', which is old':''}. `:''}${W?.rain?.bad?`<b>The gauge sent an impossible reading (${W.rain.bad[1].toLocaleString('en-US')} in at ${when(Date.parse(W.rain.bad[0]))}), so it's left out.</b> `:''}${R.updated?`Forecast: <a href="https://forecast.weather.gov/MapClick.php?lat=40.9243&lon=-74.3021">National Weather Service</a>, updated ${when(R.updated)}.`:''}`;
  $('days').innerHTML=D.map((d,i)=>{
   const worst=RANK[Math.max(0,...d.rivers.map(r=>RANK.indexOf(r.c)))];

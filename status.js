@@ -2,7 +2,7 @@
 // Nothing here touches the page, so tests can run it.
 import {DAMS,GAUGES,RANK,TONE,WORD} from './gauges.js';
 import {ROADS,TOWN} from './roads.js';
-import {H,when,part,listed,quarter} from './util.js';
+import {H,ft,when,part,listed,quarter,span} from './util.js';
 
 // A value older than this is treated as missing. River forecasts come out at least daily.
 export const LIMIT={reading:1.5*H,warnings:1.5*H,forecast:30*H,camera:2.5*H};
@@ -77,6 +77,17 @@ export function build(d,now=Date.now(),set=GAUGES){
  return out;
 }
 
+// The forecast high to show for a gauge, and what to call it. Both views use this.
+export function peak(g){
+ const n=g.now,p=g.crest&&g.pk&&g.crest[1]>g.pk[1]?g.crest:g.pk||null,past=!!(n&&p&&p[0]<=n[0]);
+ return{p,past,label:!p?'':past?'Forecast peak was':n&&(n[1]>p[1]+.02||g.passed)&&g.trend!=='rising'?'Highest forecast ahead':g.held||g.open?'Forecast to reach':'Forecast peak'};
+}
+// Things to know about a gauge's numbers: an old reading, a sudden step, a river ahead of its forecast. Both views show these.
+export function notes(g,now=Date.now()){
+ const n=g.now,old=n&&g.age>LIMIT.reading;
+ return [old?`This reading is ${span(g.age)} old.`:'',jumpNote(g.jumps),g.fast?n[1]>g.fast[1]?`Running ahead of the forecast: ${ft(n[1])} ft at ${when(n[0])}, against ${ft(g.fast[1])} ft forecast for ${when(g.fast[0])}.`:`Rising sooner than forecast: already ${ft(n[1])} ft at ${when(n[0])}. The forecast is ${ft(g.fast[1])} ft for ${when(g.fast[0])}.`:g.over&&g.trend==='rising'?'Above its forecast peak and still rising.':'',g.again?`Forecast to rise again after ${when(g.again.from[0])}, to ${g.again.to[1].toFixed(1)} ft at ${when(g.again.to[0])}${g.again.open?', and still rising when the forecast ends':''}.`:'',g.issued&&now-g.issued>LIMIT.forecast?`The forecast is ${span(now-g.issued)} old.`:''].filter(Boolean);
+}
+
 // The water passing a gauge in cubic feet a second, and how fast that's changing. Under 2% an hour counts as steady, because USGS rounds large flows.
 export function flowing(g){
  const n=g?.w?.at(-1);if(!n)return null;
@@ -136,7 +147,7 @@ export function overall(d,M,now=Date.now()){
  // The Passaic gauge the sentence speaks for: one above its forecast, then one still forecast to rise. A falling gauge never speaks for a river that's still due to rise elsewhere.
  const times=Object.values(M).map(g=>g.now?.[0]).filter(Boolean),over=S.find(g=>g.over&&g.trend==='rising'),late=a=>a.sort((a,b)=>b.pk[0]-a.pk[0])[0],known=S.filter(g=>g.pk&&g.now),big=over||late(known.filter(g=>!g.passed&&g.pk[1]>g.now[1]+.02))||late(known)||S.find(g=>g.now),pas=over||big?.down?`The Passaic at ${big.at}`:'The Passaic';
  const sub=(times.length?`As of ${when(Math.min(...times))}: ${heading(P,'The Pompton',g=>g.open?`The Pompton is forecast to still be rising ${part(g.pk[0])}, when its forecast ends. `:`The Pompton is forecast to peak ${part(g.pk[0])}. `)}${heading(big,pas,g=>g.open?`${pas} is forecast to still be rising ${part(g.pk[0])}, when its forecast ends. `:`${pas} ${g.trend==='rising'?'keeps rising':'is forecast to rise'} until ${part(g.pk[0])}. `)}`:'')+(miss.length?`This page is missing ${listed(miss)}. That doesn't mean there is no risk.`:'');
- const act=rank>=2||warned?'If you live in a low-lying area or have flooded before, be ready to leave before the roads below close.':miss.length?'Check the official gauges and warnings linked on this page.':'Keep an eye on both rivers. Conditions can change quickly in heavy rain.';
+ const act=rank>=2||warned?'If you live in a low-lying area or have flooded before, review the forecasts and official announcements below, and be ready to leave before roads close.':miss.length?'Check the official gauges and warnings linked on this page.':'Keep an eye on both rivers. Conditions can change quickly in heavy rain.';
  return{tone,label,head,sub:sub.trim(),act,miss};
 }
 
