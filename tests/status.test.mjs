@@ -199,6 +199,23 @@ test('one falling Passaic gauge never hides a rise still forecast at another',()
  const {o}=see(d);assert.doesNotMatch(o.sub,/Passaic[^.]* is falling/);assert.match(o.sub,/The Passaic is forecast to rise until/);
 });
 
+// The morning of Dec 30, 2026: the forecast peak was 7 AM, and the river was running a little below it.
+const crested=(pine={})=>{
+ const d=copy(),at=h=>new Date(NOW+h*H).toISOString(),set=(id,now,rate,ahead)=>{d.gauges[id].observed=[-15,-3,-2,-1,-.25].map((h,i)=>[at(h),i?+(now-rate*(4-i)).toFixed(2):now-.1]);d.gauges[id].forecast={issued:at(-14),points:[-9,-3,3,9,15].map((h,i)=>[at(h),ahead[i]])}};
+ set('SIGN4',10.83,-.05,[11,11.1,11,10.9,10.8]);set('PINN4',pine.now??20.71,pine.rate??0,pine.ahead??[20.9,21,20.9,20.8,20.7]);set('LTFN4',8.91,-.03,[9,9,8.9,8.7,8.6]);
+ return d;
+};
+test('a steady river below a forecast that has already peaked isn\'t called a rise',()=>{
+ const {M,o}=see(crested());assert.equal(M.PINN4.passed,true);
+ assert.match(o.sub,/The Passaic is steady, and its forecast peak was/);assert.doesNotMatch(o.sub,/Passaic[^.]*(rise|falling)/);
+ assert.ok(!upcoming(M,[],null,NOW).some(x=>/Pine Brook|Singac/.test(x.what)));assert.equal(o.tone,'red');
+});
+test('a passed forecast peak never hides a rising river or a worse level still forecast',()=>{
+ const up=see(crested({rate:.1}));assert.equal(up.M.PINN4.passed,false);assert.match(up.o.sub,/The Passaic keeps rising/);
+ const worse=see(crested({ahead:[21,21.2,21.1,21,20.9]}));assert.equal(worse.M.PINN4.passed,false);assert.match(worse.o.sub,/The Passaic is forecast to rise until/);
+ const again=see(crested({ahead:[20.9,21,20.6,20.8,20.95]}));assert.equal(again.M.PINN4.passed,false);assert.match(again.o.sub,/still be rising|forecast to rise/);
+});
+
 test('a camera photo\'s time never reads as current when it is old or unknown',()=>{
  assert.match(asOf(Date.now()-36e5),/^\*as of \d+(:\d\d)? [AP]M \w+$/);assert.match(asOf(Date.now()-3*36e5),/, an old photo$/);
  assert.equal(asOf(null),'*time not confirmed');assert.equal(asOf(undefined),'*checking the time');

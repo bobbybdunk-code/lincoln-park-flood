@@ -69,6 +69,10 @@ export function build(d,now=Date.now(),set=GAUGES){
   // A river falling a little faster than forecast sits below the next forecast point. That point isn't a peak if the forecast was coming down to it all along.
   const from=g.issued?g.o.filter(p=>p[0]<=g.issued).at(-1):null;
   g.passed=!!g.pk&&!!g.now&&g.trend==='falling'&&g.pk===g.ahead[0]&&(g.pk[1]<=g.now[1]+.1||!!from&&[from,...g.f.filter(p=>p[0]<=g.now[0])].every(p=>p[1]>=g.pk[1]-.02));
+  // The forecast's own peak time has gone by and it only comes down from here. A river running a little below that forecast is still under the next point, but the forecast isn't for a rise.
+  // It doesn't count while the river is rising, or if the forecast still has it reaching a worse flood category than it's in now.
+  const last=g.f.filter(p=>g.now&&p[0]<=g.now[0]).at(-1);
+  if(!g.passed&&last&&g.pk&&g.trend!=='rising'&&g.pk===g.ahead[0]&&g.top[0]<=g.now[0]&&last[1]>=g.pk[1]&&RANK.indexOf(g.pc)<=RANK.indexOf(g.nc))g.passed=g.crested=true;
   // The forecast's own peak. A forecast issued while the river was already at or above its first point, and falling from there, has none: the river peaked before it.
   g.crest=g.top&&!(from&&g.top===g.f[0]&&from[1]>=g.top[1]-.02)?g.top:null;
   g.over=!!(g.now&&g.top&&g.now[1]>g.top[1]+.02);       // Above its forecast peak.
@@ -127,7 +131,7 @@ function heading(g,name,peak){
  if(!g.pk)return`${name} is ${g.trend}, and its forecast isn't available. `;
  if(up&&g.over)return`${name} is above its ${g.top[1].toFixed(1)} ft forecast peak and still rising. `;
  if(!g.passed&&g.pk[1]>g.now[1]+.02||up&&g.pk[1]>g.now[1]-.02)return peak(g);
- return up?`${name} is still rising, past the time its forecast peaked. `:g.again?`${name} is ${g.trend} now, but it's forecast to rise again ${part(g.again.from[0])}. `:`${name} is ${g.trend}. `;
+ return up?`${name} is still rising, past the time its forecast peaked. `:g.again?`${name} is ${g.trend} now, but it's forecast to rise again ${part(g.again.from[0])}. `:g.crested&&g.trend==='steady'?`${name} is steady, and its forecast peak was ${part(g.top[0])}. `:`${name} is ${g.trend}. `;
 }
 // The one overall status. The first rule that applies wins: red, orange, yellow, gray, green.
 export function overall(d,M,now=Date.now()){
@@ -144,8 +148,8 @@ export function overall(d,M,now=Date.now()){
   const on=([n,c,a])=>{const g=a.find(g=>g.nc===c)||a.find(g=>g.pc===c);return `the ${n}${g?.down?` at ${g.at}`:''}`};
   head=`${WORD[r[0][1]]} ${a} on ${on(r[0])}${RANK.indexOf(r[1][1])>=2?`, ${r[1][1]}${b===a?'':' '+b} on ${on(r[1])}`:''}`;
  }else head=warned?'A flood warning is active':miss.length?'Can\'t confirm the flood status':alert?'A flood watch or advisory is active':rank===1?'A river is close to flood stage':'Neither river is forecast to flood';
- // The Passaic gauge the sentence speaks for: one above its forecast, then one still forecast to rise. A falling gauge never speaks for a river that's still due to rise elsewhere.
- const times=Object.values(M).map(g=>g.now?.[0]).filter(Boolean),over=S.find(g=>g.over&&g.trend==='rising'),late=a=>a.sort((a,b)=>b.pk[0]-a.pk[0])[0],known=S.filter(g=>g.pk&&g.now),big=over||late(known.filter(g=>!g.passed&&g.pk[1]>g.now[1]+.02))||late(known)||S.find(g=>g.now),pas=over||big?.down?`The Passaic at ${big.at}`:'The Passaic';
+ // The Passaic gauge the sentence speaks for: one above its forecast, then one still forecast to rise. A falling gauge never speaks for a river that's rising, steady or still due to rise elsewhere.
+ const times=Object.values(M).map(g=>g.now?.[0]).filter(Boolean),over=S.find(g=>g.over&&g.trend==='rising'),late=a=>a.sort((a,b)=>b.pk[0]-a.pk[0])[0],known=S.filter(g=>g.pk&&g.now),big=over||late(known.filter(g=>!g.passed&&g.pk[1]>g.now[1]+.02))||late(known.filter(g=>g.trend==='rising'))||late(known.filter(g=>g.trend==='steady'))||late(known)||S.find(g=>g.now),pas=over||big?.down?`The Passaic at ${big.at}`:'The Passaic';
  const sub=(times.length?`As of ${when(Math.min(...times))}: ${heading(P,'The Pompton',g=>g.open?`The Pompton is forecast to still be rising ${part(g.pk[0])}, when its forecast ends. `:`The Pompton is forecast to peak ${part(g.pk[0])}. `)}${heading(big,pas,g=>g.open?`${pas} is forecast to still be rising ${part(g.pk[0])}, when its forecast ends. `:`${pas} ${g.trend==='rising'?'keeps rising':'is forecast to rise'} until ${part(g.pk[0])}. `)}`:'')+(miss.length?`This page is missing ${listed(miss)}. That doesn't mean there is no risk.`:'');
  const act=rank>=2||warned?'If you live in a low-lying area or have flooded before, review the forecasts and official announcements below, and be ready to leave before roads close.':miss.length?'Check the official gauges and warnings linked on this page.':'Keep an eye on both rivers. Conditions can change quickly in heavy rain.';
  return{tone,label,head,sub:sub.trim(),act,miss};
