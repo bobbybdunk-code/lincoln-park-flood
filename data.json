@@ -1,14 +1,10 @@
 {
  "mode": "live",
- "checkedAt": "2026-12-31T08:36:30Z",
+ "checkedAt": "2026-12-31T08:51:32Z",
  "errors": [],
  "gauges": {
   "PPPN4": {
    "observed": [
-    [
-     "2026-12-28T08:45:00Z",
-     12.45
-    ],
     [
      "2026-12-28T09:00:00Z",
      12.45
@@ -1152,6 +1148,10 @@
     [
      "2026-12-31T08:15:00Z",
      12.58
+    ],
+    [
+     "2026-12-31T08:30:00Z",
+     12.56
     ]
    ],
    "forecast": {
@@ -1208,10 +1208,6 @@
     ]
    },
    "flow": [
-    [
-     "2026-12-31T02:45:00Z",
-     3690
-    ],
     [
      "2026-12-31T03:00:00Z",
      3680
@@ -1299,15 +1295,15 @@
     [
      "2026-12-31T08:15:00Z",
      3410
+    ],
+    [
+     "2026-12-31T08:30:00Z",
+     3390
     ]
    ]
   },
   "LTFN4": {
    "observed": [
-    [
-     "2026-12-28T08:45:00Z",
-     8.95
-    ],
     [
      "2026-12-28T09:00:00Z",
      8.95
@@ -2451,6 +2447,10 @@
     [
      "2026-12-31T08:15:00Z",
      8.48
+    ],
+    [
+     "2026-12-31T08:30:00Z",
+     8.51
     ]
    ],
    "forecast": {
@@ -2507,10 +2507,6 @@
     ]
    },
    "flow": [
-    [
-     "2026-12-31T02:45:00Z",
-     9270
-    ],
     [
      "2026-12-31T03:00:00Z",
      9300
@@ -2598,15 +2594,15 @@
     [
      "2026-12-31T08:15:00Z",
      9020
+    ],
+    [
+     "2026-12-31T08:30:00Z",
+     9070
     ]
    ]
   },
   "PINN4": {
    "observed": [
-    [
-     "2026-12-28T08:45:00Z",
-     20.63
-    ],
     [
      "2026-12-28T09:00:00Z",
      20.64
@@ -3807,10 +3803,6 @@
    },
    "flow": [
     [
-     "2026-12-31T02:45:00Z",
-     3480
-    ],
-    [
      "2026-12-31T03:00:00Z",
      3390
     ],
@@ -3896,16 +3888,12 @@
     ],
     [
      "2026-12-31T08:15:00Z",
-     3380
+     3500
     ]
    ]
   },
   "SIGN4": {
    "observed": [
-    [
-     "2026-12-28T08:45:00Z",
-     10.79
-    ],
     [
      "2026-12-28T09:00:00Z",
      10.84
@@ -5049,6 +5037,10 @@
     [
      "2026-12-31T08:15:00Z",
      10.47
+    ],
+    [
+     "2026-12-31T08:30:00Z",
+     10.45
     ]
    ],
    "forecast": {
@@ -5105,10 +5097,6 @@
     ]
    },
    "flow": [
-    [
-     "2026-12-31T02:45:00Z",
-     9740
-    ],
     [
      "2026-12-31T03:00:00Z",
      9740
@@ -5196,15 +5184,15 @@
     [
      "2026-12-31T08:15:00Z",
      9480
+    ],
+    [
+     "2026-12-31T08:30:00Z",
+     9440
     ]
    ]
   },
   "MAWN4": {
    "observed": [
-    [
-     "2026-12-28T08:45:00Z",
-     5.79
-    ],
     [
      "2026-12-28T09:00:00Z",
      5.78
@@ -6348,6 +6336,10 @@
     [
      "2026-12-31T08:15:00Z",
      6.02
+    ],
+    [
+     "2026-12-31T08:30:00Z",
+     6.01
     ]
    ],
    "forecast": {
@@ -6404,10 +6396,6 @@
     ]
    },
    "flow": [
-    [
-     "2026-12-31T02:45:00Z",
-     1120
-    ],
     [
      "2026-12-31T03:00:00Z",
      1120
@@ -6495,15 +6483,15 @@
     [
      "2026-12-31T08:15:00Z",
      1020
+    ],
+    [
+     "2026-12-31T08:30:00Z",
+     1010
     ]
    ]
   },
   "LNPN4": {
    "observed": [
-    [
-     "2026-12-28T08:45:00Z",
-     5.99
-    ],
     [
      "2026-12-28T09:00:00Z",
      5.99
@@ -7654,19 +7642,9 @@
   }
  },
  "alerts": {
-  "checkedAt": "2026-12-31T08:36:30Z",
+  "checkedAt": "2026-12-31T08:51:32Z",
   "total": 3,
   "items": [
-   {
-    "event": "Flood Warning",
-    "gauge": "SIGN4",
-    "area": false,
-    "issued": "2026-12-30T21:10:00-05:00",
-    "ends": null,
-    "nextBy": "2026-12-31T09:15:00-05:00",
-    "headline": "FLOOD WARNING REMAINS IN EFFECT UNTIL FURTHER NOTICE",
-    "text": "...The Flood Warning continues for the following rivers in New\nJersey...\n\nPassaic River At Little Falls affecting Passaic and Essex Counties.\n\nPassaic River At Pine Brook affecting Passaic, Morris and Essex\nCounties.\n\nPassaic River Above Singac affecting Passaic, Morris and Essex\nCounties.\n\n.After 4 to 6 inches of rain between December 24 and December 28,\nmoderate river flooding is occurring across the Passaic River. The\nriver has crested and will slowly recede as the week goes on.\n\nFor the Passaic River...including Little Falls, Pine Brook, Singac...\nModerate flooding is forecast.\n\n* WHAT...Moderate flooding is occurring and moderate flooding is\nforecast.\n\n* WHERE...Passaic River above Singac.\n\n* WHEN...Until further notice.\n\n* IMPACTS...At 11.0 feet, Little Falls Road in Fairfield floods.\nFlooding increases across the Singac section of Little Falls.\n\n* ADDITIONAL DETAILS...\n- At 8:45 PM EST Wednesday the stage was 10.6 feet and falling.\n- Recent Activity...The maximum river stage in the 24 hours ending\nat 8:45 PM EST Wednesday was 10.9 feet.\n- Forecast...The river is expected to fall to 8.8 feet Saturday\nevening.\n- Flood stage is 8.5 feet.\n- Flood History...This crest compares to a previous crest of 11.5\nfeet on 09/03/2021.\n- http://www.weather.gov/safety/flood"
-   },
    {
     "event": "Flood Warning",
     "gauge": "PINN4",
@@ -7676,6 +7654,16 @@
     "nextBy": "2026-12-31T09:15:00-05:00",
     "headline": "FLOOD WARNING REMAINS IN EFFECT UNTIL FURTHER NOTICE",
     "text": "...The Flood Warning continues for the following rivers in New\nJersey...\n\nPassaic River At Little Falls affecting Passaic and Essex Counties.\n\nPassaic River At Pine Brook affecting Passaic, Morris and Essex\nCounties.\n\nPassaic River Above Singac affecting Passaic, Morris and Essex\nCounties.\n\n.After 4 to 6 inches of rain between December 24 and December 28,\nmoderate river flooding is occurring across the Passaic River. The\nriver has crested and will slowly recede as the week goes on.\n\nFor the Passaic River...including Little Falls, Pine Brook, Singac...\nModerate flooding is forecast.\n\n* WHAT...Moderate flooding is occurring and moderate flooding is\nforecast.\n\n* WHERE...Passaic River at Pine Brook.\n\n* WHEN...Until further notice.\n\n* IMPACTS...At 20.5 feet, Bloomfield Avenue in West Caldwell floods.\nMatt Drive, Brook Street and Oak Road in Fairfield are flooded and\nsubject to closures.\n\n* ADDITIONAL DETAILS...\n- At 8:15 PM EST Wednesday the stage was 20.6 feet and falling.\n- Recent Activity...The maximum river stage in the 24 hours ending\nat 8:15 PM EST Wednesday was 20.8 feet.\n- Forecast...The river is expected to fall to 19.6 feet Saturday\nevening.\n- Flood stage is 19.0 feet.\n- Flood History...This crest compares to a previous crest of 20.6\nfeet on 12/15/1983.\n- http://www.weather.gov/safety/flood"
+   },
+   {
+    "event": "Flood Warning",
+    "gauge": "SIGN4",
+    "area": false,
+    "issued": "2026-12-30T21:10:00-05:00",
+    "ends": null,
+    "nextBy": "2026-12-31T09:15:00-05:00",
+    "headline": "FLOOD WARNING REMAINS IN EFFECT UNTIL FURTHER NOTICE",
+    "text": "...The Flood Warning continues for the following rivers in New\nJersey...\n\nPassaic River At Little Falls affecting Passaic and Essex Counties.\n\nPassaic River At Pine Brook affecting Passaic, Morris and Essex\nCounties.\n\nPassaic River Above Singac affecting Passaic, Morris and Essex\nCounties.\n\n.After 4 to 6 inches of rain between December 24 and December 28,\nmoderate river flooding is occurring across the Passaic River. The\nriver has crested and will slowly recede as the week goes on.\n\nFor the Passaic River...including Little Falls, Pine Brook, Singac...\nModerate flooding is forecast.\n\n* WHAT...Moderate flooding is occurring and moderate flooding is\nforecast.\n\n* WHERE...Passaic River above Singac.\n\n* WHEN...Until further notice.\n\n* IMPACTS...At 11.0 feet, Little Falls Road in Fairfield floods.\nFlooding increases across the Singac section of Little Falls.\n\n* ADDITIONAL DETAILS...\n- At 8:45 PM EST Wednesday the stage was 10.6 feet and falling.\n- Recent Activity...The maximum river stage in the 24 hours ending\nat 8:45 PM EST Wednesday was 10.9 feet.\n- Forecast...The river is expected to fall to 8.8 feet Saturday\nevening.\n- Flood stage is 8.5 feet.\n- Flood History...This crest compares to a previous crest of 11.5\nfeet on 09/03/2021.\n- http://www.weather.gov/safety/flood"
    },
    {
     "event": "Flood Warning",
@@ -7690,7 +7678,7 @@
   ]
  },
  "weather": {
-  "checkedAt": "2026-12-31T08:36:31Z",
+  "checkedAt": "2026-12-31T08:51:33Z",
   "errors": [],
   "forecast": {
    "updated": "2026-12-30T21:08:55Z",
@@ -8409,21 +8397,21 @@
    ]
   },
   "now": {
-   "at": "2026-12-31T07:55:00Z",
+   "at": "2026-12-31T08:30:00Z",
    "temp": 34,
-   "wind": 3,
-   "from": 320,
+   "wind": 6,
+   "from": 340,
    "gust": null,
    "text": "Clear"
   },
   "rain": {
    "last": "2026-12-31T08:15:00Z",
-   "count": 287,
+   "count": 286,
    "bad": null,
    "hours": [
     [
      "2026-12-28T08:00:00Z",
-     0.05
+     0.01
     ],
     [
      "2026-12-28T09:00:00Z",
@@ -8734,7 +8722,7 @@
       521
      ]
     ],
-    "from": "2026-12-28T08:45:00Z",
+    "from": "2026-12-28T09:00:00Z",
     "high": [
      "2026-12-29T04:15:00Z",
      807
@@ -8774,7 +8762,7 @@
       1320
      ]
     ],
-    "from": "2026-12-28T08:40:00Z",
+    "from": "2026-12-28T08:55:00Z",
     "high": [
      "2026-12-29T13:40:00Z",
      2670
@@ -8814,7 +8802,7 @@
       770
      ]
     ],
-    "from": "2026-12-28T08:40:00Z",
+    "from": "2026-12-28T08:55:00Z",
     "high": [
      "2026-12-29T07:45:00Z",
      1300
@@ -8822,7 +8810,7 @@
    }
   },
   "upstream": {
-   "at": "2026-12-31T08:36:31Z",
+   "at": "2026-12-31T08:51:33Z",
    "n": 9,
    "avg": 0.08,
    "min": 0,
