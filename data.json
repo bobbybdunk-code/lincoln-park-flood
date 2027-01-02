@@ -1,14 +1,10 @@
 {
  "mode": "live",
- "checkedAt": "2027-01-02T05:51:29Z",
+ "checkedAt": "2027-01-02T06:06:27Z",
  "errors": [],
  "gauges": {
   "PPPN4": {
    "observed": [
-    [
-     "2026-12-30T06:00:00Z",
-     14.5
-    ],
     [
      "2026-12-30T06:15:00Z",
      14.48
@@ -1152,6 +1148,10 @@
     [
      "2027-01-02T05:30:00Z",
      10.77
+    ],
+    [
+     "2027-01-02T05:45:00Z",
+     10.77
     ]
    ],
    "forecast": {
@@ -1208,10 +1208,6 @@
     ]
    },
    "flow": [
-    [
-     "2027-01-02T00:00:00Z",
-     1940
-    ],
     [
      "2027-01-02T00:15:00Z",
      1930
@@ -1299,15 +1295,15 @@
     [
      "2027-01-02T05:30:00Z",
      1840
+    ],
+    [
+     "2027-01-02T05:45:00Z",
+     1840
     ]
    ]
   },
   "LTFN4": {
    "observed": [
-    [
-     "2026-12-30T06:00:00Z",
-     8.99
-    ],
     [
      "2026-12-30T06:15:00Z",
      9
@@ -2451,6 +2447,10 @@
     [
      "2027-01-02T05:30:00Z",
      7.01
+    ],
+    [
+     "2027-01-02T05:45:00Z",
+     7
     ]
    ],
    "forecast": {
@@ -2507,10 +2507,6 @@
     ]
    },
    "flow": [
-    [
-     "2027-01-02T00:00:00Z",
-     6860
-    ],
     [
      "2027-01-02T00:15:00Z",
      6880
@@ -2598,15 +2594,15 @@
     [
      "2027-01-02T05:30:00Z",
      6600
+    ],
+    [
+     "2027-01-02T05:45:00Z",
+     6590
     ]
    ]
   },
   "PINN4": {
    "observed": [
-    [
-     "2026-12-30T06:00:00Z",
-     20.79
-    ],
     [
      "2026-12-30T06:15:00Z",
      20.78
@@ -3803,10 +3799,6 @@
    },
    "flow": [
     [
-     "2027-01-02T00:00:00Z",
-     2880
-    ],
-    [
      "2027-01-02T00:15:00Z",
      2920
     ],
@@ -3894,10 +3886,6 @@
   },
   "SIGN4": {
    "observed": [
-    [
-     "2026-12-30T06:00:00Z",
-     10.92
-    ],
     [
      "2026-12-30T06:15:00Z",
      10.92
@@ -5041,6 +5029,10 @@
     [
      "2027-01-02T05:30:00Z",
      8.79
+    ],
+    [
+     "2027-01-02T05:45:00Z",
+     8.79
     ]
    ],
    "forecast": {
@@ -5097,10 +5089,6 @@
     ]
    },
    "flow": [
-    [
-     "2027-01-02T00:00:00Z",
-     7040
-    ],
     [
      "2027-01-02T00:15:00Z",
      7060
@@ -5188,15 +5176,15 @@
     [
      "2027-01-02T05:30:00Z",
      6720
+    ],
+    [
+     "2027-01-02T05:45:00Z",
+     6720
     ]
    ]
   },
   "MAWN4": {
    "observed": [
-    [
-     "2026-12-30T06:00:00Z",
-     7.15
-    ],
     [
      "2026-12-30T06:15:00Z",
      7.13
@@ -6340,6 +6328,10 @@
     [
      "2027-01-02T05:30:00Z",
      5.09
+    ],
+    [
+     "2027-01-02T05:45:00Z",
+     5.09
     ]
    ],
    "forecast": {
@@ -6396,10 +6388,6 @@
     ]
    },
    "flow": [
-    [
-     "2027-01-02T00:00:00Z",
-     604
-    ],
     [
      "2027-01-02T00:15:00Z",
      604
@@ -6487,15 +6475,15 @@
     [
      "2027-01-02T05:30:00Z",
      576
+    ],
+    [
+     "2027-01-02T05:45:00Z",
+     576
     ]
    ]
   },
   "LNPN4": {
    "observed": [
-    [
-     "2026-12-30T06:00:00Z",
-     7.09
-    ],
     [
      "2026-12-30T06:15:00Z",
      7.08
@@ -7642,19 +7630,9 @@
   }
  },
  "alerts": {
-  "checkedAt": "2027-01-02T05:51:29Z",
+  "checkedAt": "2027-01-02T06:06:27Z",
   "total": 3,
   "items": [
-   {
-    "event": "Flood Warning",
-    "gauge": "SIGN4",
-    "area": false,
-    "issued": "2027-01-01T21:04:00-05:00",
-    "ends": "2027-01-02T13:00:00-05:00",
-    "nextBy": "2027-01-02T09:15:00-05:00",
-    "headline": "FLOOD WARNING REMAINS IN EFFECT UNTIL SATURDAY AFTERNOON",
-    "text": "...The Flood Warning continues for the following rivers in New\nJersey...\n\nPassaic River At Little Falls affecting Essex and Passaic Counties.\n\nPassaic River At Pine Brook affecting Essex, Morris and Passaic\nCounties.\n\nPassaic River Above Singac affecting Essex, Morris and Passaic\nCounties.\n\n.After 4 to 6 inches of rain between December 24 and December 28,\nminor river flooding is occurring across the Passaic River. The river\nhas crested and will slowly recede as the weekend goes on.\n\nFor the Passaic River...including Little Falls, Pine Brook, Singac...\nMinor flooding is forecast.\n\n* WHAT...Minor flooding is occurring and minor flooding is forecast.\n\n* WHERE...Passaic River above Singac.\n\n* WHEN...Until Saturday afternoon.\n\n* IMPACTS...At 9.0 feet, Two Bridges Road in Fairfield is subject to\nclosures.\n\n* ADDITIONAL DETAILS...\n- At 8:45 PM EST Friday the stage was 8.9 feet and falling.\n- Recent Activity...The maximum river stage in the 24 hours ending\nat 8:45 PM EST Friday was 9.8 feet.\n- Forecast...The river is expected to fall below flood stage late\ntomorrow morning and continue falling to 6.5 feet Monday evening.\n- Flood stage is 8.5 feet.s approaches the flood of record.\n- Flood History...This crest compares to a previous crest of 8.9\nfeet on 08/24/2021.\n- http://www.weather.gov/safety/flood"
-   },
    {
     "event": "Flood Warning",
     "gauge": "PINN4",
@@ -7664,6 +7642,16 @@
     "nextBy": "2027-01-02T09:15:00-05:00",
     "headline": "FLOOD WARNING REMAINS IN EFFECT UNTIL SUNDAY AFTERNOON",
     "text": "...The Flood Warning continues for the following rivers in New\nJersey...\n\nPassaic River At Little Falls affecting Essex and Passaic Counties.\n\nPassaic River At Pine Brook affecting Essex, Morris and Passaic\nCounties.\n\nPassaic River Above Singac affecting Essex, Morris and Passaic\nCounties.\n\n.After 4 to 6 inches of rain between December 24 and December 28,\nminor river flooding is occurring across the Passaic River. The river\nhas crested and will slowly recede as the weekend goes on.\n\nFor the Passaic River...including Little Falls, Pine Brook, Singac...\nMinor flooding is forecast.\n\n* WHAT...Minor flooding is occurring and minor flooding is forecast.\n\n* WHERE...Passaic River at Pine Brook.\n\n* WHEN...Until Sunday afternoon.\n\n* IMPACTS...At 19.5 feet, Horseneck Road in Fairfield is subject to\nflooding and closures.\n\n* ADDITIONAL DETAILS...\n- At 8:15 PM EST Friday the stage was 19.7 feet and falling.\n- Recent Activity...The maximum river stage in the 24 hours ending\nat 8:15 PM EST Friday was 20.1 feet.\n- Forecast...The river is expected to fall below flood stage Sunday\nmorning and continue falling to 18.2 feet Monday evening.\n- Flood stage is 19.0 feet.\n- Flood History...This crest compares to a previous crest of 19.6\nfeet on 12/08/1996.\n- http://www.weather.gov/safety/flood"
+   },
+   {
+    "event": "Flood Warning",
+    "gauge": "SIGN4",
+    "area": false,
+    "issued": "2027-01-01T21:04:00-05:00",
+    "ends": "2027-01-02T13:00:00-05:00",
+    "nextBy": "2027-01-02T09:15:00-05:00",
+    "headline": "FLOOD WARNING REMAINS IN EFFECT UNTIL SATURDAY AFTERNOON",
+    "text": "...The Flood Warning continues for the following rivers in New\nJersey...\n\nPassaic River At Little Falls affecting Essex and Passaic Counties.\n\nPassaic River At Pine Brook affecting Essex, Morris and Passaic\nCounties.\n\nPassaic River Above Singac affecting Essex, Morris and Passaic\nCounties.\n\n.After 4 to 6 inches of rain between December 24 and December 28,\nminor river flooding is occurring across the Passaic River. The river\nhas crested and will slowly recede as the weekend goes on.\n\nFor the Passaic River...including Little Falls, Pine Brook, Singac...\nMinor flooding is forecast.\n\n* WHAT...Minor flooding is occurring and minor flooding is forecast.\n\n* WHERE...Passaic River above Singac.\n\n* WHEN...Until Saturday afternoon.\n\n* IMPACTS...At 9.0 feet, Two Bridges Road in Fairfield is subject to\nclosures.\n\n* ADDITIONAL DETAILS...\n- At 8:45 PM EST Friday the stage was 8.9 feet and falling.\n- Recent Activity...The maximum river stage in the 24 hours ending\nat 8:45 PM EST Friday was 9.8 feet.\n- Forecast...The river is expected to fall below flood stage late\ntomorrow morning and continue falling to 6.5 feet Monday evening.\n- Flood stage is 8.5 feet.s approaches the flood of record.\n- Flood History...This crest compares to a previous crest of 8.9\nfeet on 08/24/2021.\n- http://www.weather.gov/safety/flood"
    },
    {
     "event": "Flood Warning",
@@ -7678,16 +7666,427 @@
   ]
  },
  "weather": {
-  "checkedAt": "2027-01-02T05:51:31Z",
+  "checkedAt": "2027-01-02T06:06:28Z",
   "errors": [],
-  "forecast": {
-   "updated": "2027-01-02T05:17:49Z",
-   "rain": [
+  "now": {
+   "at": "2027-01-02T05:50:00Z",
+   "temp": 30,
+   "wind": 3,
+   "from": 90,
+   "gust": null,
+   "text": "Cloudy"
+  },
+  "upstream": {
+   "at": "2027-01-02T06:06:28Z",
+   "n": 9,
+   "avg": 0,
+   "min": 0,
+   "max": 0
+  },
+  "rain": {
+   "last": "2027-01-02T05:15:00Z",
+   "count": 285,
+   "bad": null,
+   "hours": [
     [
-     "2027-01-01T23:00:00Z",
-     1,
+     "2026-12-30T06:00:00Z",
+     0.01
+    ],
+    [
+     "2026-12-30T07:00:00Z",
+     0.02
+    ],
+    [
+     "2026-12-30T08:00:00Z",
      0
     ],
+    [
+     "2026-12-30T09:00:00Z",
+     0.02
+    ],
+    [
+     "2026-12-30T10:00:00Z",
+     0.01
+    ],
+    [
+     "2026-12-30T11:00:00Z",
+     0.01
+    ],
+    [
+     "2026-12-30T12:00:00Z",
+     0
+    ],
+    [
+     "2026-12-30T13:00:00Z",
+     0
+    ],
+    [
+     "2026-12-30T14:00:00Z",
+     0
+    ],
+    [
+     "2026-12-30T15:00:00Z",
+     0
+    ],
+    [
+     "2026-12-30T16:00:00Z",
+     0
+    ],
+    [
+     "2026-12-30T17:00:00Z",
+     0
+    ],
+    [
+     "2026-12-30T18:00:00Z",
+     0
+    ],
+    [
+     "2026-12-30T19:00:00Z",
+     0
+    ],
+    [
+     "2026-12-30T20:00:00Z",
+     0
+    ],
+    [
+     "2026-12-30T21:00:00Z",
+     0
+    ],
+    [
+     "2026-12-30T22:00:00Z",
+     0
+    ],
+    [
+     "2026-12-30T23:00:00Z",
+     0
+    ],
+    [
+     "2026-12-31T00:00:00Z",
+     0
+    ],
+    [
+     "2026-12-31T01:00:00Z",
+     0
+    ],
+    [
+     "2026-12-31T02:00:00Z",
+     0
+    ],
+    [
+     "2026-12-31T03:00:00Z",
+     0
+    ],
+    [
+     "2026-12-31T04:00:00Z",
+     0
+    ],
+    [
+     "2026-12-31T05:00:00Z",
+     0
+    ],
+    [
+     "2026-12-31T06:00:00Z",
+     0
+    ],
+    [
+     "2026-12-31T07:00:00Z",
+     0
+    ],
+    [
+     "2026-12-31T08:00:00Z",
+     0
+    ],
+    [
+     "2026-12-31T09:00:00Z",
+     0
+    ],
+    [
+     "2026-12-31T10:00:00Z",
+     0
+    ],
+    [
+     "2026-12-31T11:00:00Z",
+     0
+    ],
+    [
+     "2026-12-31T12:00:00Z",
+     0
+    ],
+    [
+     "2026-12-31T13:00:00Z",
+     0
+    ],
+    [
+     "2026-12-31T14:00:00Z",
+     0
+    ],
+    [
+     "2026-12-31T15:00:00Z",
+     0
+    ],
+    [
+     "2026-12-31T16:00:00Z",
+     0
+    ],
+    [
+     "2026-12-31T17:00:00Z",
+     0
+    ],
+    [
+     "2026-12-31T18:00:00Z",
+     0
+    ],
+    [
+     "2026-12-31T19:00:00Z",
+     0
+    ],
+    [
+     "2026-12-31T20:00:00Z",
+     0
+    ],
+    [
+     "2026-12-31T21:00:00Z",
+     0
+    ],
+    [
+     "2026-12-31T22:00:00Z",
+     0
+    ],
+    [
+     "2026-12-31T23:00:00Z",
+     0
+    ],
+    [
+     "2027-01-01T00:00:00Z",
+     0
+    ],
+    [
+     "2027-01-01T01:00:00Z",
+     0
+    ],
+    [
+     "2027-01-01T02:00:00Z",
+     0
+    ],
+    [
+     "2027-01-01T03:00:00Z",
+     0
+    ],
+    [
+     "2027-01-01T04:00:00Z",
+     0
+    ],
+    [
+     "2027-01-01T05:00:00Z",
+     0
+    ],
+    [
+     "2027-01-01T06:00:00Z",
+     0
+    ],
+    [
+     "2027-01-01T07:00:00Z",
+     0
+    ],
+    [
+     "2027-01-01T08:00:00Z",
+     0
+    ],
+    [
+     "2027-01-01T09:00:00Z",
+     0
+    ],
+    [
+     "2027-01-01T10:00:00Z",
+     0
+    ],
+    [
+     "2027-01-01T11:00:00Z",
+     0
+    ],
+    [
+     "2027-01-01T12:00:00Z",
+     0
+    ],
+    [
+     "2027-01-01T13:00:00Z",
+     0
+    ],
+    [
+     "2027-01-01T14:00:00Z",
+     0
+    ],
+    [
+     "2027-01-01T15:00:00Z",
+     0
+    ],
+    [
+     "2027-01-01T16:00:00Z",
+     0
+    ],
+    [
+     "2027-01-01T17:00:00Z",
+     0
+    ],
+    [
+     "2027-01-01T18:00:00Z",
+     0
+    ],
+    [
+     "2027-01-01T19:00:00Z",
+     0
+    ],
+    [
+     "2027-01-01T20:00:00Z",
+     0
+    ],
+    [
+     "2027-01-01T21:00:00Z",
+     0
+    ],
+    [
+     "2027-01-01T22:00:00Z",
+     0
+    ],
+    [
+     "2027-01-01T23:00:00Z",
+     0
+    ],
+    [
+     "2027-01-02T00:00:00Z",
+     0
+    ],
+    [
+     "2027-01-02T01:00:00Z",
+     0
+    ],
+    [
+     "2027-01-02T02:00:00Z",
+     0
+    ],
+    [
+     "2027-01-02T03:00:00Z",
+     0
+    ],
+    [
+     "2027-01-02T04:00:00Z",
+     0
+    ],
+    [
+     "2027-01-02T05:00:00Z",
+     0
+    ]
+   ]
+  },
+  "dams": {
+   "DAM": {
+    "last": "2027-01-02T05:15:00Z",
+    "now": 303,
+    "before": 310,
+    "held": [
+     [
+      305,
+      314
+     ],
+     [
+      305,
+      312
+     ],
+     [
+      303,
+      310
+     ]
+    ],
+    "from": "2026-12-30T06:15:00Z",
+    "high": [
+     "2026-12-30T06:15:00Z",
+     703
+    ]
+   },
+   "RAM": {
+    "last": "2027-01-02T05:15:00Z",
+    "now": 714,
+    "before": 723,
+    "held": [
+     [
+      714,
+      732
+     ],
+     [
+      714,
+      732
+     ],
+     [
+      714,
+      732
+     ],
+     [
+      705,
+      732
+     ],
+     [
+      705,
+      732
+     ],
+     [
+      705,
+      732
+     ],
+     [
+      714,
+      723
+     ]
+    ],
+    "from": "2026-12-30T06:10:00Z",
+    "high": [
+     "2026-12-30T06:10:00Z",
+     2150
+    ]
+   },
+   "WAN": {
+    "last": "2027-01-02T05:10:00Z",
+    "now": 473,
+    "before": 495,
+    "held": [
+     [
+      486,
+      504
+     ],
+     [
+      483,
+      495
+     ],
+     [
+      479,
+      498
+     ],
+     [
+      483,
+      501
+     ],
+     [
+      467,
+      504
+     ],
+     [
+      476,
+      498
+     ],
+     [
+      473,
+      495
+     ]
+    ],
+    "from": "2026-12-30T06:10:00Z",
+    "high": [
+     "2026-12-30T06:30:00Z",
+     1010
+    ]
+   }
+  },
+  "forecast": {
+   "updated": "2027-01-02T05:45:45Z",
+   "rain": [
     [
      "2027-01-02T00:00:00Z",
      6,
@@ -7750,11 +8149,6 @@
     ]
    ],
    "temp": [
-    [
-     "2027-01-01T23:00:00Z",
-     1,
-     37
-    ],
     [
      "2027-01-02T00:00:00Z",
      1,
@@ -8119,6 +8513,11 @@
      "2027-01-05T17:00:00Z",
      1,
      41
+    ],
+    [
+     "2027-01-05T18:00:00Z",
+     1,
+     42
     ]
    ],
    "chance": [
@@ -8229,11 +8628,6 @@
     ]
    ],
    "gust": [
-    [
-     "2027-01-01T23:00:00Z",
-     1,
-     2
-    ],
     [
      "2027-01-02T00:00:00Z",
      3,
@@ -8450,426 +8844,6 @@
      5
     ]
    ]
-  },
-  "now": {
-   "at": "2027-01-02T05:30:00Z",
-   "temp": 30,
-   "wind": 0,
-   "from": 0,
-   "gust": null,
-   "text": "Cloudy"
-  },
-  "rain": {
-   "last": "2027-01-02T05:15:00Z",
-   "count": 286,
-   "bad": null,
-   "hours": [
-    [
-     "2026-12-30T05:00:00Z",
-     0
-    ],
-    [
-     "2026-12-30T06:00:00Z",
-     0.01
-    ],
-    [
-     "2026-12-30T07:00:00Z",
-     0.02
-    ],
-    [
-     "2026-12-30T08:00:00Z",
-     0
-    ],
-    [
-     "2026-12-30T09:00:00Z",
-     0.02
-    ],
-    [
-     "2026-12-30T10:00:00Z",
-     0.01
-    ],
-    [
-     "2026-12-30T11:00:00Z",
-     0.01
-    ],
-    [
-     "2026-12-30T12:00:00Z",
-     0
-    ],
-    [
-     "2026-12-30T13:00:00Z",
-     0
-    ],
-    [
-     "2026-12-30T14:00:00Z",
-     0
-    ],
-    [
-     "2026-12-30T15:00:00Z",
-     0
-    ],
-    [
-     "2026-12-30T16:00:00Z",
-     0
-    ],
-    [
-     "2026-12-30T17:00:00Z",
-     0
-    ],
-    [
-     "2026-12-30T18:00:00Z",
-     0
-    ],
-    [
-     "2026-12-30T19:00:00Z",
-     0
-    ],
-    [
-     "2026-12-30T20:00:00Z",
-     0
-    ],
-    [
-     "2026-12-30T21:00:00Z",
-     0
-    ],
-    [
-     "2026-12-30T22:00:00Z",
-     0
-    ],
-    [
-     "2026-12-30T23:00:00Z",
-     0
-    ],
-    [
-     "2026-12-31T00:00:00Z",
-     0
-    ],
-    [
-     "2026-12-31T01:00:00Z",
-     0
-    ],
-    [
-     "2026-12-31T02:00:00Z",
-     0
-    ],
-    [
-     "2026-12-31T03:00:00Z",
-     0
-    ],
-    [
-     "2026-12-31T04:00:00Z",
-     0
-    ],
-    [
-     "2026-12-31T05:00:00Z",
-     0
-    ],
-    [
-     "2026-12-31T06:00:00Z",
-     0
-    ],
-    [
-     "2026-12-31T07:00:00Z",
-     0
-    ],
-    [
-     "2026-12-31T08:00:00Z",
-     0
-    ],
-    [
-     "2026-12-31T09:00:00Z",
-     0
-    ],
-    [
-     "2026-12-31T10:00:00Z",
-     0
-    ],
-    [
-     "2026-12-31T11:00:00Z",
-     0
-    ],
-    [
-     "2026-12-31T12:00:00Z",
-     0
-    ],
-    [
-     "2026-12-31T13:00:00Z",
-     0
-    ],
-    [
-     "2026-12-31T14:00:00Z",
-     0
-    ],
-    [
-     "2026-12-31T15:00:00Z",
-     0
-    ],
-    [
-     "2026-12-31T16:00:00Z",
-     0
-    ],
-    [
-     "2026-12-31T17:00:00Z",
-     0
-    ],
-    [
-     "2026-12-31T18:00:00Z",
-     0
-    ],
-    [
-     "2026-12-31T19:00:00Z",
-     0
-    ],
-    [
-     "2026-12-31T20:00:00Z",
-     0
-    ],
-    [
-     "2026-12-31T21:00:00Z",
-     0
-    ],
-    [
-     "2026-12-31T22:00:00Z",
-     0
-    ],
-    [
-     "2026-12-31T23:00:00Z",
-     0
-    ],
-    [
-     "2027-01-01T00:00:00Z",
-     0
-    ],
-    [
-     "2027-01-01T01:00:00Z",
-     0
-    ],
-    [
-     "2027-01-01T02:00:00Z",
-     0
-    ],
-    [
-     "2027-01-01T03:00:00Z",
-     0
-    ],
-    [
-     "2027-01-01T04:00:00Z",
-     0
-    ],
-    [
-     "2027-01-01T05:00:00Z",
-     0
-    ],
-    [
-     "2027-01-01T06:00:00Z",
-     0
-    ],
-    [
-     "2027-01-01T07:00:00Z",
-     0
-    ],
-    [
-     "2027-01-01T08:00:00Z",
-     0
-    ],
-    [
-     "2027-01-01T09:00:00Z",
-     0
-    ],
-    [
-     "2027-01-01T10:00:00Z",
-     0
-    ],
-    [
-     "2027-01-01T11:00:00Z",
-     0
-    ],
-    [
-     "2027-01-01T12:00:00Z",
-     0
-    ],
-    [
-     "2027-01-01T13:00:00Z",
-     0
-    ],
-    [
-     "2027-01-01T14:00:00Z",
-     0
-    ],
-    [
-     "2027-01-01T15:00:00Z",
-     0
-    ],
-    [
-     "2027-01-01T16:00:00Z",
-     0
-    ],
-    [
-     "2027-01-01T17:00:00Z",
-     0
-    ],
-    [
-     "2027-01-01T18:00:00Z",
-     0
-    ],
-    [
-     "2027-01-01T19:00:00Z",
-     0
-    ],
-    [
-     "2027-01-01T20:00:00Z",
-     0
-    ],
-    [
-     "2027-01-01T21:00:00Z",
-     0
-    ],
-    [
-     "2027-01-01T22:00:00Z",
-     0
-    ],
-    [
-     "2027-01-01T23:00:00Z",
-     0
-    ],
-    [
-     "2027-01-02T00:00:00Z",
-     0
-    ],
-    [
-     "2027-01-02T01:00:00Z",
-     0
-    ],
-    [
-     "2027-01-02T02:00:00Z",
-     0
-    ],
-    [
-     "2027-01-02T03:00:00Z",
-     0
-    ],
-    [
-     "2027-01-02T04:00:00Z",
-     0
-    ],
-    [
-     "2027-01-02T05:00:00Z",
-     0
-    ]
-   ]
-  },
-  "dams": {
-   "DAM": {
-    "last": "2027-01-02T05:15:00Z",
-    "now": 303,
-    "before": 310,
-    "held": [
-     [
-      305,
-      314
-     ],
-     [
-      305,
-      312
-     ],
-     [
-      303,
-      310
-     ]
-    ],
-    "from": "2026-12-30T06:00:00Z",
-    "high": [
-     "2026-12-30T06:00:00Z",
-     703
-    ]
-   },
-   "RAM": {
-    "last": "2027-01-02T05:15:00Z",
-    "now": 714,
-    "before": 723,
-    "held": [
-     [
-      714,
-      732
-     ],
-     [
-      714,
-      732
-     ],
-     [
-      714,
-      732
-     ],
-     [
-      705,
-      732
-     ],
-     [
-      705,
-      732
-     ],
-     [
-      705,
-      732
-     ],
-     [
-      714,
-      723
-     ]
-    ],
-    "from": "2026-12-30T05:55:00Z",
-    "high": [
-     "2026-12-30T06:10:00Z",
-     2150
-    ]
-   },
-   "WAN": {
-    "last": "2027-01-02T05:10:00Z",
-    "now": 473,
-    "before": 495,
-    "held": [
-     [
-      486,
-      504
-     ],
-     [
-      483,
-      495
-     ],
-     [
-      479,
-      498
-     ],
-     [
-      483,
-      501
-     ],
-     [
-      467,
-      504
-     ],
-     [
-      476,
-      498
-     ],
-     [
-      473,
-      495
-     ]
-    ],
-    "from": "2026-12-30T05:55:00Z",
-    "high": [
-     "2026-12-30T06:30:00Z",
-     1010
-    ]
-   }
-  },
-  "upstream": {
-   "at": "2027-01-02T05:51:31Z",
-   "n": 9,
-   "avg": 0,
-   "min": 0,
-   "max": 0
   }
  },
  "flood": {
