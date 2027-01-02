@@ -1,6 +1,6 @@
 {
  "mode": "live",
- "checkedAt": "2027-01-02T02:51:27Z",
+ "checkedAt": "2027-01-02T02:57:19Z",
  "errors": [],
  "gauges": {
   "PPPN4": {
@@ -5041,6 +5041,10 @@
     [
      "2027-01-02T02:30:00Z",
      8.91
+    ],
+    [
+     "2027-01-02T02:45:00Z",
+     8.93
     ]
    ],
    "forecast": {
@@ -5188,6 +5192,10 @@
     [
      "2027-01-02T02:30:00Z",
      6910
+    ],
+    [
+     "2027-01-02T02:45:00Z",
+     6940
     ]
    ]
   },
@@ -7642,19 +7650,9 @@
   }
  },
  "alerts": {
-  "checkedAt": "2027-01-02T02:51:27Z",
+  "checkedAt": "2027-01-02T02:57:19Z",
   "total": 3,
   "items": [
-   {
-    "event": "Flood Warning",
-    "gauge": "SIGN4",
-    "area": false,
-    "issued": "2027-01-01T21:04:00-05:00",
-    "ends": "2027-01-02T13:00:00-05:00",
-    "nextBy": "2027-01-02T09:15:00-05:00",
-    "headline": "FLOOD WARNING REMAINS IN EFFECT UNTIL SATURDAY AFTERNOON",
-    "text": "...The Flood Warning continues for the following rivers in New\nJersey...\n\nPassaic River At Little Falls affecting Essex and Passaic Counties.\n\nPassaic River At Pine Brook affecting Essex, Morris and Passaic\nCounties.\n\nPassaic River Above Singac affecting Essex, Morris and Passaic\nCounties.\n\n.After 4 to 6 inches of rain between December 24 and December 28,\nminor river flooding is occurring across the Passaic River. The river\nhas crested and will slowly recede as the weekend goes on.\n\nFor the Passaic River...including Little Falls, Pine Brook, Singac...\nMinor flooding is forecast.\n\n* WHAT...Minor flooding is occurring and minor flooding is forecast.\n\n* WHERE...Passaic River above Singac.\n\n* WHEN...Until Saturday afternoon.\n\n* IMPACTS...At 9.0 feet, Two Bridges Road in Fairfield is subject to\nclosures.\n\n* ADDITIONAL DETAILS...\n- At 8:45 PM EST Friday the stage was 8.9 feet and falling.\n- Recent Activity...The maximum river stage in the 24 hours ending\nat 8:45 PM EST Friday was 9.8 feet.\n- Forecast...The river is expected to fall below flood stage late\ntomorrow morning and continue falling to 6.5 feet Monday evening.\n- Flood stage is 8.5 feet.s approaches the flood of record.\n- Flood History...This crest compares to a previous crest of 8.9\nfeet on 08/24/2021.\n- http://www.weather.gov/safety/flood"
-   },
    {
     "event": "Flood Warning",
     "gauge": "PINN4",
@@ -7664,6 +7662,16 @@
     "nextBy": "2027-01-02T09:15:00-05:00",
     "headline": "FLOOD WARNING REMAINS IN EFFECT UNTIL SUNDAY AFTERNOON",
     "text": "...The Flood Warning continues for the following rivers in New\nJersey...\n\nPassaic River At Little Falls affecting Essex and Passaic Counties.\n\nPassaic River At Pine Brook affecting Essex, Morris and Passaic\nCounties.\n\nPassaic River Above Singac affecting Essex, Morris and Passaic\nCounties.\n\n.After 4 to 6 inches of rain between December 24 and December 28,\nminor river flooding is occurring across the Passaic River. The river\nhas crested and will slowly recede as the weekend goes on.\n\nFor the Passaic River...including Little Falls, Pine Brook, Singac...\nMinor flooding is forecast.\n\n* WHAT...Minor flooding is occurring and minor flooding is forecast.\n\n* WHERE...Passaic River at Pine Brook.\n\n* WHEN...Until Sunday afternoon.\n\n* IMPACTS...At 19.5 feet, Horseneck Road in Fairfield is subject to\nflooding and closures.\n\n* ADDITIONAL DETAILS...\n- At 8:15 PM EST Friday the stage was 19.7 feet and falling.\n- Recent Activity...The maximum river stage in the 24 hours ending\nat 8:15 PM EST Friday was 20.1 feet.\n- Forecast...The river is expected to fall below flood stage Sunday\nmorning and continue falling to 18.2 feet Monday evening.\n- Flood stage is 19.0 feet.\n- Flood History...This crest compares to a previous crest of 19.6\nfeet on 12/08/1996.\n- http://www.weather.gov/safety/flood"
+   },
+   {
+    "event": "Flood Warning",
+    "gauge": "SIGN4",
+    "area": false,
+    "issued": "2027-01-01T21:04:00-05:00",
+    "ends": "2027-01-02T13:00:00-05:00",
+    "nextBy": "2027-01-02T09:15:00-05:00",
+    "headline": "FLOOD WARNING REMAINS IN EFFECT UNTIL SATURDAY AFTERNOON",
+    "text": "...The Flood Warning continues for the following rivers in New\nJersey...\n\nPassaic River At Little Falls affecting Essex and Passaic Counties.\n\nPassaic River At Pine Brook affecting Essex, Morris and Passaic\nCounties.\n\nPassaic River Above Singac affecting Essex, Morris and Passaic\nCounties.\n\n.After 4 to 6 inches of rain between December 24 and December 28,\nminor river flooding is occurring across the Passaic River. The river\nhas crested and will slowly recede as the weekend goes on.\n\nFor the Passaic River...including Little Falls, Pine Brook, Singac...\nMinor flooding is forecast.\n\n* WHAT...Minor flooding is occurring and minor flooding is forecast.\n\n* WHERE...Passaic River above Singac.\n\n* WHEN...Until Saturday afternoon.\n\n* IMPACTS...At 9.0 feet, Two Bridges Road in Fairfield is subject to\nclosures.\n\n* ADDITIONAL DETAILS...\n- At 8:45 PM EST Friday the stage was 8.9 feet and falling.\n- Recent Activity...The maximum river stage in the 24 hours ending\nat 8:45 PM EST Friday was 9.8 feet.\n- Forecast...The river is expected to fall below flood stage late\ntomorrow morning and continue falling to 6.5 feet Monday evening.\n- Flood stage is 8.5 feet.s approaches the flood of record.\n- Flood History...This crest compares to a previous crest of 8.9\nfeet on 08/24/2021.\n- http://www.weather.gov/safety/flood"
    },
    {
     "event": "Flood Warning",
@@ -7678,7 +7686,7 @@
   ]
  },
  "weather": {
-  "checkedAt": "2027-01-02T02:51:28Z",
+  "checkedAt": "2027-01-02T02:57:20Z",
   "errors": [],
   "forecast": {
    "updated": "2027-01-01T21:08:22Z",
@@ -8762,7 +8770,7 @@
       750
      ]
     ],
-    "from": "2026-12-30T02:55:00Z",
+    "from": "2026-12-30T03:00:00Z",
     "high": [
      "2026-12-30T03:00:00Z",
      2220
@@ -8802,7 +8810,7 @@
       519
      ]
     ],
-    "from": "2026-12-30T02:55:00Z",
+    "from": "2026-12-30T03:00:00Z",
     "high": [
      "2026-12-30T03:05:00Z",
      1040
@@ -8810,7 +8818,7 @@
    }
   },
   "upstream": {
-   "at": "2027-01-02T02:51:28Z",
+   "at": "2027-01-02T02:57:20Z",
    "n": 9,
    "avg": 0.05,
    "min": 0,
